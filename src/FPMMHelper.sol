@@ -27,19 +27,43 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 		conditionalTokens = IConditionalTokens(_conditionalTokens);
 	}
 
+	function getConditionId(
+		address oracle,
+		bytes32 questionId,
+		uint outcomeSlotCount
+	) internal pure returns (bytes32) {
+		return
+			keccak256(abi.encodePacked(oracle, questionId, outcomeSlotCount));
+	}
 	/**
 	 * @dev Creates a new prediction market
 	 * @param collateralToken The address of the collateral token
-	 * @param conditionIds Array of condition IDs
 	 * @param fee The fee (in 10^18 format, where 1 = 100%)
+	 * @param oracle The address of the oracle
+	 * @param questionId The question ID
+	 * @param outcomeSlotCount The number of outcome slots
 	 * @return marketId The ID of the created market
 	 */
 	function createMarket(
 		address collateralToken,
-		bytes32[] calldata conditionIds,
-		uint256 fee
+		uint256 fee,
+		address oracle,
+		bytes32 questionId,
+		uint256 outcomeSlotCount
 	) external onlyOwner returns (uint256 marketId) {
 		if (collateralToken == address(0)) revert ZeroAddress();
+		conditionalTokens.prepareCondition(
+			oracle,
+			questionId,
+			outcomeSlotCount
+		);
+		bytes32[] memory conditionIds = new bytes32[](1);
+		conditionIds[0] = conditionalTokens.getConditionId(
+			oracle,
+			questionId,
+			outcomeSlotCount
+		);
+
 		address marketAddress = factory.createFixedProductMarketMaker(
 			address(conditionalTokens),
 			collateralToken,
@@ -53,6 +77,12 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 
 		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}
+
+	function simpleCreateMarket(
+		string memory questionText,
+		uint256 outComeSlots,
+		uint256 fee
+	) external onlyOwner {}
 
 	/**
 	 * @dev Adds liquidity to a market
@@ -249,21 +279,15 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 	 * @dev Gets market information
 	 * @param marketId The ID of the market
 	 * @return marketAddress The address of the market
-	 * @return poolBalances The balances of each outcome in the pool
 	 */
-	function getMarketInfo(
+	function getMarketAddress(
 		uint256 marketId
-	)
-		external
-		view
-		returns (address marketAddress, uint256[] memory poolBalances)
-	{
+	) external view returns (address marketAddress) {
 		marketAddress = markets[marketId];
 		if (marketAddress == address(0)) revert ZeroAddress();
 
-		IFixedProductMarketMaker fpMM = IFixedProductMarketMaker(marketAddress);
-		poolBalances = fpMM.getPoolBalances();
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(marketAddress);
 
-		return (marketAddress, poolBalances);
+		return marketAddress;
 	}
 }

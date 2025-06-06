@@ -29,6 +29,7 @@ contract DeployFPMMHelper is Script {
 		console.log("Factory Address:", factoryAddress);
 		console.log("ConditionalTokens Address:", conditionalTokensAddress);
 
+		vm.createSelectFork(vm.envString("ETHEREUM_RPC_URL"));
 		vm.startBroadcast(privateKey);
 
 		FPMMHelper helper = new FPMMHelper(

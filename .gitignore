@@ -28,3 +28,6 @@ slither.db.json
 
 # Mutation Results
 mutation-results/
+
+# Branches
+broadcast/
