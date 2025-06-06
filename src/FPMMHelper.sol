@@ -78,12 +78,6 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}
 
-	function simpleCreateMarket(
-		string memory questionText,
-		uint256 outComeSlots,
-		uint256 fee
-	) external onlyOwner {}
-
 	/**
 	 * @dev Adds liquidity to a market
 	 * @param marketId The ID of the market
