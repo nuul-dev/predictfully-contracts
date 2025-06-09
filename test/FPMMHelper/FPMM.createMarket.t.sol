@@ -6,11 +6,11 @@ import {DevConfig} from "../../test/devConfig.sol";
 
 contract CreateMarketTest is Test {
 	FPMMHelper fPMMHelper;
-	address owner = DevConfig.owner;
-	address collateralToken = DevConfig.collateralToken;
-	address factory = DevConfig.factory;
-	address conditionalTokens = DevConfig.conditionalTokens;
-	address randomUser = DevConfig.randomUser;
+	address owner = DevConfig.OWNER;
+	address collateralToken = DevConfig.COLLATERAL_TOKEN;
+	address factory = DevConfig.FACTORY;
+	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
+	address randomUser = DevConfig.RANDOM_USER;
 	address oracle = owner;
 
 	uint256 outComeSlots = 2;

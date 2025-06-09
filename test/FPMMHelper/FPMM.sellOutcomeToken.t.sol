@@ -5,10 +5,10 @@ import "../../src/FPMMHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 contract SellOutcomeTokensTest is Test {
 	FPMMHelper fPMMHelper;
-	address owner = DevConfig.owner;
-	address collateralToken = DevConfig.collateralToken;
-	address factory = DevConfig.factory;
-	address conditionalTokens = DevConfig.conditionalTokens;
+	address owner = DevConfig.OWNER;
+	address collateralToken = DevConfig.COLLATERAL_TOKEN;
+	address factory = DevConfig.FACTORY;
+	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 
 	uint256 returnAmount = 10000000;
 	uint256 outcomeIndex = 1;

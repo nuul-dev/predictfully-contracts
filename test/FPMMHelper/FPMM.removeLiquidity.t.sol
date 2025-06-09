@@ -6,10 +6,10 @@ import {DevConfig} from "../../test/devConfig.sol";
 
 contract RemoveLiquidityTest is Test {
 	FPMMHelper fPMMHelper;
-	address owner = DevConfig.owner;
-	address collateralToken = DevConfig.collateralToken;
-	address factory = DevConfig.factory;
-	address conditionalTokens = DevConfig.conditionalTokens;
+	address owner = DevConfig.OWNER;
+	address collateralToken = DevConfig.COLLATERAL_TOKEN;
+	address factory = DevConfig.FACTORY;
+	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 
 	function setUp() public {
 		vm.createSelectFork(vm.envString("ETHEREUM_RPC_URL"));
