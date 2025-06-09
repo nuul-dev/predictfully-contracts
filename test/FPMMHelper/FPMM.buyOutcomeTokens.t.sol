@@ -16,7 +16,7 @@ contract BuyOutcomeTokensTest is Test {
 	uint256 minOutcomeTokensToBuy = 1;
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("ETHEREUM_RPC_URL"));
+		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
 		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
 	}

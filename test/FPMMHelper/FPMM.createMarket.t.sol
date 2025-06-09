@@ -20,7 +20,7 @@ contract CreateMarketTest is Test {
 		keccak256(abi.encodePacked(address(0), "Will test testing test"));
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("ETHEREUM_RPC_URL"));
+		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
 		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
 	}

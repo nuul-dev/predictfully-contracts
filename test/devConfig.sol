@@ -10,4 +10,6 @@ library DevConfig {
 		0x938d59DA07F52887f701E82a7CCd654a55C1593d;
 	address public constant RANDOM_USER =
 		0x742d35CC6634C0532925A3B844F5131BFf523CE8;
+
+	string public constant LOCALHOST_RPC_URL = "http://localhost:8545";
 }

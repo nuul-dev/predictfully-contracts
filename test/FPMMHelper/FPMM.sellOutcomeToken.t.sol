@@ -12,10 +12,10 @@ contract SellOutcomeTokensTest is Test {
 
 	uint256 returnAmount = 10000000;
 	uint256 outcomeIndex = 1;
-	uint256 maxOutcomeTokensToSell = 1;
+	uint256 maxOutcomeTokensToSell = 100000000;
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("ETHEREUM_RPC_URL"));
+		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
 		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
 
@@ -26,10 +26,45 @@ contract SellOutcomeTokensTest is Test {
 		); // 1,000,000 USDC
 	}
 
-	function createMarket()
-		public
-		returns (uint256 marketId, address marketAddress)
-	{
+	function test_sellOutcomeToken() public {
+		uint256 marketId = _createMarket();
+		uint256 tokensBought = _buyOutcomeTokens(marketId);
+		vm.prank(owner);
+		fPMMHelper.sellOutcomeTokens(
+			marketId,
+			returnAmount,
+			outcomeIndex,
+			maxOutcomeTokensToSell
+		);
+	}
+
+	function test_revertIf_MarketDoesNotExist() public {
+		uint256 invalidMarketId = 12;
+
+		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
+		fPMMHelper.sellOutcomeTokens(
+			invalidMarketId,
+			returnAmount,
+			outcomeIndex,
+			maxOutcomeTokensToSell
+		);
+	}
+
+	function test_revertIf_returnZeroAmount() public {
+		uint256 marketId = _createMarket();
+
+		uint256 invalidReturnAmount = 0;
+
+		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
+		fPMMHelper.sellOutcomeTokens(
+			marketId,
+			invalidReturnAmount,
+			outcomeIndex,
+			maxOutcomeTokensToSell
+		);
+	}
+
+	function _createMarket() internal returns (uint256 marketId) {
 		uint256 fee = 500;
 
 		bytes32 questionId = keccak256(
@@ -47,34 +82,53 @@ contract SellOutcomeTokensTest is Test {
 			outComeSlots
 		);
 
-		address marketAddress = fPMMHelper.getMarketAddress(marketId);
-
-		return (marketId, marketAddress);
+		return marketId;
 	}
 
-	function test_revertIf_MarketDoesNotExist() public {
-		uint256 invalidMarketId = 12;
+	function _addLiquidity(
+		uint256 marketId,
+		address provider
+	) internal returns (uint256 sharesMinted) {
+		uint256 fundingAmount = 1000000000000000000;
+		uint256[] memory distributionHint = new uint256[](2);
 
-		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
-		fPMMHelper.sellOutcomeTokens(
-			invalidMarketId,
-			returnAmount,
-			outcomeIndex,
-			maxOutcomeTokensToSell
+		distributionHint[0] = 50;
+		distributionHint[1] = 50;
+
+		deal(
+			collateralToken,
+			address(fPMMHelper),
+			1000000000000000000 * 10 ** 6
+		); // 1,000,000 USDC
+
+		vm.prank(provider);
+		sharesMinted = fPMMHelper.addLiquidity(
+			marketId,
+			fundingAmount,
+			distributionHint
 		);
 	}
 
-	function test_revertIf_returnZeroAmount() public {
-		(uint256 marketId, ) = createMarket();
+	function _buyOutcomeTokens(
+		uint256 marketId
+	) internal returns (uint256 tokensBought) {
+		uint256 sharesMinted = _addLiquidity(marketId, owner);
 
-		uint256 invalidReturnAmount = 0;
+		uint256 investmentAmount = 100000000; // 100 USDC
+		uint256 outcomeIndex = 0;
+		uint256 minOutcomeTokensToBuy = 1; // Minimal acceptable amount
 
-		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
-		fPMMHelper.sellOutcomeTokens(
+		deal(collateralToken, owner, investmentAmount);
+
+		vm.prank(owner);
+		IERC20(collateralToken).approve(address(fPMMHelper), investmentAmount);
+
+		vm.prank(owner);
+		uint256 tokensBought = fPMMHelper.buyOutcomeTokens(
 			marketId,
-			invalidReturnAmount,
+			investmentAmount,
 			outcomeIndex,
-			maxOutcomeTokensToSell
+			minOutcomeTokensToBuy
 		);
 	}
 }

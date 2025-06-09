@@ -14,13 +14,14 @@ contract AddLiquidityTest is Test {
 	uint256 fundingAmount = 1000000000000000000;
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("ETHEREUM_RPC_URL"));
+		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
 		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
 	}
 
 	function test_addLiquidity() public {
-		(uint256 marketId, address marketAddress) = createMarket();
+		uint256 marketId = createMarket();
+		address marketAddress = fPMMHelper.getMarketAddress(marketId);
 
 		uint256[] memory distributionHint = new uint256[](2);
 
@@ -63,34 +64,8 @@ contract AddLiquidityTest is Test {
 		// assertGt(marketBalance, 0);
 	}
 
-	function createMarket()
-		public
-		returns (uint256 marketId, address marketAddress)
-	{
-		uint256 fee = 500;
-
-		bytes32 questionId = keccak256(
-			abi.encodePacked(address(0), "Will test testing test")
-		);
-		uint256 outComeSlots = 2;
-		address oracle = owner;
-
-		vm.prank(owner);
-		uint256 marketId = fPMMHelper.createMarket(
-			collateralToken,
-			fee,
-			oracle,
-			questionId,
-			outComeSlots
-		);
-
-		address marketAddress = fPMMHelper.getMarketAddress(marketId);
-
-		return (marketId, marketAddress);
-	}
-
 	function test_revertIf_fundingZeroAmount() public {
-		(uint256 marketId, address marketAddress) = createMarket();
+		uint256 marketId = createMarket();
 
 		uint256[] memory distributionHint = new uint256[](2);
 		distributionHint[0] = 50;
@@ -111,7 +86,7 @@ contract AddLiquidityTest is Test {
 	}
 
 	function test_revertIf_invalidDistributionHintSum() public {
-		(uint256 marketId, address marketAddress) = createMarket();
+		uint256 marketId = createMarket();
 
 		uint256[] memory distributionHint = new uint256[](2);
 		distributionHint[0] = 50;
@@ -124,7 +99,7 @@ contract AddLiquidityTest is Test {
 	}
 
 	function test_revertIf_InvalidDistributionHintLength() public {
-		(uint256 marketId, address marketAddress) = createMarket();
+		uint256 marketId = createMarket();
 
 		uint256[] memory distributionHint = new uint256[](3);
 		distributionHint[0] = 50;
@@ -135,5 +110,26 @@ contract AddLiquidityTest is Test {
 
 		vm.expectRevert(IFPMMHelper.InvalidDistributionHintLength.selector);
 		fPMMHelper.addLiquidity(marketId, fundingAmount, distributionHint);
+	}
+
+	function createMarket() public returns (uint256 marketId) {
+		uint256 fee = 500;
+
+		bytes32 questionId = keccak256(
+			abi.encodePacked(address(0), "Will test testing test")
+		);
+		uint256 outComeSlots = 2;
+		address oracle = owner;
+
+		vm.prank(owner);
+		marketId = fPMMHelper.createMarket(
+			collateralToken,
+			fee,
+			oracle,
+			questionId,
+			outComeSlots
+		);
+
+		return marketId;
 	}
 }
