@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "./interfaces/IERC20.sol";
+import "@openzeppelin/contracts/interfaces/IERC20.sol";
 import "./interfaces/IConditionalTokens.sol";
 import "./interfaces/IFixedProductMarketMakerFactory.sol";
 import "./interfaces/IFixedProductMarketMaker.sol";
 import "./interfaces/IFPMMHelper.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
+import "forge-std/console.sol";
 
 /**
  * @title FPMMHelper
  * @dev A helper contract to simplify interaction with FixedProductMarketMaker
  */
-contract FPMMHelper is IFPMMHelper, Ownable {
+contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 	IFixedProductMarketMakerFactory public immutable factory;
 	IConditionalTokens public immutable conditionalTokens;
 
@@ -27,6 +29,32 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 		conditionalTokens = IConditionalTokens(_conditionalTokens);
 	}
 
+	function onERC1155Received(
+		address operator,
+		address from,
+		uint256 id,
+		uint256 value,
+		bytes calldata data
+	) public virtual override returns (bytes4) {
+		return this.onERC1155Received.selector;
+	}
+
+	function onERC1155BatchReceived(
+		address operator,
+		address from,
+		uint256[] calldata ids,
+		uint256[] calldata values,
+		bytes calldata data
+	) public virtual override returns (bytes4) {
+		return this.onERC1155BatchReceived.selector;
+	}
+
+	function supportsInterface(
+		bytes4 interfaceId
+	) public view virtual override returns (bool) {
+		return interfaceId == type(IERC1155Receiver).interfaceId;
+	}
+
 	function getConditionId(
 		address oracle,
 		bytes32 questionId,
@@ -34,48 +62,6 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 	) internal pure returns (bytes32) {
 		return
 			keccak256(abi.encodePacked(oracle, questionId, outcomeSlotCount));
-	}
-	/**
-	 * @dev Creates a new prediction market
-	 * @param collateralToken The address of the collateral token
-	 * @param fee The fee (in 10^18 format, where 1 = 100%)
-	 * @param oracle The address of the oracle
-	 * @param questionId The question ID
-	 * @param outcomeSlotCount The number of outcome slots
-	 * @return marketId The ID of the created market
-	 */
-	function createMarket(
-		address collateralToken,
-		uint256 fee,
-		address oracle,
-		bytes32 questionId,
-		uint256 outcomeSlotCount
-	) external onlyOwner returns (uint256 marketId) {
-		if (collateralToken == address(0)) revert ZeroAddress();
-		conditionalTokens.prepareCondition(
-			oracle,
-			questionId,
-			outcomeSlotCount
-		);
-		bytes32[] memory conditionIds = new bytes32[](1);
-		conditionIds[0] = conditionalTokens.getConditionId(
-			oracle,
-			questionId,
-			outcomeSlotCount
-		);
-
-		address marketAddress = factory.createFixedProductMarketMaker(
-			address(conditionalTokens),
-			collateralToken,
-			conditionIds,
-			fee
-		);
-
-		marketId = marketCount;
-		markets[marketId] = marketAddress;
-		marketCount++;
-
-		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}
 
 	/**
@@ -89,33 +75,30 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 		uint256 marketId,
 		uint256 fundingAmount,
 		uint256[] calldata distributionHint
-	) external virtual returns (uint256 sharesMinted) {
+	)
+		external
+		virtual
+		returns (
+			// address collateralToken
+			uint256 sharesMinted
+		)
+	{
+		if (fundingAmount == 0) revert ZeroAmount();
+		if (distributionHint[0] + distributionHint[1] != 100)
+			revert InvalidDistributionHintSum();
+		if (distributionHint.length > 2) revert InvalidDistributionHintLength();
+
 		address market = markets[marketId];
 		if (market == address(0)) revert MarketDoesNotExist();
 
-		IFixedProductMarketMaker fpMM = IFixedProductMarketMaker(market);
-
-		// Get collateral token address
-		address collateralToken;
-
-		// Unfortunately we need assembly to access the collateralToken slot
-		// This is a workaround due to version differences
-		assembly {
-			// The collateralToken slot in FixedProductMarketMaker is at index 1
-			let slot := sload(add(market, 32))
-			collateralToken := slot
-		}
-
-		uint256 balanceBefore = fpMM.balanceOf(address(this));
-
-		// Approve collateral token transfer
-		IERC20(collateralToken).approve(market, fundingAmount);
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
+		uint256 balanceBefore = fpmm.balanceOf(address(this));
 
 		// Add funding
-		fpMM.addFunding(fundingAmount, distributionHint);
+		fpmm.addFunding(fundingAmount, distributionHint);
 
 		// Calculate shares minted
-		uint256 balanceAfter = fpMM.balanceOf(address(this));
+		uint256 balanceAfter = fpmm.balanceOf(address(this));
 		sharesMinted = balanceAfter - balanceBefore;
 
 		emit LiquidityAdded(marketId, fundingAmount, sharesMinted);
@@ -127,32 +110,16 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 	 * @dev Removes liquidity from a market
 	 * @param marketId The ID of the market
 	 * @param sharesToBurn Amount of pool shares to burn
-	 * @return amounts Array of outcome token amounts returned
 	 */
-	function removeLiquidity(
-		uint256 marketId,
-		uint256 sharesToBurn
-	) external returns (uint256[] memory amounts) {
+	function removeLiquidity(uint256 marketId, uint256 sharesToBurn) external {
+		if (sharesToBurn == 0) revert ZeroAmount();
 		address market = markets[marketId];
 
-		IFixedProductMarketMaker fpMM = IFixedProductMarketMaker(market);
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
-		// Get pool balances before removing liquidity
-		uint256[] memory balancesBefore = fpMM.getPoolBalances();
-		amounts = new uint256[](balancesBefore.length);
+		fpmm.removeFunding(sharesToBurn);
 
-		// Remove funding
-		fpMM.removeFunding(sharesToBurn);
-
-		// Calculate amounts returned
-		uint256[] memory balancesAfter = fpMM.getPoolBalances();
-		for (uint256 i = 0; i < balancesBefore.length; i++) {
-			amounts[i] = balancesBefore[i] - balancesAfter[i];
-		}
-
-		emit LiquidityRemoved(marketId, sharesToBurn, amounts);
-
-		return amounts;
+		emit LiquidityRemoved(marketId, sharesToBurn);
 	}
 
 	/**
@@ -173,10 +140,10 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 		if (market == address(0)) revert MarketDoesNotExist();
 		if (investmentAmount == 0) revert ZeroAmount();
 
-		IFixedProductMarketMaker fpMM = IFixedProductMarketMaker(market);
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
 		// Calculate outcome tokens to buy
-		outcomeTokensBought = fpMM.calcBuyAmount(
+		outcomeTokensBought = fpmm.calcBuyAmount(
 			investmentAmount,
 			outcomeIndex
 		);
@@ -184,18 +151,13 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 			revert SlippageTooHigh();
 
 		// Get collateral token address
-		address collateralToken;
-		assembly {
-			// The collateralToken slot in FixedProductMarketMaker is at index 1
-			let slot := sload(add(market, 32))
-			collateralToken := slot
-		}
+		IERC20 collateralToken = fpmm.collateralToken();
 
 		// Approve collateral token transfer
-		IERC20(collateralToken).approve(market, investmentAmount);
+		collateralToken.approve(market, investmentAmount);
 
 		// Buy tokens
-		fpMM.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
+		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
 
 		emit TokensBought(
 			marketId,
@@ -225,15 +187,15 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 		if (market == address(0)) revert MarketDoesNotExist();
 		if (returnAmount == 0) revert ZeroAmount();
 
-		IFixedProductMarketMaker fpMM = IFixedProductMarketMaker(market);
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
 		// Calculate outcome tokens to sell
-		outcomeTokensSold = fpMM.calcSellAmount(returnAmount, outcomeIndex);
+		outcomeTokensSold = fpmm.calcSellAmount(returnAmount, outcomeIndex);
 		if (outcomeTokensSold > maxOutcomeTokensToSell)
 			revert SlippageTooHigh();
 
 		// Sell tokens
-		fpMM.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
+		fpmm.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
 
 		emit TokensSold(
 			marketId,
@@ -243,6 +205,55 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 		);
 
 		return outcomeTokensSold;
+	}
+
+	/**
+	 * @dev Creates a new prediction market
+	 * @param collateralToken The address of the collateral token
+	 * @param fee The fee (in 10^18 format, where 1 = 100%)
+	 * @param oracle The address of the oracle
+	 * @param questionId The question ID
+	 * @param outcomeSlotCount The number of outcome slots
+	 * @return marketId The ID of the created market
+	 */
+	function createMarket(
+		address collateralToken,
+		uint256 fee,
+		address oracle,
+		bytes32 questionId,
+		uint256 outcomeSlotCount
+	) external onlyOwner returns (uint256 marketId) {
+		if (collateralToken == address(0) || oracle == address(0))
+			revert ZeroAddress();
+		if (questionId == 0) revert InvalidQuestionId();
+		if (outcomeSlotCount <= 1) revert InvalidOutcomeSlotCount();
+
+		conditionalTokens.prepareCondition(
+			oracle,
+			questionId,
+			outcomeSlotCount
+		);
+
+		bytes32[] memory conditionIds = new bytes32[](1);
+		conditionIds[0] = conditionalTokens.getConditionId(
+			oracle,
+			questionId,
+			outcomeSlotCount
+		);
+
+		address marketAddress = factory.createFixedProductMarketMaker(
+			address(conditionalTokens),
+			collateralToken,
+			conditionIds,
+			fee
+		);
+
+		marketId = marketCount;
+		markets[marketId] = marketAddress;
+		marketCount++;
+
+		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
+		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}
 
 	/**
@@ -256,14 +267,14 @@ contract FPMMHelper is IFPMMHelper, Ownable {
 		address market = markets[marketId];
 		if (market == address(0)) revert MarketDoesNotExist();
 
-		IFixedProductMarketMaker fpMM = IFixedProductMarketMaker(market);
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
 		// Check withdrawable fees
-		feeAmount = fpMM.feesWithdrawableBy(address(this));
+		feeAmount = fpmm.feesWithdrawableBy(address(this));
 
 		// Withdraw fees
 		if (feeAmount > 0) {
-			fpMM.withdrawFees(address(this));
+			fpmm.withdrawFees(address(this));
 		}
 
 		return feeAmount;

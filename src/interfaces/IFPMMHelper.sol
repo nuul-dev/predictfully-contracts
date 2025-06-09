@@ -12,11 +12,7 @@ interface IFPMMHelper {
 		uint256 amount,
 		uint256 sharesMinted
 	);
-	event LiquidityRemoved(
-		uint256 indexed marketId,
-		uint256 shares,
-		uint256[] amountsRemoved
-	);
+	event LiquidityRemoved(uint256 indexed marketId, uint256 sharesRemoved);
 	event TokensBought(
 		uint256 indexed marketId,
 		uint256 outcomeIndex,
@@ -34,6 +30,10 @@ interface IFPMMHelper {
 	error ZeroAmount();
 	error SlippageTooHigh();
 	error MarketDoesNotExist();
+	error InvalidQuestionId();
+	error InvalidOutcomeSlotCount();
+	error InvalidDistributionHintSum();
+	error InvalidDistributionHintLength();
 
 	function addLiquidity(
 		uint256 marketId,
@@ -41,10 +41,7 @@ interface IFPMMHelper {
 		uint256[] calldata distributionHint
 	) external returns (uint256 sharesMinted);
 
-	function removeLiquidity(
-		uint256 marketId,
-		uint256 sharesToBurn
-	) external returns (uint256[] memory amounts);
+	function removeLiquidity(uint256 marketId, uint256 sharesToBurn) external;
 
 	function buyOutcomeTokens(
 		uint256 marketId,

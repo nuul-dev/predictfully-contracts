@@ -1,0 +1,131 @@
+pragma solidity ^0.8.24;
+
+import "forge-std/Test.sol";
+import "../../src/FPMMHelper.sol";
+import {DevConfig} from "../../test/devConfig.sol";
+contract BuyOutcomeTokensTest is Test {
+	FPMMHelper fPMMHelper;
+	address owner = DevConfig.owner;
+	address collateralToken = DevConfig.collateralToken;
+	address factory = DevConfig.factory;
+	address conditionalTokens = DevConfig.conditionalTokens;
+	address randomUser = DevConfig.randomUser;
+
+	uint256 investmentAmount = 10000000;
+	uint256 outcomeIndex = 1;
+	uint256 minOutcomeTokensToBuy = 1;
+
+	function setUp() public {
+		vm.createSelectFork(vm.envString("ETHEREUM_RPC_URL"));
+		vm.prank(owner);
+		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
+	}
+
+	function test_buyOutcomeTokens() public {
+		uint256 marketId = createMarket("Will lalala lalale?");
+		uint256 sharesMinted = addLiquidity(marketId, owner);
+
+		console.log("Shares minted:", sharesMinted);
+		console.log("Market ID:", marketId);
+
+		uint256 investmentAmount = 100000000; // 100 USDC
+		uint256 outcomeIndex = 0;
+		uint256 minOutcomeTokensToBuy = 1; // Minimal acceptable amount
+
+		// Fund user with collateral tokens
+		deal(collateralToken, owner, investmentAmount);
+
+		// Approve tokens for helper
+		vm.prank(owner);
+		IERC20(collateralToken).approve(address(fPMMHelper), investmentAmount);
+
+		// Execute the buy
+		vm.prank(owner);
+		uint256 tokensBought = fPMMHelper.buyOutcomeTokens(
+			marketId,
+			investmentAmount,
+			outcomeIndex,
+			minOutcomeTokensToBuy
+		);
+
+		// Verify tokens were bought
+		assertGt(tokensBought, 0, "Should receive outcome tokens");
+		console.log("Tokens bought:", tokensBought);
+	}
+
+	function test_revertIf_MarketDoesNotExist() public {
+		uint256 invalidMarketId = 12;
+
+		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
+		fPMMHelper.buyOutcomeTokens(
+			invalidMarketId,
+			investmentAmount,
+			outcomeIndex,
+			minOutcomeTokensToBuy
+		);
+	}
+
+	function test_revertIf_investmentZeroAmount() public {
+		uint256 marketId = createMarket("Will test testing test");
+
+		uint256 invalidInvestmentAmount = 0;
+
+		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
+		fPMMHelper.buyOutcomeTokens(
+			marketId,
+			invalidInvestmentAmount,
+			outcomeIndex,
+			minOutcomeTokensToBuy
+		);
+	}
+
+	function createMarket(
+		string memory question
+	) public returns (uint256 marketId) {
+		uint256 fee = 500;
+
+		bytes32 questionId = keccak256(
+			abi.encodePacked(address(owner), question)
+		);
+		uint256 outComeSlots = 2;
+		address oracle = owner;
+
+		console.log("Creating market");
+		vm.prank(owner);
+		uint256 marketId = fPMMHelper.createMarket(
+			collateralToken,
+			fee,
+			oracle,
+			questionId,
+			outComeSlots
+		);
+
+		console.log("Market created");
+
+		return marketId;
+	}
+
+	function addLiquidity(
+		uint256 marketId,
+		address provider
+	) public returns (uint256 sharesMinted) {
+		uint256 fundingAmount = 1000000000000000000;
+		uint256[] memory distributionHint = new uint256[](2);
+
+		distributionHint[0] = 50;
+		distributionHint[1] = 50;
+
+		deal(
+			collateralToken,
+			address(fPMMHelper),
+			1000000000000000000 * 10 ** 6
+		); // 1,000,000 USDC
+
+		vm.prank(provider);
+		sharesMinted = fPMMHelper.addLiquidity(
+			marketId,
+			fundingAmount,
+			distributionHint
+		);
+	}
+}
