@@ -74,7 +74,7 @@ add_liquidity() {
   
   echo "Adding liquidity to market $MARKET_ID..."
   
-  # First, approve the FPMMHelper to spend our collateral tokens
+  # First, approve the fpmmHelper to spend our collateral tokens
   cast send \
     --private-key "$OWNER_PRIVATE_KEY" \
     --rpc-url "$RPC_URL" \
@@ -109,7 +109,7 @@ buy_outcome_tokens() {
   
   echo "Buying outcome tokens from market $MARKET_ID..."
   
-  # First, approve the FPMMHelper to spend our collateral tokens
+  # First, approve the fpmmHelper to spend our collateral tokens
   cast send \
     --private-key "$OWNER_PRIVATE_KEY" \
     --rpc-url "$RPC_URL" \
@@ -235,7 +235,7 @@ get_market_info() {
 }
 
 # Main execution flow
-echo "Starting interactions with FPMMHelper at $HELPER_ADDRESS"
+echo "Starting interactions with fpmmHelper at $HELPER_ADDRESS"
 
 # Step 1: Create a market
 MARKET_ID=$(create_market)

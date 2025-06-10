@@ -1,11 +1,11 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/fpmmHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 
 contract RemoveLiquidityTest is Test {
-	FPMMHelper fPMMHelper;
+	FPMMHelper fpmmHelper;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -14,7 +14,7 @@ contract RemoveLiquidityTest is Test {
 	function setUp() public {
 		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
-		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
+		fpmmHelper = new FPMMHelper(factory, conditionalTokens);
 	}
 
 	function test_removeLiquidity() public {
@@ -24,7 +24,7 @@ contract RemoveLiquidityTest is Test {
 		console.log("Shares minted:", sharesMinted);
 		console.log("Market ID:", marketId);
 		vm.prank(owner);
-		fPMMHelper.removeLiquidity(marketId, sharesMinted);
+		fpmmHelper.removeLiquidity(marketId, sharesMinted);
 	}
 
 	function test_revertIf_invalidSharesToBurn() public {
@@ -33,7 +33,7 @@ contract RemoveLiquidityTest is Test {
 		uint256 marketId = createMarket("Will lalala lalale?");
 
 		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
-		fPMMHelper.removeLiquidity(marketId, invalidSharesToBurn);
+		fpmmHelper.removeLiquidity(marketId, invalidSharesToBurn);
 	}
 
 	function createMarket(
@@ -46,7 +46,7 @@ contract RemoveLiquidityTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		marketId = fPMMHelper.createMarket(
+		marketId = fpmmHelper.createMarket(
 			collateralToken,
 			fee,
 			oracle,
@@ -69,12 +69,12 @@ contract RemoveLiquidityTest is Test {
 
 		deal(
 			collateralToken,
-			address(fPMMHelper),
+			address(fpmmHelper),
 			1000000000000000000 * 10 ** 6
 		); // 1,000,000 USDC
 
 		vm.prank(provider);
-		sharesMinted = fPMMHelper.addLiquidity(
+		sharesMinted = fpmmHelper.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint

@@ -1,11 +1,11 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/fpmmHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 
 contract AddLiquidityTest is Test {
-	FPMMHelper fPMMHelper;
+	FPMMHelper fpmmHelper;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -16,27 +16,27 @@ contract AddLiquidityTest is Test {
 	function setUp() public {
 		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
-		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
+		fpmmHelper = new FPMMHelper(factory, conditionalTokens);
 	}
 
 	function test_addLiquidity() public {
 		uint256 marketId = createMarket();
-		address marketAddress = fPMMHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmHelper.getMarketAddress(marketId);
 
 		uint256[] memory distributionHint = new uint256[](2);
 
 		distributionHint[0] = 50;
 		distributionHint[1] = 50;
 
-		deal(collateralToken, address(fPMMHelper), fundingAmount);
+		deal(collateralToken, address(fpmmHelper), fundingAmount);
 
 		uint256 balanceContract = IERC20(collateralToken).balanceOf(
-			address(fPMMHelper)
+			address(fpmmHelper)
 		);
 		console.log("Balance contract before funding:", balanceContract);
 
 		vm.prank(owner);
-		uint256 sharesMinted = fPMMHelper.addLiquidity(
+		uint256 sharesMinted = fpmmHelper.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint
@@ -45,7 +45,7 @@ contract AddLiquidityTest is Test {
 		console.log("Shares minted:", sharesMinted);
 
 		uint256 balanceContractAfter = IERC20(collateralToken).balanceOf(
-			address(fPMMHelper)
+			address(fpmmHelper)
 		);
 
 		uint256 marketBalance = IERC20(collateralToken).balanceOf(
@@ -78,7 +78,7 @@ contract AddLiquidityTest is Test {
 		vm.prank(owner);
 
 		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
-		fPMMHelper.addLiquidity(
+		fpmmHelper.addLiquidity(
 			marketId,
 			invalidFundingAmount,
 			distributionHint
@@ -95,7 +95,7 @@ contract AddLiquidityTest is Test {
 		IERC20(collateralToken).balanceOf(owner);
 
 		vm.expectRevert(IFPMMHelper.InvalidDistributionHintSum.selector);
-		fPMMHelper.addLiquidity(marketId, fundingAmount, distributionHint);
+		fpmmHelper.addLiquidity(marketId, fundingAmount, distributionHint);
 	}
 
 	function test_revertIf_InvalidDistributionHintLength() public {
@@ -109,7 +109,7 @@ contract AddLiquidityTest is Test {
 		IERC20(collateralToken).balanceOf(owner);
 
 		vm.expectRevert(IFPMMHelper.InvalidDistributionHintLength.selector);
-		fPMMHelper.addLiquidity(marketId, fundingAmount, distributionHint);
+		fpmmHelper.addLiquidity(marketId, fundingAmount, distributionHint);
 	}
 
 	function createMarket() public returns (uint256 marketId) {
@@ -122,7 +122,7 @@ contract AddLiquidityTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		marketId = fPMMHelper.createMarket(
+		marketId = fpmmHelper.createMarket(
 			collateralToken,
 			fee,
 			oracle,

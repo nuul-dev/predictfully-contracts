@@ -1,10 +1,10 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/fpmmHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 contract SellOutcomeTokensTest is Test {
-	FPMMHelper fPMMHelper;
+	FPMMHelper fpmmHelper;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -17,11 +17,11 @@ contract SellOutcomeTokensTest is Test {
 	function setUp() public {
 		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
-		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
+		fpmmHelper = new FPMMHelper(factory, conditionalTokens);
 
 		deal(
 			collateralToken,
-			address(fPMMHelper),
+			address(fpmmHelper),
 			1000000000000000000 * 10 ** 6
 		); // 1,000,000 USDC
 	}
@@ -29,20 +29,35 @@ contract SellOutcomeTokensTest is Test {
 	function test_sellOutcomeToken() public {
 		uint256 marketId = _createMarket();
 		uint256 tokensBought = _buyOutcomeTokens(marketId);
+		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+
+		uint256[] memory poolBalances = IFixedProductMarketMaker(marketAddress)
+			.getPoolBalances();
+		uint256 balanceBefore = poolBalances[outcomeIndex];
+
 		vm.prank(owner);
-		fPMMHelper.sellOutcomeTokens(
+		uint256 tokenSold = fpmmHelper.sellOutcomeTokens(
 			marketId,
 			returnAmount,
 			outcomeIndex,
 			maxOutcomeTokensToSell
 		);
+
+		poolBalances = IFixedProductMarketMaker(marketAddress)
+			.getPoolBalances();
+		uint256 balanceAfter = poolBalances[outcomeIndex];
+
+		console.log("balanceBefore", balanceBefore);
+		console.log("balanceAfter", balanceAfter);
+
+		assertTrue(tokenSold > 0);
 	}
 
 	function test_revertIf_MarketDoesNotExist() public {
 		uint256 invalidMarketId = 12;
 
 		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
-		fPMMHelper.sellOutcomeTokens(
+		fpmmHelper.sellOutcomeTokens(
 			invalidMarketId,
 			returnAmount,
 			outcomeIndex,
@@ -56,7 +71,7 @@ contract SellOutcomeTokensTest is Test {
 		uint256 invalidReturnAmount = 0;
 
 		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
-		fPMMHelper.sellOutcomeTokens(
+		fpmmHelper.sellOutcomeTokens(
 			marketId,
 			invalidReturnAmount,
 			outcomeIndex,
@@ -74,7 +89,7 @@ contract SellOutcomeTokensTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		uint256 marketId = fPMMHelper.createMarket(
+		uint256 marketId = fpmmHelper.createMarket(
 			collateralToken,
 			fee,
 			oracle,
@@ -97,12 +112,12 @@ contract SellOutcomeTokensTest is Test {
 
 		deal(
 			collateralToken,
-			address(fPMMHelper),
+			address(fpmmHelper),
 			1000000000000000000 * 10 ** 6
 		); // 1,000,000 USDC
 
 		vm.prank(provider);
-		sharesMinted = fPMMHelper.addLiquidity(
+		sharesMinted = fpmmHelper.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint
@@ -115,16 +130,15 @@ contract SellOutcomeTokensTest is Test {
 		uint256 sharesMinted = _addLiquidity(marketId, owner);
 
 		uint256 investmentAmount = 100000000; // 100 USDC
-		uint256 outcomeIndex = 0;
 		uint256 minOutcomeTokensToBuy = 1; // Minimal acceptable amount
 
 		deal(collateralToken, owner, investmentAmount);
 
 		vm.prank(owner);
-		IERC20(collateralToken).approve(address(fPMMHelper), investmentAmount);
+		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
 
 		vm.prank(owner);
-		uint256 tokensBought = fPMMHelper.buyOutcomeTokens(
+		uint256 tokensBought = fpmmHelper.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
 			outcomeIndex,

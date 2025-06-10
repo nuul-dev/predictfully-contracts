@@ -11,7 +11,7 @@ import "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
 import "forge-std/console.sol";
 
 /**
- * @title FPMMHelper
+ * @title fpmmHelper
  * @dev A helper contract to simplify interaction with FixedProductMarketMaker
  */
 contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
@@ -191,6 +191,8 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 
 		// Calculate outcome tokens to sell
 		outcomeTokensSold = fpmm.calcSellAmount(returnAmount, outcomeIndex);
+		console.log("outcomeTokensSold", outcomeTokensSold);
+		console.log("maxOutcomeTokensToSell", maxOutcomeTokensToSell);
 		if (outcomeTokensSold > maxOutcomeTokensToSell)
 			revert SlippageTooHigh();
 
@@ -253,6 +255,7 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 		marketCount++;
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
+		conditionalTokens.setApprovalForAll(marketAddress, true);
 		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}
 

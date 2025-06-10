@@ -1,10 +1,10 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/fpmmHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 contract BuyOutcomeTokensTest is Test {
-	FPMMHelper fPMMHelper;
+	FPMMHelper fpmmHelper;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -18,7 +18,7 @@ contract BuyOutcomeTokensTest is Test {
 	function setUp() public {
 		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
-		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
+		fpmmHelper = new FPMMHelper(factory, conditionalTokens);
 	}
 
 	function test_buyOutcomeTokens() public {
@@ -37,11 +37,11 @@ contract BuyOutcomeTokensTest is Test {
 
 		// Approve tokens for helper
 		vm.prank(owner);
-		IERC20(collateralToken).approve(address(fPMMHelper), investmentAmount);
+		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
 
 		// Execute the buy
 		vm.prank(owner);
-		uint256 tokensBought = fPMMHelper.buyOutcomeTokens(
+		uint256 tokensBought = fpmmHelper.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
 			outcomeIndex,
@@ -57,7 +57,7 @@ contract BuyOutcomeTokensTest is Test {
 		uint256 invalidMarketId = 12;
 
 		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
-		fPMMHelper.buyOutcomeTokens(
+		fpmmHelper.buyOutcomeTokens(
 			invalidMarketId,
 			investmentAmount,
 			outcomeIndex,
@@ -71,7 +71,7 @@ contract BuyOutcomeTokensTest is Test {
 		uint256 invalidInvestmentAmount = 0;
 
 		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
-		fPMMHelper.buyOutcomeTokens(
+		fpmmHelper.buyOutcomeTokens(
 			marketId,
 			invalidInvestmentAmount,
 			outcomeIndex,
@@ -92,7 +92,7 @@ contract BuyOutcomeTokensTest is Test {
 
 		console.log("Creating market");
 		vm.prank(owner);
-		uint256 marketId = fPMMHelper.createMarket(
+		uint256 marketId = fpmmHelper.createMarket(
 			collateralToken,
 			fee,
 			oracle,
@@ -117,12 +117,12 @@ contract BuyOutcomeTokensTest is Test {
 
 		deal(
 			collateralToken,
-			address(fPMMHelper),
+			address(fpmmHelper),
 			1000000000000000000 * 10 ** 6
 		); // 1,000,000 USDC
 
 		vm.prank(provider);
-		sharesMinted = fPMMHelper.addLiquidity(
+		sharesMinted = fpmmHelper.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint

@@ -17,4 +17,6 @@ interface IConditionalTokens {
 		bytes32 questionId,
 		uint outcomeSlotCount
 	) external view returns (bytes32);
+
+	function setApprovalForAll(address operator, bool approved) external;
 }

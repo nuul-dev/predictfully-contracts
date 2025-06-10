@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import "forge-std/Script.sol";
 import "forge-std/console.sol";
-import "../src/FPMMHelper.sol";
+import "../src/fpmmHelper.sol";
 
 contract DeployFPMMHelper is Script {
 	function run() external {
@@ -37,7 +37,7 @@ contract DeployFPMMHelper is Script {
 			conditionalTokensAddress
 		);
 
-		console.log("FPMMHelper deployed at:", address(helper));
+		console.log("fpmmHelper deployed at:", address(helper));
 
 		vm.stopBroadcast();
 
@@ -46,7 +46,7 @@ contract DeployFPMMHelper is Script {
 		string memory addressOutput = vm.toString(address(helper));
 		string memory outputFile = "deployed-addresses.txt";
 		string memory outputContent = string(
-			abi.encodePacked("FPMMHelper: ", addressOutput)
+			abi.encodePacked("fpmmHelper: ", addressOutput)
 		);
 		vm.writeFile(outputFile, outputContent);
 

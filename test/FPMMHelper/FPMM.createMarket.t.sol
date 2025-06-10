@@ -1,11 +1,11 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/fpmmHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 
 contract CreateMarketTest is Test {
-	FPMMHelper fPMMHelper;
+	FPMMHelper fpmmHelper;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -22,12 +22,12 @@ contract CreateMarketTest is Test {
 	function setUp() public {
 		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
 		vm.prank(owner);
-		fPMMHelper = new FPMMHelper(factory, conditionalTokens);
+		fpmmHelper = new FPMMHelper(factory, conditionalTokens);
 	}
 
 	function test_createMarket() public {
 		vm.prank(owner);
-		uint256 marketId = fPMMHelper.createMarket(
+		uint256 marketId = fpmmHelper.createMarket(
 			collateralToken,
 			fee,
 			oracle,
@@ -35,7 +35,7 @@ contract CreateMarketTest is Test {
 			outComeSlots
 		);
 
-		address marketAddress = fPMMHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmHelper.getMarketAddress(marketId);
 
 		assertEq(marketId, 0);
 	}
@@ -46,7 +46,7 @@ contract CreateMarketTest is Test {
 		vm.startPrank(owner);
 
 		vm.expectRevert(IFPMMHelper.ZeroAddress.selector);
-		fPMMHelper.createMarket(
+		fpmmHelper.createMarket(
 			zeroAddressCollateralToken,
 			fee,
 			oracle,
@@ -63,7 +63,7 @@ contract CreateMarketTest is Test {
 		vm.startPrank(owner);
 
 		vm.expectRevert(IFPMMHelper.ZeroAddress.selector);
-		fPMMHelper.createMarket(
+		fpmmHelper.createMarket(
 			collateralToken,
 			fee,
 			oracleZeroAddress,
@@ -80,7 +80,7 @@ contract CreateMarketTest is Test {
 		vm.startPrank(owner);
 
 		vm.expectRevert(IFPMMHelper.InvalidQuestionId.selector);
-		fPMMHelper.createMarket(
+		fpmmHelper.createMarket(
 			collateralToken,
 			fee,
 			oracle,
@@ -97,7 +97,7 @@ contract CreateMarketTest is Test {
 		vm.startPrank(owner);
 
 		vm.expectRevert(IFPMMHelper.InvalidOutcomeSlotCount.selector);
-		fPMMHelper.createMarket(
+		fpmmHelper.createMarket(
 			collateralToken,
 			fee,
 			oracle,
