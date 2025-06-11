@@ -3,33 +3,36 @@ pragma solidity ^0.8.24;
 
 import "forge-std/Script.sol";
 import "forge-std/console.sol";
-import "../src/fpmmHelper.sol";
+import "../src/FPMMHelper.sol";
+import "./deployConfig.sol";
 
 contract DeployFPMMHelper is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");
-		address deployerAddress = vm.addr(privateKey);
+		address deployerAddress = DeployConfig.OWNER;
 
-		address factoryAddress = vm.envOr("FPMM_FACTORY_ADDRESS", address(0));
-		address conditionalTokensAddress = vm.envOr(
-			"CONDITIONAL_TOKENS_ADDRESS",
-			address(0)
-		);
+		address factoryAddress = DeployConfig.FACTORY;
+		address conditionalTokensAddress = DeployConfig.CONDITIONAL_TOKENS;
 
 		require(
 			factoryAddress != address(0),
-			"Factory address not set. Use FACTORY_ADDRESS env variable."
+			"Factory address not set. Please set FACTORY in deployConfig.sol."
 		);
 		require(
 			conditionalTokensAddress != address(0),
-			"ConditionalTokens address not set. Use CONDITIONAL_TOKENS_ADDRESS env variable."
+			"ConditionalTokens address not set. Please set CONDITIONAL_TOKENS in deployConfig.sol."
 		);
 
 		console.log("Deployer Address:", deployerAddress);
 		console.log("Factory Address:", factoryAddress);
 		console.log("ConditionalTokens Address:", conditionalTokensAddress);
 
-		vm.createSelectFork(vm.envString("ETHEREUM_RPC_URL"));
+		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+
+		// Get the current block number before deployment
+		uint256 deploymentBlock = vm.getBlockNumber();
+		console.log("Deployment will occur at block number:", deploymentBlock);
+
 		vm.startBroadcast(privateKey);
 
 		FPMMHelper helper = new FPMMHelper(
@@ -39,6 +42,10 @@ contract DeployFPMMHelper is Script {
 
 		console.log("fpmmHelper deployed at:", address(helper));
 
+		// Get block number after deployment to confirm
+		uint256 deployedBlock = vm.getBlockNumber();
+		console.log("Contract deployed at block number:", deployedBlock);
+
 		vm.stopBroadcast();
 
 		require(address(helper) != address(0), "Deployment failed");
@@ -46,7 +53,12 @@ contract DeployFPMMHelper is Script {
 		string memory addressOutput = vm.toString(address(helper));
 		string memory outputFile = "deployed-addresses.txt";
 		string memory outputContent = string(
-			abi.encodePacked("fpmmHelper: ", addressOutput)
+			abi.encodePacked(
+				"fpmmHelper: ",
+				addressOutput,
+				"\nDeployed at block: ",
+				vm.toString(deployedBlock)
+			)
 		);
 		vm.writeFile(outputFile, outputContent);
 
