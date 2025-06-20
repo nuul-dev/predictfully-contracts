@@ -1,8 +1,9 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/fpmmHelper.sol";
+import "../../src/FPMMHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
+import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract CreateMarketTest is Test {
 	FPMMHelper fpmmHelper;
@@ -20,15 +21,41 @@ contract CreateMarketTest is Test {
 		keccak256(abi.encodePacked(address(0), "Will test testing test"));
 
 	function setUp() public {
-		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
+		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+
 		vm.prank(owner);
-		fpmmHelper = new FPMMHelper(factory, conditionalTokens);
+		FPMMHelper impl = new FPMMHelper();
+		bytes memory data = abi.encodeWithSignature(
+			"initialize(address)",
+			owner
+		);
+		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
+		fpmmHelper = FPMMHelper(address(proxy));
 	}
 
-	function test_createMarket() public {
+	function test_createMarketWithZeroCollateral() public {
 		vm.prank(owner);
 		uint256 marketId = fpmmHelper.createMarket(
 			collateralToken,
+			0,
+			fee,
+			oracle,
+			questionId,
+			outComeSlots
+		);
+
+		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+
+		assertEq(marketId, 0);
+	}
+
+	function test_createMarketWithCollateral() public {
+		uint256 collateralAmount = 1000000000000000000;
+		deal(collateralToken, address(fpmmHelper), collateralAmount);
+		vm.prank(owner);
+		uint256 marketId = fpmmHelper.createMarket(
+			collateralToken,
+			collateralAmount,
 			fee,
 			oracle,
 			questionId,
@@ -48,6 +75,7 @@ contract CreateMarketTest is Test {
 		vm.expectRevert(IFPMMHelper.ZeroAddress.selector);
 		fpmmHelper.createMarket(
 			zeroAddressCollateralToken,
+			0,
 			fee,
 			oracle,
 			questionId,
@@ -65,6 +93,7 @@ contract CreateMarketTest is Test {
 		vm.expectRevert(IFPMMHelper.ZeroAddress.selector);
 		fpmmHelper.createMarket(
 			collateralToken,
+			0,
 			fee,
 			oracleZeroAddress,
 			questionId,
@@ -82,6 +111,7 @@ contract CreateMarketTest is Test {
 		vm.expectRevert(IFPMMHelper.InvalidQuestionId.selector);
 		fpmmHelper.createMarket(
 			collateralToken,
+			0,
 			fee,
 			oracle,
 			invalidQuestionId,
@@ -99,6 +129,7 @@ contract CreateMarketTest is Test {
 		vm.expectRevert(IFPMMHelper.InvalidOutcomeSlotCount.selector);
 		fpmmHelper.createMarket(
 			collateralToken,
+			0,
 			fee,
 			oracle,
 			questionId,

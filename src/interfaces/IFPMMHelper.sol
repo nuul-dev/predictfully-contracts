@@ -35,11 +35,11 @@ interface IFPMMHelper {
 	error InvalidDistributionHintSum();
 	error InvalidDistributionHintLength();
 
-	function addLiquidity(
-		uint256 marketId,
-		uint256 fundingAmount,
-		uint256[] calldata distributionHint
-	) external returns (uint256 sharesMinted);
+	// function addLiquidity(
+	// 	uint256 marketId,
+	// 	uint256 fundingAmount,
+	// 	uint256[] calldata distributionHint
+	// ) public returns (uint256 sharesMinted);
 
 	function removeLiquidity(uint256 marketId, uint256 sharesToBurn) external;
 

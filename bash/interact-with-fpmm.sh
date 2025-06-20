@@ -7,14 +7,39 @@
 # - Количество исходов: 2
 
 # Сначала вычислим questionId
-QUESTION_ID=$(cast keccak "Will test testing test")
+QUESTION_ID=$(cast keccak "Firstasdasdsd market question")
 
 # Затем отправим транзакцию
-cast send 0x4eaB29997D332A666c3C366217Ab177cF9A7C436 "createMarket(address,uint256,address,bytes32,uint256)" \
-  0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E \
-  500 \
-  0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 \
+cast call 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint256,uint256,address,bytes32,uint256)" \
+  0xd00ae08403B9bbb9124bB305C09058E32C39A48c \
+  0 \
+  10 \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
   $QUESTION_ID \
   2 \
-  --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 \
-  --rpc-url http://localhost:8545
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  http://localhost:8545 \
+  --gas-limit 1000000 \
+  --trace
+  # --nonce 17
+
+
+
+
+# cast call 0x488e8d1663899218004346dE1FB3BbB04512BAB4 "addLiquidity(uint256,uint256,uint256[])" \
+#   2 \
+#   100000000 \
+#   "[50, 50]" \
+#   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+#   --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
+#   --gas-limit 1000000 \
+#   --nonce 20 \
+#   --trace
+
+
+
+
+# cast call 0x79F9Dd24E67f9875810AC5058bfB029F703EbD17 "balanceOf(address)" \
+#  0x66a55d8ca4A64Ab4d23EF8421cf6A37bBf6Fe4D8 \
+#  --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
+#  --trace

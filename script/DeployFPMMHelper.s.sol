@@ -5,6 +5,7 @@ import "forge-std/Script.sol";
 import "forge-std/console.sol";
 import "../src/FPMMHelper.sol";
 import "./deployConfig.sol";
+import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract DeployFPMMHelper is Script {
 	function run() external {
@@ -35,12 +36,22 @@ contract DeployFPMMHelper is Script {
 
 		vm.startBroadcast(privateKey);
 
-		FPMMHelper helper = new FPMMHelper(
-			factoryAddress,
-			conditionalTokensAddress
+		// Deploy implementation
+		FPMMHelper implementation = new FPMMHelper();
+		console.log("Implementation deployed at:", address(implementation));
+
+		// Prepare initialization data
+		bytes memory initData = abi.encodeWithSelector(
+			FPMMHelper.initialize.selector,
+			deployerAddress
 		);
 
-		console.log("fpmmHelper deployed at:", address(helper));
+		// Deploy proxy
+		ERC1967Proxy proxy = new ERC1967Proxy(
+			address(implementation),
+			initData
+		);
+		console.log("Proxy deployed at:", address(proxy));
 
 		// Get block number after deployment to confirm
 		uint256 deployedBlock = vm.getBlockNumber();
@@ -48,20 +59,24 @@ contract DeployFPMMHelper is Script {
 
 		vm.stopBroadcast();
 
-		require(address(helper) != address(0), "Deployment failed");
+		require(address(proxy) != address(0), "Deployment failed");
 
-		string memory addressOutput = vm.toString(address(helper));
+		string memory proxyAddress = vm.toString(address(proxy));
+		string memory implAddress = vm.toString(address(implementation));
 		string memory outputFile = "deployed-addresses.txt";
 		string memory outputContent = string(
 			abi.encodePacked(
-				"fpmmHelper: ",
-				addressOutput,
+				"fpmmHelper (proxy): ",
+				proxyAddress,
+				"\nfpmmHelper (implementation): ",
+				implAddress,
 				"\nDeployed at block: ",
 				vm.toString(deployedBlock)
 			)
 		);
 		vm.writeFile(outputFile, outputContent);
 
-		console.log("Deployment complete. Address saved to", outputFile);
+		console.log("Deployment complete. Addresses saved to", outputFile);
+		console.log("Use proxy address for interactions:", address(proxy));
 	}
 }

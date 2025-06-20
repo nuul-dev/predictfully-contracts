@@ -1,8 +1,10 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/fpmmHelper.sol";
+import "../../src/FPMMHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
+import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
 contract WithdrawMarketFeesTest is Test {
 	FPMMHelper fpmmHelper;
 	address owner = DevConfig.OWNER;
@@ -11,9 +13,15 @@ contract WithdrawMarketFeesTest is Test {
 	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 
 	function setUp() public {
-		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
+		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 		vm.prank(owner);
-		fpmmHelper = new FPMMHelper(factory, conditionalTokens);
+		FPMMHelper impl = new FPMMHelper();
+		bytes memory data = abi.encodeWithSignature(
+			"initialize(address)",
+			owner
+		);
+		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
+		fpmmHelper = FPMMHelper(address(proxy));
 
 		deal(
 			collateralToken,

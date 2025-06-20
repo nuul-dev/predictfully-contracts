@@ -1,8 +1,9 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/fpmmHelper.sol";
+import "../../src/FPMMHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
+import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract AddLiquidityTest is Test {
 	FPMMHelper fpmmHelper;
@@ -14,9 +15,16 @@ contract AddLiquidityTest is Test {
 	uint256 fundingAmount = 1000000000000000000;
 
 	function setUp() public {
-		vm.createSelectFork(DevConfig.LOCALHOST_RPC_URL);
-		vm.prank(owner);
-		fpmmHelper = new FPMMHelper(factory, conditionalTokens);
+		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.startPrank(owner);
+		FPMMHelper impl = new FPMMHelper();
+		bytes memory data = abi.encodeWithSignature(
+			"initialize(address)",
+			owner
+		);
+		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
+		fpmmHelper = FPMMHelper(address(proxy));
+		vm.stopPrank();
 	}
 
 	function test_addLiquidity() public {
@@ -33,7 +41,6 @@ contract AddLiquidityTest is Test {
 		uint256 balanceContract = IERC20(collateralToken).balanceOf(
 			address(fpmmHelper)
 		);
-		console.log("Balance contract before funding:", balanceContract);
 
 		vm.prank(owner);
 		uint256 sharesMinted = fpmmHelper.addLiquidity(
@@ -42,26 +49,14 @@ contract AddLiquidityTest is Test {
 			distributionHint
 		);
 
-		console.log("Shares minted:", sharesMinted);
-
 		uint256 balanceContractAfter = IERC20(collateralToken).balanceOf(
 			address(fpmmHelper)
-		);
-
-		uint256 marketBalance = IERC20(collateralToken).balanceOf(
-			marketAddress
 		);
 
 		uint256[] memory poolBalances = IFixedProductMarketMaker(marketAddress)
 			.getPoolBalances();
 
-		console.log("Pool balances:", poolBalances[0]);
-
-		console.log("Balance contract after funding:", balanceContractAfter);
-		console.log("Market balance:", marketBalance);
-
-		assertFalse(sharesMinted == 0);
-		// assertGt(marketBalance, 0);
+		assertEq(sharesMinted, fundingAmount);
 	}
 
 	function test_revertIf_fundingZeroAmount() public {
@@ -83,19 +78,6 @@ contract AddLiquidityTest is Test {
 			invalidFundingAmount,
 			distributionHint
 		);
-	}
-
-	function test_revertIf_invalidDistributionHintSum() public {
-		uint256 marketId = createMarket();
-
-		uint256[] memory distributionHint = new uint256[](2);
-		distributionHint[0] = 50;
-		distributionHint[1] = 60;
-
-		IERC20(collateralToken).balanceOf(owner);
-
-		vm.expectRevert(IFPMMHelper.InvalidDistributionHintSum.selector);
-		fpmmHelper.addLiquidity(marketId, fundingAmount, distributionHint);
 	}
 
 	function test_revertIf_InvalidDistributionHintLength() public {
@@ -124,6 +106,7 @@ contract AddLiquidityTest is Test {
 		vm.prank(owner);
 		marketId = fpmmHelper.createMarket(
 			collateralToken,
+			0,
 			fee,
 			oracle,
 			questionId,

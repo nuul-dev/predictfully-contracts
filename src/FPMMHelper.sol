@@ -6,27 +6,38 @@ import "./interfaces/IConditionalTokens.sol";
 import "./interfaces/IFixedProductMarketMakerFactory.sol";
 import "./interfaces/IFixedProductMarketMaker.sol";
 import "./interfaces/IFPMMHelper.sol";
-import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
+import "@openzeppelin-contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin-contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
 import "forge-std/console.sol";
-
 /**
  * @title fpmmHelper
  * @dev A helper contract to simplify interaction with FixedProductMarketMaker
  */
-contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
-	IFixedProductMarketMakerFactory public immutable factory;
-	IConditionalTokens public immutable conditionalTokens;
+contract FPMMHelper is
+	IFPMMHelper,
+	OwnableUpgradeable,
+	UUPSUpgradeable,
+	IERC1155Receiver
+{
+	IFixedProductMarketMakerFactory constant factory =
+		IFixedProductMarketMakerFactory(
+			0x79F9Dd24E67f9875810AC5058bfB029F703EbD17
+		);
+	IConditionalTokens constant conditionalTokens =
+		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
 
 	mapping(uint256 => address) public markets;
 	uint256 public marketCount;
 
-	constructor(
-		address _factory,
-		address _conditionalTokens
-	) Ownable(msg.sender) {
-		factory = IFixedProductMarketMakerFactory(_factory);
-		conditionalTokens = IConditionalTokens(_conditionalTokens);
+	constructor() {
+		// Constructor implementation
+	}
+
+	function initialize(address _owner) public initializer {
+		__Ownable_init(_owner);
+		__UUPSUpgradeable_init();
 	}
 
 	function onERC1155Received(
@@ -55,15 +66,6 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 		return interfaceId == type(IERC1155Receiver).interfaceId;
 	}
 
-	function getConditionId(
-		address oracle,
-		bytes32 questionId,
-		uint outcomeSlotCount
-	) internal pure returns (bytes32) {
-		return
-			keccak256(abi.encodePacked(oracle, questionId, outcomeSlotCount));
-	}
-
 	/**
 	 * @dev Adds liquidity to a market
 	 * @param marketId The ID of the market
@@ -74,18 +76,9 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 	function addLiquidity(
 		uint256 marketId,
 		uint256 fundingAmount,
-		uint256[] calldata distributionHint
-	)
-		external
-		virtual
-		returns (
-			// address collateralToken
-			uint256 sharesMinted
-		)
-	{
+		uint256[] memory distributionHint
+	) public returns (uint256 sharesMinted) {
 		if (fundingAmount == 0) revert ZeroAmount();
-		if (distributionHint[0] + distributionHint[1] != 100)
-			revert InvalidDistributionHintSum();
 		if (distributionHint.length > 2) revert InvalidDistributionHintLength();
 
 		address market = markets[marketId];
@@ -94,7 +87,7 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 		uint256 balanceBefore = fpmm.balanceOf(address(this));
 
-		// Add funding
+		// Add funding - we need to pass the array directly to avoid conversion issues
 		fpmm.addFunding(fundingAmount, distributionHint);
 
 		// Calculate shares minted
@@ -212,6 +205,7 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 	/**
 	 * @dev Creates a new prediction market
 	 * @param collateralToken The address of the collateral token
+	 * @param collateralAmount The amount of collateral to be added to the market
 	 * @param fee The fee (in 10^18 format, where 1 = 100%)
 	 * @param oracle The address of the oracle
 	 * @param questionId The question ID
@@ -220,6 +214,7 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 	 */
 	function createMarket(
 		address collateralToken,
+		uint256 collateralAmount,
 		uint256 fee,
 		address oracle,
 		bytes32 questionId,
@@ -229,12 +224,18 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 			revert ZeroAddress();
 		if (questionId == 0) revert InvalidQuestionId();
 		if (outcomeSlotCount <= 1) revert InvalidOutcomeSlotCount();
+		console.log("collateralToken", collateralToken);
+		console.log("oracle", oracle);
+		// console.log("questionId", questionId);
+		console.log("outcomeSlotCount", outcomeSlotCount);
 
 		conditionalTokens.prepareCondition(
 			oracle,
 			questionId,
 			outcomeSlotCount
 		);
+
+		console.log("conditions prepared");
 
 		bytes32[] memory conditionIds = new bytes32[](1);
 		conditionIds[0] = conditionalTokens.getConditionId(
@@ -256,6 +257,14 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
 		conditionalTokens.setApprovalForAll(marketAddress, true);
+		if (collateralAmount > 0) {
+			uint256[] memory distributionHint = new uint256[](2);
+
+			distributionHint[0] = 50;
+			distributionHint[1] = 50;
+
+			addLiquidity(marketId, collateralAmount, distributionHint);
+		}
 		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}
 
@@ -298,4 +307,8 @@ contract FPMMHelper is IFPMMHelper, Ownable, IERC1155Receiver {
 
 		return marketAddress;
 	}
+
+	function _authorizeUpgrade(
+		address newImplementation
+	) internal override onlyOwner {}
 }

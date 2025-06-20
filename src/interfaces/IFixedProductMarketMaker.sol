@@ -7,7 +7,7 @@ interface IFixedProductMarketMaker {
 	function collateralToken() external view returns (IERC20);
 	function addFunding(
 		uint256 addedFunds,
-		uint256[] calldata distributionHint
+		uint256[] memory distributionHint
 	) external;
 	function removeFunding(uint256 sharesToBurn) external;
 	function buy(

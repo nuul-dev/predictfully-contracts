@@ -3,13 +3,11 @@ pragma solidity ^0.8.24;
 library DevConfig {
 	address public constant OWNER = 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266;
 	address public constant COLLATERAL_TOKEN =
-		0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E;
+		0xd00ae08403B9bbb9124bB305C09058E32C39A48c;
 	address public constant FACTORY =
-		0x9849832a1d8274aaeDb1112ad9686413461e7101;
+		0x79F9Dd24E67f9875810AC5058bfB029F703EbD17;
 	address public constant CONDITIONAL_TOKENS =
-		0x158d291D8b47F056751cfF47d1eEcd19FDF9B6f8;
+		0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE;
 	address public constant RANDOM_USER =
 		0x742d35CC6634C0532925A3B844F5131BFf523CE8;
-
-	string public constant LOCALHOST_RPC_URL = "http://localhost:8545";
 }
