@@ -7,12 +7,15 @@
 # - Количество исходов: 2
 
 # Сначала вычислим questionId
-QUESTION_ID=$(cast keccak "Firstasdasdsd market question")
+QUESTION_ID=$(cast keccak "Firstasdasdssad market question")
+
+
+
 
 # Затем отправим транзакцию
-cast call 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint256,uint256,address,bytes32,uint256)" \
+cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint256,uint256,address,bytes32,uint256)" \
   0xd00ae08403B9bbb9124bB305C09058E32C39A48c \
-  0 \
+  10000 \
   10 \
   0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
   $QUESTION_ID \
@@ -20,7 +23,7 @@ cast call 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint2
   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
   --rpc-url  http://localhost:8545 \
   --gas-limit 1000000 \
-  --trace
+  # --trace
   # --nonce 17
 
 

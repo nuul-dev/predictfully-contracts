@@ -37,25 +37,20 @@ contract BuyOutcomeTokensTest is Test {
 		console.log("Shares minted:", sharesMinted);
 		console.log("Market ID:", marketId);
 
-		uint256 investmentAmount = 100000000; // 100 USDC
-		uint256 outcomeIndex = 0;
-		uint256 minOutcomeTokensToBuy = 1; // Minimal acceptable amount
-
 		// Fund user with collateral tokens
 		deal(collateralToken, owner, investmentAmount);
 
+		vm.startPrank(owner);
 		// Approve tokens for helper
-		vm.prank(owner);
 		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
 
-		// Execute the buy
-		vm.prank(owner);
 		uint256 tokensBought = fpmmHelper.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy
 		);
+		vm.stopPrank();
 
 		// Verify tokens were bought
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
@@ -125,17 +120,19 @@ contract BuyOutcomeTokensTest is Test {
 		distributionHint[0] = 50;
 		distributionHint[1] = 50;
 
-		deal(
-			collateralToken,
-			address(fpmmHelper),
-			1000000000000000000 * 10 ** 6
-		); // 1,000,000 USDC
+		// Fund the provider (user), not the helper contract
+		deal(collateralToken, provider, fundingAmount);
 
-		vm.prank(provider);
+		vm.startPrank(provider);
+		// Approve FPMMHelper to spend tokens
+		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
+
 		sharesMinted = fpmmHelper.addLiquidity(
 			marketId,
 			fundingAmount,
-			distributionHint
+			distributionHint,
+			collateralToken
 		);
+		vm.stopPrank();
 	}
 }

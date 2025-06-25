@@ -75,17 +75,15 @@ contract RemoveLiquidityTest is Test {
 		distributionHint[0] = 50;
 		distributionHint[1] = 50;
 
-		deal(
-			collateralToken,
-			address(fpmmHelper),
-			1000000000000000000 * 10 ** 6
-		); // 1,000,000 USDC
-
-		vm.prank(provider);
+		vm.startPrank(provider);
+		deal(collateralToken, provider, 1000000000000000000 * 10 ** 6); // 1,000,000 USDC
+		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
 		sharesMinted = fpmmHelper.addLiquidity(
 			marketId,
 			fundingAmount,
-			distributionHint
+			distributionHint,
+			collateralToken
 		);
+		vm.stopPrank();
 	}
 }

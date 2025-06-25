@@ -10,7 +10,6 @@ import "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin-contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin-contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
-import "forge-std/console.sol";
 /**
  * @title fpmmHelper
  * @dev A helper contract to simplify interaction with FixedProductMarketMaker
@@ -29,6 +28,7 @@ contract FPMMHelper is
 		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
 
 	mapping(uint256 => address) public markets;
+	mapping(uint256 => uint256[]) public marketPositionIds; // Store position IDs for each market
 	uint256 public marketCount;
 
 	constructor() {
@@ -71,12 +71,14 @@ contract FPMMHelper is
 	 * @param marketId The ID of the market
 	 * @param fundingAmount Amount of collateral tokens to add
 	 * @param distributionHint Initial distribution hint (only needed for first funding)
+	 * @param collateralToken The address of the collateral token
 	 * @return sharesMinted Amount of shares minted
 	 */
 	function addLiquidity(
 		uint256 marketId,
 		uint256 fundingAmount,
-		uint256[] memory distributionHint
+		uint256[] memory distributionHint,
+		address collateralToken
 	) public returns (uint256 sharesMinted) {
 		if (fundingAmount == 0) revert ZeroAmount();
 		if (distributionHint.length > 2) revert InvalidDistributionHintLength();
@@ -86,6 +88,12 @@ contract FPMMHelper is
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 		uint256 balanceBefore = fpmm.balanceOf(address(this));
+
+		IERC20(collateralToken).transferFrom(
+			msg.sender,
+			address(this),
+			fundingAmount
+		);
 
 		// Add funding - we need to pass the array directly to avoid conversion issues
 		fpmm.addFunding(fundingAmount, distributionHint);
@@ -146,11 +154,30 @@ contract FPMMHelper is
 		// Get collateral token address
 		IERC20 collateralToken = fpmm.collateralToken();
 
+		collateralToken.transferFrom(
+			msg.sender,
+			address(this),
+			investmentAmount
+		);
+
 		// Approve collateral token transfer
 		collateralToken.approve(market, investmentAmount);
 
 		// Buy tokens
 		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
+
+		// Get stored position ID for this market and outcome
+		uint256[] memory positionIds = marketPositionIds[marketId];
+		require(positionIds.length > outcomeIndex, "Invalid outcome index");
+
+		// Transfer outcome tokens from helper to user
+		conditionalTokens.safeTransferFrom(
+			address(this),
+			msg.sender,
+			positionIds[outcomeIndex],
+			outcomeTokensBought,
+			""
+		);
 
 		emit TokensBought(
 			marketId,
@@ -168,13 +195,15 @@ contract FPMMHelper is
 	 * @param returnAmount Amount of collateral to receive back
 	 * @param outcomeIndex Index of the outcome to sell
 	 * @param maxOutcomeTokensToSell Maximum amount of outcome tokens to sell
+	 * @param collateralToken The address of the collateral token
 	 * @return outcomeTokensSold Amount of outcome tokens sold
 	 */
 	function sellOutcomeTokens(
 		uint256 marketId,
 		uint256 returnAmount,
 		uint256 outcomeIndex,
-		uint256 maxOutcomeTokensToSell
+		uint256 maxOutcomeTokensToSell,
+		address collateralToken
 	) external virtual returns (uint256 outcomeTokensSold) {
 		address market = markets[marketId];
 		if (market == address(0)) revert MarketDoesNotExist();
@@ -184,13 +213,27 @@ contract FPMMHelper is
 
 		// Calculate outcome tokens to sell
 		outcomeTokensSold = fpmm.calcSellAmount(returnAmount, outcomeIndex);
-		console.log("outcomeTokensSold", outcomeTokensSold);
-		console.log("maxOutcomeTokensToSell", maxOutcomeTokensToSell);
 		if (outcomeTokensSold > maxOutcomeTokensToSell)
 			revert SlippageTooHigh();
 
+		// Get stored position ID for this market and outcome
+		uint256[] memory positionIds = marketPositionIds[marketId];
+		require(positionIds.length > outcomeIndex, "Invalid outcome index");
+
+		conditionalTokens.safeTransferFrom(
+			msg.sender,
+			address(this),
+			positionIds[outcomeIndex],
+			outcomeTokensSold,
+			""
+		);
 		// Sell tokens
 		fpmm.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
+
+		require(
+			IERC20(collateralToken).transfer(msg.sender, returnAmount),
+			"return transfer failed"
+		);
 
 		emit TokensSold(
 			marketId,
@@ -224,18 +267,12 @@ contract FPMMHelper is
 			revert ZeroAddress();
 		if (questionId == 0) revert InvalidQuestionId();
 		if (outcomeSlotCount <= 1) revert InvalidOutcomeSlotCount();
-		console.log("collateralToken", collateralToken);
-		console.log("oracle", oracle);
-		// console.log("questionId", questionId);
-		console.log("outcomeSlotCount", outcomeSlotCount);
 
 		conditionalTokens.prepareCondition(
 			oracle,
 			questionId,
 			outcomeSlotCount
 		);
-
-		console.log("conditions prepared");
 
 		bytes32[] memory conditionIds = new bytes32[](1);
 		conditionIds[0] = conditionalTokens.getConditionId(
@@ -253,6 +290,29 @@ contract FPMMHelper is
 
 		marketId = marketCount;
 		markets[marketId] = marketAddress;
+
+		// Calculate and store position IDs for this market
+		bytes32 conditionId = conditionIds[0];
+		uint256[] memory positionIds = new uint256[](outcomeSlotCount);
+
+		for (uint256 i = 0; i < outcomeSlotCount; i++) {
+			// Calculate collection ID for each outcome
+			uint256[] memory partition = new uint256[](1);
+			partition[0] = 1 << i; // Binary representation of outcome (1, 2, 4, 8, etc.)
+
+			bytes32 collectionId = conditionalTokens.getCollectionId(
+				bytes32(0), // parent collection (empty for root)
+				conditionId,
+				partition[0]
+			);
+
+			positionIds[i] = conditionalTokens.getPositionId(
+				IERC20(collateralToken),
+				collectionId
+			);
+		}
+
+		marketPositionIds[marketId] = positionIds;
 		marketCount++;
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
@@ -263,7 +323,12 @@ contract FPMMHelper is
 			distributionHint[0] = 50;
 			distributionHint[1] = 50;
 
-			addLiquidity(marketId, collateralAmount, distributionHint);
+			addLiquidity(
+				marketId,
+				collateralAmount,
+				distributionHint,
+				collateralToken
+			);
 		}
 		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}

@@ -48,7 +48,8 @@ contract SellOutcomeTokensTest is Test {
 			marketId,
 			returnAmount,
 			outcomeIndex,
-			maxOutcomeTokensToSell
+			maxOutcomeTokensToSell,
+			collateralToken
 		);
 
 		poolBalances = IFixedProductMarketMaker(marketAddress)
@@ -69,7 +70,8 @@ contract SellOutcomeTokensTest is Test {
 			invalidMarketId,
 			returnAmount,
 			outcomeIndex,
-			maxOutcomeTokensToSell
+			maxOutcomeTokensToSell,
+			collateralToken
 		);
 	}
 
@@ -83,7 +85,8 @@ contract SellOutcomeTokensTest is Test {
 			marketId,
 			invalidReturnAmount,
 			outcomeIndex,
-			maxOutcomeTokensToSell
+			maxOutcomeTokensToSell,
+			collateralToken
 		);
 	}
 
@@ -119,18 +122,19 @@ contract SellOutcomeTokensTest is Test {
 		distributionHint[0] = 50;
 		distributionHint[1] = 50;
 
-		deal(
-			collateralToken,
-			address(fpmmHelper),
-			1000000000000000000 * 10 ** 6
-		); // 1,000,000 USDC
+		vm.startPrank(provider);
 
-		vm.prank(provider);
+		deal(collateralToken, provider, 1000000000000000000 * 10 ** 6); // 1,000,000 USDC
+		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
+
 		sharesMinted = fpmmHelper.addLiquidity(
 			marketId,
 			fundingAmount,
-			distributionHint
+			distributionHint,
+			collateralToken
 		);
+
+		vm.stopPrank();
 	}
 
 	function _buyOutcomeTokens(
@@ -145,6 +149,13 @@ contract SellOutcomeTokensTest is Test {
 
 		vm.prank(owner);
 		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
+
+		// Also approve ERC1155 tokens for selling later
+		vm.prank(owner);
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(fpmmHelper),
+			true
+		);
 
 		vm.prank(owner);
 		uint256 tokensBought = fpmmHelper.buyOutcomeTokens(

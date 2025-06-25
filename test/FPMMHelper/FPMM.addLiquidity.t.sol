@@ -29,32 +29,25 @@ contract AddLiquidityTest is Test {
 
 	function test_addLiquidity() public {
 		uint256 marketId = createMarket();
-		address marketAddress = fpmmHelper.getMarketAddress(marketId);
 
 		uint256[] memory distributionHint = new uint256[](2);
 
 		distributionHint[0] = 50;
 		distributionHint[1] = 50;
 
-		deal(collateralToken, address(fpmmHelper), fundingAmount);
+		deal(collateralToken, owner, fundingAmount);
 
-		uint256 balanceContract = IERC20(collateralToken).balanceOf(
-			address(fpmmHelper)
-		);
+		vm.startPrank(owner);
+		// Approve FPMMHelper to spend tokens
+		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
 
-		vm.prank(owner);
 		uint256 sharesMinted = fpmmHelper.addLiquidity(
 			marketId,
 			fundingAmount,
-			distributionHint
+			distributionHint,
+			collateralToken
 		);
-
-		uint256 balanceContractAfter = IERC20(collateralToken).balanceOf(
-			address(fpmmHelper)
-		);
-
-		uint256[] memory poolBalances = IFixedProductMarketMaker(marketAddress)
-			.getPoolBalances();
+		vm.stopPrank();
 
 		assertEq(sharesMinted, fundingAmount);
 	}
@@ -76,7 +69,8 @@ contract AddLiquidityTest is Test {
 		fpmmHelper.addLiquidity(
 			marketId,
 			invalidFundingAmount,
-			distributionHint
+			distributionHint,
+			collateralToken
 		);
 	}
 
@@ -91,7 +85,12 @@ contract AddLiquidityTest is Test {
 		IERC20(collateralToken).balanceOf(owner);
 
 		vm.expectRevert(IFPMMHelper.InvalidDistributionHintLength.selector);
-		fpmmHelper.addLiquidity(marketId, fundingAmount, distributionHint);
+		fpmmHelper.addLiquidity(
+			marketId,
+			fundingAmount,
+			distributionHint,
+			collateralToken
+		);
 	}
 
 	function createMarket() public returns (uint256 marketId) {

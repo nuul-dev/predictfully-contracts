@@ -51,8 +51,9 @@ contract CreateMarketTest is Test {
 
 	function test_createMarketWithCollateral() public {
 		uint256 collateralAmount = 1000000000000000000;
-		deal(collateralToken, address(fpmmHelper), collateralAmount);
-		vm.prank(owner);
+		deal(collateralToken, owner, collateralAmount);
+		vm.startPrank(owner);
+		IERC20(collateralToken).approve(address(fpmmHelper), collateralAmount);
 		uint256 marketId = fpmmHelper.createMarket(
 			collateralToken,
 			collateralAmount,
