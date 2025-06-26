@@ -7,26 +7,57 @@
 # - Количество исходов: 2
 
 # Сначала вычислим questionId
-QUESTION_ID=$(cast keccak "Firstasdasdssad market question")
+QUESTION_ID=$(cast keccak "Firstasdasdasdss123asdadzxsdsc market question")
 
 
+
+# cast send 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "approve(address,uint256)" \
+# 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 10000000000000000000000000000\
+#   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+#   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
 
 
 # Затем отправим транзакцию
-cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint256,uint256,address,bytes32,uint256)" \
-  0xd00ae08403B9bbb9124bB305C09058E32C39A48c \
-  10000 \
-  10 \
-  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
-  $QUESTION_ID \
-  2 \
-  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
-  --rpc-url  http://localhost:8545 \
-  --gas-limit 1000000 \
+# cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint256,uint256,address,bytes32,uint256) returns(uint256)" \
+#   0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 \
+#   10000 \
+#   10 \
+#   0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+#   $QUESTION_ID \
+#   2 \
+#   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+#   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
+#   --gas-limit 1000000
   # --trace
   # --nonce 17
 
 
+
+
+	# function buyOutcomeTokens(
+	# 	uint256 marketId,
+	# 	uint256 investmentAmount,
+	# 	uint256 outcomeIndex,
+	# 	uint256 minOutcomeTokensToBuy
+	# ) external virtual returns (uint256 outcomeTokensBought) {
+
+cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)" \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "buyOutcomeTokens(uint256,uint256,uint256,uint256)(uitn256)" \
+  5 \
+  30000000000000000000 \
+  0 \
+  1 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
+  --gas-limit 1000000 \
+
+
+cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)" \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
 
 
 # cast call 0x488e8d1663899218004346dE1FB3BbB04512BAB4 "addLiquidity(uint256,uint256,uint256[])" \
