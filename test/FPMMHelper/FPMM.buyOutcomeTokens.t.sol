@@ -13,7 +13,7 @@ contract BuyOutcomeTokensTest is Test {
 	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 	address randomUser = DevConfig.RANDOM_USER;
 
-	uint256 investmentAmount = 10000000;
+	uint256 investmentAmount = 10000000000000000000000000000;
 	uint256 outcomeIndex = 1;
 	uint256 minOutcomeTokensToBuy = 1;
 

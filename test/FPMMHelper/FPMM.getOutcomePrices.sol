@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.24;
+
+import "forge-std/Test.sol";
+import "../../src/FPMMHelper.sol";
+import {DevConfig} from "../../test/devConfig.sol";
+import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
+contract GetOutcomePrices is Test {
+	FPMMHelper fpmmHelper;
+	address owner = DevConfig.OWNER;
+	address collateralToken = DevConfig.COLLATERAL_TOKEN;
+	address factory = DevConfig.FACTORY;
+	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
+	address randomUser = DevConfig.RANDOM_USER;
+
+	function setUp() public {
+		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+
+		vm.prank(owner);
+		FPMMHelper impl = new FPMMHelper();
+		bytes memory data = abi.encodeWithSignature(
+			"initialize(address)",
+			owner
+		);
+		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
+		fpmmHelper = FPMMHelper(address(proxy));
+	}
+
+	function test_ReturnsCorrectPricesForBalancedMarket() public {
+		uint256 marketId = createMarket("Will test pass?");
+		addLiquidity(marketId, owner);
+
+		uint256[] memory prices = fpmmHelper.getOutcomePrices(marketId);
+
+		assertEq(prices.length, 2, "Should return 2 prices for binary market");
+
+		// For balanced market (50/50), both prices should be around 0.5 * 1e18
+		assertApproxEqRel(
+			prices[0],
+			5e17,
+			1e16,
+			"First outcome price should be ~0.5"
+		);
+		assertApproxEqRel(
+			prices[1],
+			5e17,
+			1e16,
+			"Second outcome price should be ~0.5"
+		);
+
+		// Prices should sum to 1e18
+		assertApproxEqAbs(
+			prices[0] + prices[1],
+			1e18,
+			1e15,
+			"Prices should sum to 1"
+		);
+	}
+
+	function test_ReturnsCorrectPricesAfterTrade() public {
+		uint256 marketId = createMarket("Will trade affect prices?");
+		addLiquidity(marketId, owner);
+
+		// Buy outcome 0 tokens to shift prices
+		uint256 investmentAmount = 1e18;
+		deal(collateralToken, randomUser, investmentAmount);
+
+		vm.startPrank(randomUser);
+		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
+		fpmmHelper.buyOutcomeTokens(marketId, investmentAmount, 0, 1);
+		vm.stopPrank();
+
+		uint256[] memory prices = fpmmHelper.getOutcomePrices(marketId);
+
+		console.log("new prices", prices[0], prices[1]);
+
+		// After buying outcome 0, its price should increase
+		assertGt(
+			prices[0],
+			5e17,
+			"Outcome 0 price should increase after buying"
+		);
+		assertLt(
+			prices[1],
+			5e17,
+			"Outcome 1 price should decrease after buying outcome 0"
+		);
+
+		// Prices should still sum to approximately 1e18
+		assertApproxEqAbs(
+			prices[0] + prices[1],
+			1e18,
+			1e15,
+			"Prices should still sum to 1"
+		);
+	}
+
+	function test_RevertWhen_MarketDoesNotExist() public {
+		uint256 invalidMarketId = 999;
+
+		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
+		fpmmHelper.getOutcomePrices(invalidMarketId);
+	}
+
+	function createMarket(
+		string memory question
+	) public returns (uint256 marketId) {
+		uint256 fee = 500;
+
+		bytes32 questionId = keccak256(
+			abi.encodePacked(address(owner), question)
+		);
+		uint256 outComeSlots = 2;
+		address oracle = owner;
+
+		vm.prank(owner);
+		marketId = fpmmHelper.createMarket(
+			collateralToken,
+			0,
+			fee,
+			oracle,
+			questionId,
+			outComeSlots
+		);
+
+		return marketId;
+	}
+
+	function addLiquidity(
+		uint256 marketId,
+		address provider
+	) public returns (uint256 sharesMinted) {
+		uint256 fundingAmount = 1e18;
+		uint256[] memory distributionHint = new uint256[](2);
+
+		distributionHint[0] = 50;
+		distributionHint[1] = 50;
+
+		deal(collateralToken, provider, fundingAmount);
+
+		vm.startPrank(provider);
+		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
+
+		sharesMinted = fpmmHelper.addLiquidity(
+			marketId,
+			fundingAmount,
+			distributionHint,
+			collateralToken
+		);
+		vm.stopPrank();
+	}
+}

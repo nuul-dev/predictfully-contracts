@@ -41,21 +41,21 @@ contract FPMMHelper is
 	}
 
 	function onERC1155Received(
-		address operator,
-		address from,
-		uint256 id,
-		uint256 value,
-		bytes calldata data
+		address /*operator*/,
+		address /*from*/,
+		uint256 /*id*/,
+		uint256 /*value*/,
+		bytes calldata /*data*/
 	) public virtual override returns (bytes4) {
 		return this.onERC1155Received.selector;
 	}
 
 	function onERC1155BatchReceived(
-		address operator,
-		address from,
-		uint256[] calldata ids,
-		uint256[] calldata values,
-		bytes calldata data
+		address /*operator*/,
+		address /*from*/,
+		uint256[] calldata /*ids*/,
+		uint256[] calldata /*values*/,
+		bytes calldata /*data*/
 	) public virtual override returns (bytes4) {
 		return this.onERC1155BatchReceived.selector;
 	}
@@ -245,6 +245,44 @@ contract FPMMHelper is
 		return outcomeTokensSold;
 	}
 
+	function getOutcomePrices(
+		uint256 marketId
+	) public view returns (uint256[] memory) {
+		address market = markets[marketId];
+		if (market == address(0)) revert MarketDoesNotExist();
+
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
+		uint256[] memory poolBalances = fpmm.getPoolBalances();
+		uint256[] memory prices = new uint256[](poolBalances.length);
+
+		uint totalLiquidity = 0;
+		for (uint i = 0; i < poolBalances.length; i++) {
+			totalLiquidity = totalLiquidity + poolBalances[i];
+		}
+
+		for (uint i = 0; i < poolBalances.length; i++) {
+			prices[i] =
+				((totalLiquidity - poolBalances[i]) * 1e18) /
+				totalLiquidity;
+		}
+
+		return prices;
+	}
+
+	/**
+	 * @dev Gets market information
+	 * @param marketId The ID of the market
+	 * @return marketAddress The address of the market
+	 */
+	function getMarketAddress(
+		uint256 marketId
+	) external view returns (address marketAddress) {
+		marketAddress = markets[marketId];
+		if (marketAddress == address(0)) revert ZeroAddress();
+
+		return marketAddress;
+	}
+
 	/**
 	 * @dev Creates a new prediction market
 	 * @param collateralToken The address of the collateral token
@@ -355,22 +393,6 @@ contract FPMMHelper is
 		}
 
 		return feeAmount;
-	}
-
-	/**
-	 * @dev Gets market information
-	 * @param marketId The ID of the market
-	 * @return marketAddress The address of the market
-	 */
-	function getMarketAddress(
-		uint256 marketId
-	) external view returns (address marketAddress) {
-		marketAddress = markets[marketId];
-		if (marketAddress == address(0)) revert ZeroAddress();
-
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(marketAddress);
-
-		return marketAddress;
 	}
 
 	function _authorizeUpgrade(

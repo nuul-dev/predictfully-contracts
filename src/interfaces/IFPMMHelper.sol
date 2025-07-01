@@ -59,9 +59,11 @@ interface IFPMMHelper {
 		address collateralToken
 	) external returns (uint256 outcomeTokensSold);
 
-	function calcBuyOutcomeTokens(
-		uint256 marketId,
-		uint256 investmentAmount,
-		uint256 outcomeIndex
-	) external view returns (uint256 outcomeTokensToBuy);
+	// function calcBuyOutcomeTokens(
+	// 	uint256 marketId,
+	// 	uint256 investmentAmount,
+	// 	uint256 outcomeIndex,
+	// 	uint256 maxOutcomeTokensToBuy,
+	// 	address collateralToken
+	// ) external view returns (uint256 outcomeTokensToBuy);
 }

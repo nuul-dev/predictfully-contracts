@@ -100,7 +100,7 @@ contract SellOutcomeTokensTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		uint256 marketId = fpmmHelper.createMarket(
+		marketId = fpmmHelper.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -158,7 +158,7 @@ contract SellOutcomeTokensTest is Test {
 		);
 
 		vm.prank(owner);
-		uint256 tokensBought = fpmmHelper.buyOutcomeTokens(
+		tokensBought = fpmmHelper.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
 			outcomeIndex,
