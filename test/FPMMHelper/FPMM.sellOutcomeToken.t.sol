@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
@@ -36,7 +37,7 @@ contract SellOutcomeTokensTest is Test {
 
 	function test_sellOutcomeToken() public {
 		uint256 marketId = _createMarket();
-		uint256 tokensBought = _buyOutcomeTokens(marketId);
+		_buyOutcomeTokens(marketId);
 		address marketAddress = fpmmHelper.getMarketAddress(marketId);
 
 		uint256[] memory poolBalances = IFixedProductMarketMaker(marketAddress)
@@ -140,7 +141,7 @@ contract SellOutcomeTokensTest is Test {
 	function _buyOutcomeTokens(
 		uint256 marketId
 	) internal returns (uint256 tokensBought) {
-		uint256 sharesMinted = _addLiquidity(marketId, owner);
+		_addLiquidity(marketId, owner);
 
 		uint256 investmentAmount = 100000000; // 100 USDC
 		uint256 minOutcomeTokensToBuy = 1; // Minimal acceptable amount

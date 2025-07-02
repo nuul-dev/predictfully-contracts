@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: UNLICENSED
+
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
+
 import "../../src/FPMMHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
@@ -96,7 +99,7 @@ contract BuyOutcomeTokensTest is Test {
 
 		console.log("Creating market");
 		vm.prank(owner);
-		uint256 marketId = fpmmHelper.createMarket(
+		marketId = fpmmHelper.createMarket(
 			collateralToken,
 			0,
 			fee,

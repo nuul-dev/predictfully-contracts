@@ -2,8 +2,8 @@
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/interfaces/IERC20.sol";
-
-interface IConditionalTokens {
+import "@openzeppelin/contracts/interfaces/IERC1155.sol";
+interface IConditionalTokens is IERC1155 {
 	function getOutcomeSlotCount(
 		bytes32 conditionId
 	) external view returns (uint256);
@@ -30,6 +30,13 @@ interface IConditionalTokens {
 		bytes calldata data
 	) external;
 
+	function redeemPositions(
+		IERC20 collateralToken,
+		bytes32 parentCollectionId,
+		bytes32 conditionId,
+		uint[] calldata indexSets
+	) external;
+
 	function getPositionId(
 		IERC20 collateralToken,
 		bytes32 collectionId
@@ -40,4 +47,17 @@ interface IConditionalTokens {
 		bytes32 conditionId,
 		uint256 indexSet
 	) external view returns (bytes32);
+
+	function payoutNumerators(
+		bytes32 conditionId
+	) external view returns (uint256[] memory);
+
+	function payoutDenominator(
+		bytes32 conditionId
+	) external view returns (uint256);
+
+	function reportPayouts(
+		bytes32 questionId,
+		uint256[] calldata payouts
+	) external;
 }

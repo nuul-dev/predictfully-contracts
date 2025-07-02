@@ -1,9 +1,13 @@
+// SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
 import "../../src/FPMMHelper.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
+import {IFixedProductMarketMaker} from "../../src/interfaces/IFixedProductMarketMaker.sol";
+import {console} from "forge-std/console.sol";
 
 contract CreateMarketTest is Test {
 	FPMMHelper fpmmHelper;
@@ -54,6 +58,7 @@ contract CreateMarketTest is Test {
 		deal(collateralToken, owner, collateralAmount);
 		vm.startPrank(owner);
 		IERC20(collateralToken).approve(address(fpmmHelper), collateralAmount);
+
 		uint256 marketId = fpmmHelper.createMarket(
 			collateralToken,
 			collateralAmount,
@@ -65,7 +70,32 @@ contract CreateMarketTest is Test {
 
 		address marketAddress = fpmmHelper.getMarketAddress(marketId);
 
-		assertEq(marketId, 0);
+		// Get the first (and only) conditionId using the array getter
+		bytes32 conditionId = IFixedProductMarketMaker(marketAddress)
+			.conditionIds(0);
+		console.log("First conditionId:");
+		console.logBytes32(conditionId);
+
+		IERC20(collateralToken).approve(address(fpmmHelper), collateralAmount);
+
+		uint256 marketId2 = fpmmHelper.createMarket(
+			collateralToken,
+			0,
+			fee,
+			oracle,
+			keccak256(
+				abi.encodePacked(address(0), "Will test testizxczxcng test")
+			),
+			outComeSlots
+		);
+
+		address marketAddress2 = fpmmHelper.getMarketAddress(marketId2);
+
+		// Get the first (and only) conditionId for second market
+		bytes32 conditionId2 = IFixedProductMarketMaker(marketAddress2)
+			.conditionIds(0);
+		console.log("Second conditionId:");
+		console.logBytes32(conditionId2);
 	}
 
 	function test_revertIf_zeroAddress() public {

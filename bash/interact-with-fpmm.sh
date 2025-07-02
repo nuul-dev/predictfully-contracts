@@ -2,10 +2,10 @@ QUESTION_ID=$(cast keccak "vvbvvv market vbquestion")
 
 
 
-# cast send 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "approve(address,uint256)" \
-#   0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 10000000000000000000000000000000000000 \
-#   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
-#   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+cast send 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "approve(address,uint256)" \
+  0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 10000000000000000000000000000000000000 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
 
 
 cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint256,uint256,address,bytes32,uint256)(uint256)" \
@@ -20,7 +20,7 @@ cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint2
   --gas-limit 1000000
   # --trace
   # --nonce 17
-
+0x6bf851bd87f119ab7645f3c7ae096277694c47dd95e27511aabc18e3b0217b36
 
 cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)(uint256)" \
   0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \

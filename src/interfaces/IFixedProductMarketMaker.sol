@@ -35,4 +35,6 @@ interface IFixedProductMarketMaker {
 	) external view returns (uint256);
 	function getPoolBalances() external view returns (uint256[] memory);
 	function positionIds(uint256 index) external view returns (uint256);
+	function conditionIds() external view returns (bytes32[] memory);
+	function conditionIds(uint256 index) external view returns (bytes32);
 }

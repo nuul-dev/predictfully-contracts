@@ -2,6 +2,10 @@
 pragma solidity ^0.8.24;
 
 interface IFPMMHelper {
+	struct MarketPrices {
+		uint256 marketId;
+		uint256[] prices;
+	}
 	event MarketCreated(
 		uint256 indexed marketId,
 		address market,
@@ -32,8 +36,10 @@ interface IFPMMHelper {
 	error MarketDoesNotExist();
 	error InvalidQuestionId();
 	error InvalidOutcomeSlotCount();
+	error InvalidOutcomeIndex();
 	error InvalidDistributionHintSum();
 	error InvalidDistributionHintLength();
+	error ConditionNotResolved();
 
 	function addLiquidity(
 		uint256 marketId,
@@ -43,6 +49,12 @@ interface IFPMMHelper {
 	) external returns (uint256 sharesMinted);
 
 	function removeLiquidity(uint256 marketId, uint256 sharesToBurn) external;
+
+	function claimRewards(
+		uint256 marketId,
+		uint256 outcomeIndex,
+		address collateralToken
+	) external;
 
 	function buyOutcomeTokens(
 		uint256 marketId,
@@ -59,11 +71,30 @@ interface IFPMMHelper {
 		address collateralToken
 	) external returns (uint256 outcomeTokensSold);
 
-	// function calcBuyOutcomeTokens(
-	// 	uint256 marketId,
-	// 	uint256 investmentAmount,
-	// 	uint256 outcomeIndex,
-	// 	uint256 maxOutcomeTokensToBuy,
-	// 	address collateralToken
-	// ) external view returns (uint256 outcomeTokensToBuy);
+	function getOutcomePrices(
+		uint256 marketId
+	) external view returns (uint256[] memory);
+
+	function getOutcomePrices(
+		uint256[] memory marketIds
+	) external view returns (MarketPrices[] memory marketPrices);
+
+	function getMarketAddress(
+		uint256 marketId
+	) external view returns (address marketAddress);
+
+	function isConditionResolved(uint256 marketId) external view returns (bool);
+
+	function createMarket(
+		address collateralToken,
+		uint256 collateralAmount,
+		uint256 fee,
+		address oracle,
+		bytes32 questionId,
+		uint256 outcomeSlotCount
+	) external returns (uint256 marketId);
+
+	function withdrawMarketFees(
+		uint256 marketId
+	) external returns (uint256 feeAmount);
 }

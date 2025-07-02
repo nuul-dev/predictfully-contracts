@@ -29,6 +29,7 @@ contract FPMMHelper is
 
 	mapping(uint256 => address) public markets;
 	mapping(uint256 => uint256[]) public marketPositionIds; // Store position IDs for each market
+	mapping(uint256 => bytes32[]) public marketConditionIds; // Store condition IDs for each market
 	uint256 public marketCount;
 
 	constructor() {
@@ -124,6 +125,56 @@ contract FPMMHelper is
 	}
 
 	/**
+	 * @dev Claims winnings from a market
+	 * @param marketId The ID of the market
+	 * @param outcomeIndex Index of the outcome to claim
+	 * @param collateralToken The address of the collateral token
+	 */
+	function claimRewards(
+		uint256 marketId,
+		uint256 outcomeIndex,
+		address collateralToken
+	) external {
+		address market = markets[marketId];
+		if (market == address(0)) revert MarketDoesNotExist();
+
+		// IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
+		bytes32[] memory conditionIds = marketConditionIds[marketId];
+		uint256[] memory positionIds = marketPositionIds[marketId];
+
+		if (!isConditionResolved(marketId)) revert ConditionNotResolved();
+
+		uint userBalance = conditionalTokens.balanceOf(
+			msg.sender,
+			positionIds[outcomeIndex]
+		);
+		if (userBalance == 0) revert ZeroAmount();
+
+		conditionalTokens.safeTransferFrom(
+			msg.sender,
+			address(this),
+			positionIds[outcomeIndex],
+			userBalance,
+			""
+		);
+
+		uint[] memory indexSets = new uint[](1);
+		indexSets[0] = 1 << outcomeIndex;
+
+		conditionalTokens.redeemPositions(
+			IERC20(collateralToken),
+			bytes32(0),
+			conditionIds[0],
+			indexSets
+		);
+
+		uint collateralAmount = IERC20(collateralToken).balanceOf(
+			address(this)
+		);
+		require(IERC20(collateralToken).transfer(msg.sender, collateralAmount));
+	}
+
+	/**
 	 * @dev Buys outcome tokens from a market
 	 * @param marketId The ID of the market
 	 * @param investmentAmount Amount of collateral to invest
@@ -168,7 +219,7 @@ contract FPMMHelper is
 
 		// Get stored position ID for this market and outcome
 		uint256[] memory positionIds = marketPositionIds[marketId];
-		require(positionIds.length > outcomeIndex, "Invalid outcome index");
+		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
 
 		// Transfer outcome tokens from helper to user
 		conditionalTokens.safeTransferFrom(
@@ -218,7 +269,7 @@ contract FPMMHelper is
 
 		// Get stored position ID for this market and outcome
 		uint256[] memory positionIds = marketPositionIds[marketId];
-		require(positionIds.length > outcomeIndex, "Invalid outcome index");
+		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
 
 		conditionalTokens.safeTransferFrom(
 			msg.sender,
@@ -269,6 +320,19 @@ contract FPMMHelper is
 		return prices;
 	}
 
+	function getOutcomePrices(
+		uint256[] memory marketIds
+	) public view returns (MarketPrices[] memory marketPrices) {
+		if (marketIds.length == 0) revert ZeroAmount();
+		for (uint256 i = 0; i < marketIds.length; i++) {
+			uint256 marketId = marketIds[i];
+
+			uint256[] memory prices = getOutcomePrices(marketId);
+
+			marketPrices[i] = MarketPrices(marketId, prices);
+		}
+	}
+
 	/**
 	 * @dev Gets market information
 	 * @param marketId The ID of the market
@@ -283,6 +347,44 @@ contract FPMMHelper is
 		return marketAddress;
 	}
 
+	function isConditionResolved(uint256 marketId) public view returns (bool) {
+		address market = markets[marketId];
+		if (market == address(0)) revert MarketDoesNotExist();
+
+		bytes32[] memory conditionIds = marketConditionIds[marketId];
+
+		bool isMarketClosed = true;
+
+		for (uint256 i = 0; i < conditionIds.length; i++) {
+			// First check if the condition exists
+			uint256 outcomeSlotCount = conditionalTokens.getOutcomeSlotCount(
+				conditionIds[i]
+			);
+			if (outcomeSlotCount == 0) {
+				// Condition doesn't exist
+				isMarketClosed = false;
+				break;
+			}
+
+			// Check if condition is resolved by checking payoutDenominator
+			// According to the ConditionalTokens contract, payoutDenominator > 0 means resolved
+			try conditionalTokens.payoutDenominator(conditionIds[i]) returns (
+				uint256 denominator
+			) {
+				if (denominator == 0) {
+					// Condition exists but is not resolved yet
+					isMarketClosed = false;
+					break;
+				}
+			} catch {
+				// If the call fails, assume condition is not resolved
+				isMarketClosed = false;
+				break;
+			}
+		}
+
+		return isMarketClosed;
+	}
 	/**
 	 * @dev Creates a new prediction market
 	 * @param collateralToken The address of the collateral token
@@ -351,15 +453,19 @@ contract FPMMHelper is
 		}
 
 		marketPositionIds[marketId] = positionIds;
+		marketConditionIds[marketId] = conditionIds;
 		marketCount++;
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
 		conditionalTokens.setApprovalForAll(marketAddress, true);
 		if (collateralAmount > 0) {
-			uint256[] memory distributionHint = new uint256[](2);
+			uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
 
-			distributionHint[0] = 50;
-			distributionHint[1] = 50;
+			// Equal distribution across all outcomes
+			uint256 equalShare = 100 / outcomeSlotCount;
+			for (uint256 i = 0; i < outcomeSlotCount; i++) {
+				distributionHint[i] = equalShare;
+			}
 
 			addLiquidity(
 				marketId,
