@@ -2,12 +2,12 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/FPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract ClaimRewardsTest is Test {
-	FPMMHelper fpmmHelper;
+	FPMMRouter fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -19,13 +19,13 @@ contract ClaimRewardsTest is Test {
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 		vm.prank(owner);
-		FPMMHelper impl = new FPMMHelper();
+		FPMMRouter impl = new FPMMRouter();
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmHelper = FPMMHelper(address(proxy));
+		fpmmRouter = FPMMRouter(address(proxy));
 	}
 
 	function test_claimRewards() public {
@@ -39,15 +39,15 @@ contract ClaimRewardsTest is Test {
 		deal(collateralToken, randomUser, investmentAmount);
 
 		vm.startPrank(randomUser);
-		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
 		// Approve ERC1155 tokens for later claiming
 		IConditionalTokens(conditionalTokens).setApprovalForAll(
-			address(fpmmHelper),
+			address(fpmmRouter),
 			true
 		);
 
-		uint256 tokensBought = fpmmHelper.buyOutcomeTokens(
+		uint256 tokensBought = fpmmRouter.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
 			outcomeIndex,
@@ -59,7 +59,7 @@ contract ClaimRewardsTest is Test {
 
 		// Mock that condition is resolved
 		vm.mockCall(
-			address(fpmmHelper),
+			address(fpmmRouter),
 			abi.encodeWithSignature("isConditionResolved(uint256)", marketId),
 			abi.encode(true)
 		);
@@ -83,15 +83,15 @@ contract ClaimRewardsTest is Test {
 	function test_revertIf_MarketDoesNotExist() public {
 		uint256 invalidMarketId = 999;
 
-		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
-		fpmmHelper.claimRewards(invalidMarketId, outcomeIndex, collateralToken);
+		vm.expectRevert(IFPMMRouter.MarketDoesNotExist.selector);
+		fpmmRouter.claimRewards(invalidMarketId, outcomeIndex, collateralToken);
 	}
 
 	function test_isConditionResolved_ReturnsFalse() public {
 		uint256 marketId = _createMarket();
 
 		// Test basic market creation worked
-		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketId);
 		assertNotEq(marketAddress, address(0), "Market should be created");
 	}
 
@@ -101,7 +101,7 @@ contract ClaimRewardsTest is Test {
 
 		vm.expectRevert();
 		vm.prank(owner);
-		fpmmHelper.claimRewards(marketId, invalidOutcomeIndex, collateralToken);
+		fpmmRouter.claimRewards(marketId, invalidOutcomeIndex, collateralToken);
 	}
 
 	function _createMarket() internal returns (uint256 marketId) {
@@ -114,7 +114,7 @@ contract ClaimRewardsTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		marketId = fpmmHelper.createMarket(
+		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -136,7 +136,7 @@ contract ClaimRewardsTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		marketId = fpmmHelper.createMarket(
+		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -161,9 +161,9 @@ contract ClaimRewardsTest is Test {
 		deal(collateralToken, provider, fundingAmount);
 
 		vm.startPrank(provider);
-		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
-		sharesMinted = fpmmHelper.addLiquidity(
+		sharesMinted = fpmmRouter.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint,

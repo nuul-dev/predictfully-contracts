@@ -3,11 +3,11 @@ pragma solidity ^0.8.24;
 
 import "forge-std/Script.sol";
 import "forge-std/console.sol";
-import "../src/FPMMHelper.sol";
+import "../src/FPMMRouter.sol";
 import "./deployConfig.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
-contract DeployFPMMHelper is Script {
+contract DeployFPMMRouter is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");
 		address deployerAddress = DeployConfig.OWNER;
@@ -37,12 +37,12 @@ contract DeployFPMMHelper is Script {
 		vm.startBroadcast(privateKey);
 
 		// Deploy implementation
-		FPMMHelper implementation = new FPMMHelper();
+		FPMMRouter implementation = new FPMMRouter();
 		console.log("Implementation deployed at:", address(implementation));
 
 		// Prepare initialization data
 		bytes memory initData = abi.encodeWithSelector(
-			FPMMHelper.initialize.selector,
+			FPMMRouter.initialize.selector,
 			deployerAddress
 		);
 
@@ -66,9 +66,9 @@ contract DeployFPMMHelper is Script {
 		string memory outputFile = "deployed-addresses.txt";
 		string memory outputContent = string(
 			abi.encodePacked(
-				"fpmmHelper (proxy): ",
+				"FPMMRouter (proxy): ",
 				proxyAddress,
-				"\nfpmmHelper (implementation): ",
+				"\nFPMMRouter (implementation): ",
 				implAddress,
 				"\nDeployed at block: ",
 				vm.toString(deployedBlock)

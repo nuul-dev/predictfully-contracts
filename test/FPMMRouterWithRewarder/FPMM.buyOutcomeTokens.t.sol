@@ -4,12 +4,13 @@ pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
 
-import "../../src/FPMMHelper.sol";
+import "../../src/FPMMRouterWithRewarder.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {IERC1155} from "openzeppelin-contracts/contracts/token/ERC1155/IERC1155.sol";
 
 contract BuyOutcomeTokensTest is Test {
-	FPMMHelper fpmmHelper;
+	FPMMRouterWithRewarder fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -20,17 +21,19 @@ contract BuyOutcomeTokensTest is Test {
 	uint256 outcomeIndex = 1;
 	uint256 minOutcomeTokensToBuy = 1;
 
+	address buyer = address(0x1234567890123456789012345678901234567890);
+
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 
 		vm.prank(owner);
-		FPMMHelper impl = new FPMMHelper();
+		FPMMRouterWithRewarder impl = new FPMMRouterWithRewarder();
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmHelper = FPMMHelper(address(proxy));
+		fpmmRouter = FPMMRouterWithRewarder(address(proxy));
 	}
 
 	function test_buyOutcomeTokens() public {
@@ -41,34 +44,53 @@ contract BuyOutcomeTokensTest is Test {
 		console.log("Market ID:", marketId);
 
 		// Fund user with collateral tokens
-		deal(collateralToken, owner, investmentAmount);
+		deal(collateralToken, fpmmRouter.REWARDER(), investmentAmount);
 
-		vm.startPrank(owner);
+		vm.startPrank(fpmmRouter.REWARDER());
 		// Approve tokens for helper
-		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
+		vm.stopPrank();
 
-		uint256 tokensBought = fpmmHelper.buyOutcomeTokens(
+		vm.prank(owner);
+		uint256 tokensBought = fpmmRouter.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
 			outcomeIndex,
-			minOutcomeTokensToBuy
+			minOutcomeTokensToBuy,
+			buyer
 		);
-		vm.stopPrank();
 
 		// Verify tokens were bought
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
 		console.log("Tokens bought:", tokensBought);
+
+		// Verify outcome tokens were transferred to rewarder
+		uint256 positionId = fpmmRouter.marketPositionIds(
+			marketId,
+			outcomeIndex
+		);
+		uint256 rewarderBalance = IERC1155(conditionalTokens).balanceOf(
+			fpmmRouter.REWARDER(),
+			positionId
+		);
+		assertEq(
+			rewarderBalance,
+			tokensBought,
+			"Rewarder should have received outcome tokens"
+		);
+		console.log("Rewarder outcome token balance:", rewarderBalance);
 	}
 
 	function test_revertIf_MarketDoesNotExist() public {
 		uint256 invalidMarketId = 12;
 
-		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
-		fpmmHelper.buyOutcomeTokens(
+		vm.expectRevert(IFPMMRouterWithRewarder.MarketDoesNotExist.selector);
+		fpmmRouter.buyOutcomeTokens(
 			invalidMarketId,
 			investmentAmount,
 			outcomeIndex,
-			minOutcomeTokensToBuy
+			minOutcomeTokensToBuy,
+			buyer
 		);
 	}
 
@@ -77,12 +99,52 @@ contract BuyOutcomeTokensTest is Test {
 
 		uint256 invalidInvestmentAmount = 0;
 
-		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
-		fpmmHelper.buyOutcomeTokens(
+		vm.expectRevert(IFPMMRouterWithRewarder.ZeroAmount.selector);
+		fpmmRouter.buyOutcomeTokens(
 			marketId,
 			invalidInvestmentAmount,
 			outcomeIndex,
-			minOutcomeTokensToBuy
+			minOutcomeTokensToBuy,
+			buyer
+		);
+	}
+
+	function test_revertIf_MarketClosed() public {
+		uint256 marketId = createMarket("Will closed market test pass?");
+		addLiquidity(marketId, owner);
+
+		// Resolve the market to close it
+		bytes32 questionId = keccak256(
+			abi.encodePacked(address(owner), "Will closed market test pass?")
+		);
+		uint256[] memory payouts = new uint256[](2);
+		payouts[0] = 1; // Outcome 0 wins
+		payouts[1] = 0; // Outcome 1 loses
+
+		vm.prank(owner);
+		IConditionalTokens(conditionalTokens).reportPayouts(
+			questionId,
+			payouts
+		);
+
+		// Verify market is closed
+		assertTrue(
+			fpmmRouter.isMarketClosed(marketId),
+			"Market should be closed"
+		);
+
+		// Try to buy tokens on closed market
+		deal(collateralToken, owner, investmentAmount);
+		vm.prank(owner);
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
+
+		vm.expectRevert(IFPMMRouterWithRewarder.MarketClosed.selector);
+		fpmmRouter.buyOutcomeTokens(
+			marketId,
+			investmentAmount,
+			outcomeIndex,
+			minOutcomeTokensToBuy,
+			buyer
 		);
 	}
 
@@ -99,7 +161,7 @@ contract BuyOutcomeTokensTest is Test {
 
 		console.log("Creating market");
 		vm.prank(owner);
-		marketId = fpmmHelper.createMarket(
+		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -127,10 +189,10 @@ contract BuyOutcomeTokensTest is Test {
 		deal(collateralToken, provider, fundingAmount);
 
 		vm.startPrank(provider);
-		// Approve FPMMHelper to spend tokens
-		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
+		// Approve FPMMRouter to spend tokens
+		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
-		sharesMinted = fpmmHelper.addLiquidity(
+		sharesMinted = fpmmRouter.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint,

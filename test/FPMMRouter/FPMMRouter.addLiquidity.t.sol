@@ -2,12 +2,13 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/FPMMRouter.sol";
+import "../../src/interfaces/IFPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract AddLiquidityTest is Test {
-	FPMMHelper fpmmHelper;
+	FPMMRouter fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -18,31 +19,40 @@ contract AddLiquidityTest is Test {
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 		vm.startPrank(owner);
-		FPMMHelper impl = new FPMMHelper();
+		FPMMRouter impl = new FPMMRouter();
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmHelper = FPMMHelper(address(proxy));
+		fpmmRouter = FPMMRouter(address(proxy));
 		vm.stopPrank();
 	}
 
-	function test_addLiquidity() public {
+	function test_addLiquidity_LPTokensGoToProvider() public {
 		uint256 marketId = createMarket();
+		address provider = makeAddr("provider");
 
 		uint256[] memory distributionHint = new uint256[](2);
-
 		distributionHint[0] = 50;
 		distributionHint[1] = 50;
 
-		deal(collateralToken, owner, fundingAmount);
+		// Give provider tokens
+		deal(collateralToken, provider, fundingAmount);
 
-		vm.startPrank(owner);
-		// Approve FPMMHelper to spend tokens
-		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
+		// Get market address to check LP token balance
+		address marketAddress = fpmmRouter.getMarketAddress(marketId);
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(marketAddress);
 
-		uint256 sharesMinted = fpmmHelper.addLiquidity(
+		// Check initial balances
+		uint256 providerLPBalanceBefore = fpmm.balanceOf(provider);
+		uint256 contractLPBalanceBefore = fpmm.balanceOf(address(fpmmRouter));
+
+		vm.startPrank(provider);
+		// Approve FPMMRouter to spend tokens
+		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
+
+		uint256 sharesMinted = fpmmRouter.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint,
@@ -50,7 +60,32 @@ contract AddLiquidityTest is Test {
 		);
 		vm.stopPrank();
 
-		assertEq(sharesMinted, fundingAmount);
+		// Check final balances
+		uint256 providerLPBalanceAfter = fpmm.balanceOf(provider);
+		uint256 contractLPBalanceAfter = fpmm.balanceOf(address(fpmmRouter));
+
+		// Assertions
+		assertEq(
+			sharesMinted,
+			fundingAmount,
+			"Shares minted should equal funding amount"
+		);
+		assertEq(
+			providerLPBalanceAfter,
+			providerLPBalanceBefore + sharesMinted,
+			"Provider should receive LP tokens"
+		);
+		assertEq(
+			contractLPBalanceAfter,
+			contractLPBalanceBefore,
+			"Contract should not hold LP tokens"
+		);
+
+		console.log("Provider LP balance before:", providerLPBalanceBefore);
+		console.log("Provider LP balance after:", providerLPBalanceAfter);
+		console.log("Contract LP balance before:", contractLPBalanceBefore);
+		console.log("Contract LP balance after:", contractLPBalanceAfter);
+		console.log("Shares minted:", sharesMinted);
 	}
 
 	function test_revertIf_fundingZeroAmount() public {
@@ -62,12 +97,9 @@ contract AddLiquidityTest is Test {
 
 		uint256 invalidFundingAmount = 0;
 
-		IERC20(collateralToken).balanceOf(owner);
-
 		vm.prank(owner);
-
-		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
-		fpmmHelper.addLiquidity(
+		vm.expectRevert(IFPMMRouter.ZeroAmount.selector);
+		fpmmRouter.addLiquidity(
 			marketId,
 			invalidFundingAmount,
 			distributionHint,
@@ -83,10 +115,8 @@ contract AddLiquidityTest is Test {
 		distributionHint[1] = 50;
 		distributionHint[2] = 0;
 
-		IERC20(collateralToken).balanceOf(owner);
-
-		vm.expectRevert(IFPMMHelper.InvalidDistributionHintLength.selector);
-		fpmmHelper.addLiquidity(
+		vm.expectRevert(IFPMMRouter.InvalidDistributionHintLength.selector);
+		fpmmRouter.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint,
@@ -104,7 +134,7 @@ contract AddLiquidityTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		marketId = fpmmHelper.createMarket(
+		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,

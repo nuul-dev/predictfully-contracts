@@ -58,6 +58,6 @@ interface IConditionalTokens is IERC1155 {
 
 	function reportPayouts(
 		bytes32 questionId,
-		uint256[] calldata payouts
+		uint[] calldata payouts
 	) external;
 }

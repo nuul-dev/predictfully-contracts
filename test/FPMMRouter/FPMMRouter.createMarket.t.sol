@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/FPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
@@ -10,7 +10,7 @@ import {IFixedProductMarketMaker} from "../../src/interfaces/IFixedProductMarket
 import {console} from "forge-std/console.sol";
 
 contract CreateMarketTest is Test {
-	FPMMHelper fpmmHelper;
+	FPMMRouter fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -28,18 +28,18 @@ contract CreateMarketTest is Test {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 
 		vm.prank(owner);
-		FPMMHelper impl = new FPMMHelper();
+		FPMMRouter impl = new FPMMRouter();
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmHelper = FPMMHelper(address(proxy));
+		fpmmRouter = FPMMRouter(address(proxy));
 	}
 
 	function test_createMarketWithZeroCollateral() public {
 		vm.prank(owner);
-		uint256 marketId = fpmmHelper.createMarket(
+		uint256 marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -48,7 +48,7 @@ contract CreateMarketTest is Test {
 			outComeSlots
 		);
 
-		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketId);
 
 		assertEq(marketId, 0);
 	}
@@ -57,9 +57,9 @@ contract CreateMarketTest is Test {
 		uint256 collateralAmount = 1000000000000000000;
 		deal(collateralToken, owner, collateralAmount);
 		vm.startPrank(owner);
-		IERC20(collateralToken).approve(address(fpmmHelper), collateralAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), collateralAmount);
 
-		uint256 marketId = fpmmHelper.createMarket(
+		uint256 marketId = fpmmRouter.createMarket(
 			collateralToken,
 			collateralAmount,
 			fee,
@@ -68,7 +68,7 @@ contract CreateMarketTest is Test {
 			outComeSlots
 		);
 
-		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketId);
 
 		// Get the first (and only) conditionId using the array getter
 		bytes32 conditionId = IFixedProductMarketMaker(marketAddress)
@@ -76,9 +76,9 @@ contract CreateMarketTest is Test {
 		console.log("First conditionId:");
 		console.logBytes32(conditionId);
 
-		IERC20(collateralToken).approve(address(fpmmHelper), collateralAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), collateralAmount);
 
-		uint256 marketId2 = fpmmHelper.createMarket(
+		uint256 marketId2 = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -89,7 +89,7 @@ contract CreateMarketTest is Test {
 			outComeSlots
 		);
 
-		address marketAddress2 = fpmmHelper.getMarketAddress(marketId2);
+		address marketAddress2 = fpmmRouter.getMarketAddress(marketId2);
 
 		// Get the first (and only) conditionId for second market
 		bytes32 conditionId2 = IFixedProductMarketMaker(marketAddress2)
@@ -103,8 +103,8 @@ contract CreateMarketTest is Test {
 
 		vm.startPrank(owner);
 
-		vm.expectRevert(IFPMMHelper.ZeroAddress.selector);
-		fpmmHelper.createMarket(
+		vm.expectRevert(IFPMMRouter.ZeroAddress.selector);
+		fpmmRouter.createMarket(
 			zeroAddressCollateralToken,
 			0,
 			fee,
@@ -121,8 +121,8 @@ contract CreateMarketTest is Test {
 
 		vm.startPrank(owner);
 
-		vm.expectRevert(IFPMMHelper.ZeroAddress.selector);
-		fpmmHelper.createMarket(
+		vm.expectRevert(IFPMMRouter.ZeroAddress.selector);
+		fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -139,8 +139,8 @@ contract CreateMarketTest is Test {
 
 		vm.startPrank(owner);
 
-		vm.expectRevert(IFPMMHelper.InvalidQuestionId.selector);
-		fpmmHelper.createMarket(
+		vm.expectRevert(IFPMMRouter.InvalidQuestionId.selector);
+		fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -157,8 +157,8 @@ contract CreateMarketTest is Test {
 
 		vm.startPrank(owner);
 
-		vm.expectRevert(IFPMMHelper.InvalidOutcomeSlotCount.selector);
-		fpmmHelper.createMarket(
+		vm.expectRevert(IFPMMRouter.InvalidOutcomeSlotCount.selector);
+		fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,

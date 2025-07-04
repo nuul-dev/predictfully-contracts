@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-interface IFPMMHelper {
+interface IFPMMRouter {
 	struct MarketPrices {
 		uint256 marketId;
 		uint256[] prices;
@@ -40,6 +40,8 @@ interface IFPMMHelper {
 	error InvalidDistributionHintSum();
 	error InvalidDistributionHintLength();
 	error ConditionNotResolved();
+	error MarketClosed();
+	error MarketNotClosed();
 
 	function addLiquidity(
 		uint256 marketId,
@@ -82,8 +84,6 @@ interface IFPMMHelper {
 	function getMarketAddress(
 		uint256 marketId
 	) external view returns (address marketAddress);
-
-	function isConditionResolved(uint256 marketId) external view returns (bool);
 
 	function createMarket(
 		address collateralToken,

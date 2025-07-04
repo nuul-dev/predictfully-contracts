@@ -2,12 +2,12 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/FPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
-contract IsConditionResolvedTest is Test {
-	FPMMHelper fpmmHelper;
+contract isMarketClosedTest is Test {
+	FPMMRouter fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -16,25 +16,25 @@ contract IsConditionResolvedTest is Test {
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 		vm.prank(owner);
-		FPMMHelper impl = new FPMMHelper();
+		FPMMRouter impl = new FPMMRouter();
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmHelper = FPMMHelper(address(proxy));
+		fpmmRouter = FPMMRouter(address(proxy));
 	}
 
 	function test_revertIf_MarketDoesNotExist() public {
 		uint256 invalidMarketId = 999;
 
-		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
-		fpmmHelper.isConditionResolved(invalidMarketId);
+		vm.expectRevert(IFPMMRouter.MarketDoesNotExist.selector);
+		fpmmRouter.isMarketClosed(invalidMarketId);
 	}
 
-	function test_isConditionResolved_ReturnsFalseForNewMarket() public {
+	function test_isMarketClosed_ReturnsFalseForNewMarket() public {
 		uint256 marketId = _createMarket();
-		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketId);
 
 		// Mock conditionIds() to return a valid condition ID array
 		bytes32[] memory conditionIds = new bytes32[](1);
@@ -57,11 +57,12 @@ contract IsConditionResolvedTest is Test {
 			abi.encode(emptyPayouts)
 		);
 
-		bool isResolved = fpmmHelper.isConditionResolved(marketId);
+		bool isResolved = fpmmRouter.isMarketClosed(marketId);
+		(marketId);
 		assertFalse(isResolved, "New market condition should not be resolved");
 	}
 
-	function test_isConditionResolved_ReturnsTrueForResolvedMarket() public {
+	function test_isMarketClosed_ReturnsTrueForResolvedMarket() public {
 		uint256 marketId = _createMarket();
 
 		// Get the actual condition ID that was created for this market
@@ -99,13 +100,14 @@ contract IsConditionResolvedTest is Test {
 			abi.encode(uint256(1)) // Non-zero denominator means resolved
 		);
 
-		bool isResolved = fpmmHelper.isConditionResolved(marketId);
+		bool isResolved = fpmmRouter.isMarketClosed(marketId);
+		(marketId);
 		assertTrue(isResolved, "Resolved market condition should return true");
 	}
 
-	function test_isConditionResolved_ConsistentResults() public {
+	function test_isMarketClosed_ConsistentResults() public {
 		uint256 marketId = _createMarket();
-		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketId);
 
 		// Mock conditionIds() to return a valid condition ID array
 		bytes32[] memory conditionIds = new bytes32[](1);
@@ -128,8 +130,10 @@ contract IsConditionResolvedTest is Test {
 			abi.encode(emptyPayouts)
 		);
 
-		bool firstCall = fpmmHelper.isConditionResolved(marketId);
-		bool secondCall = fpmmHelper.isConditionResolved(marketId);
+		bool firstCall = fpmmRouter.isMarketClosed(marketId);
+		(marketId);
+		bool secondCall = fpmmRouter.isMarketClosed(marketId);
+		(marketId);
 
 		assertEq(
 			firstCall,
@@ -139,9 +143,9 @@ contract IsConditionResolvedTest is Test {
 		assertFalse(firstCall, "Unresolved market should return false");
 	}
 
-	function test_isConditionResolved_MultipleConditions() public {
+	function test_isMarketClosed_MultipleConditions() public {
 		uint256 marketId = _createMarket();
-		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketId);
 
 		// Mock conditionIds() to return multiple condition IDs
 		bytes32[] memory conditionIds = new bytes32[](2);
@@ -178,21 +182,22 @@ contract IsConditionResolvedTest is Test {
 			abi.encode(emptyPayouts)
 		);
 
-		bool isResolved = fpmmHelper.isConditionResolved(marketId);
+		bool isResolved = fpmmRouter.isMarketClosed(marketId);
+		(marketId);
 		assertFalse(
 			isResolved,
 			"Market with unresolved conditions should return false"
 		);
 	}
 
-	function test_isConditionResolved() public {
+	function test_isMarketClosed() public {
 		// Create market with specific parameters for integration test
 		bytes32 questionId = keccak256("Integration test question");
 		uint256 outcomeSlotCount = 2;
 		address oracle = owner; // Owner will act as oracle
 
 		vm.prank(owner);
-		uint256 marketId = fpmmHelper.createMarket(
+		uint256 marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0, // No initial liquidity
 			500, // 5% fee
@@ -202,7 +207,8 @@ contract IsConditionResolvedTest is Test {
 		);
 
 		// Initially, condition should not be resolved
-		bool isResolvedBefore = fpmmHelper.isConditionResolved(marketId);
+		bool isResolvedBefore = fpmmRouter.isMarketClosed(marketId);
+		(marketId);
 		assertFalse(
 			isResolvedBefore,
 			"Condition should not be resolved initially"
@@ -220,23 +226,22 @@ contract IsConditionResolvedTest is Test {
 		);
 
 		// Now condition should be resolved
-		bool isResolvedAfter = fpmmHelper.isConditionResolved(marketId);
+		bool isResolvedAfter = fpmmRouter.isMarketClosed(marketId);
+		(marketId);
 		assertTrue(
 			isResolvedAfter,
 			"Condition should be resolved after oracle report"
 		);
 	}
 
-	function test_isConditionResolved_IntegrationWithPartialResolution()
-		public
-	{
+	function test_isMarketClosed_IntegrationWithPartialResolution() public {
 		// Create market with specific parameters
 		bytes32 questionId = keccak256("Partial resolution test");
 		uint256 outcomeSlotCount = 3;
 		address oracle = owner;
 
 		vm.prank(owner);
-		uint256 marketId = fpmmHelper.createMarket(
+		uint256 marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			500,
@@ -247,7 +252,7 @@ contract IsConditionResolvedTest is Test {
 
 		// Initially not resolved
 		assertFalse(
-			fpmmHelper.isConditionResolved(marketId),
+			fpmmRouter.isMarketClosed(marketId),
 			"Should not be resolved initially"
 		);
 
@@ -265,19 +270,19 @@ contract IsConditionResolvedTest is Test {
 
 		// Should be resolved now
 		assertTrue(
-			fpmmHelper.isConditionResolved(marketId),
+			fpmmRouter.isMarketClosed(marketId),
 			"Should be resolved after partial payout"
 		);
 	}
 
-	function test_isConditionResolved_IntegrationWithInvalidOracle() public {
+	function test_isMarketClosed_IntegrationWithInvalidOracle() public {
 		// Create market with owner as oracle
 		bytes32 questionId = keccak256("Invalid oracle test");
 		uint256 outcomeSlotCount = 2;
 		address oracle = owner;
 
 		vm.prank(owner);
-		uint256 marketId = fpmmHelper.createMarket(
+		uint256 marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			500,
@@ -301,7 +306,7 @@ contract IsConditionResolvedTest is Test {
 
 		// Condition should still not be resolved
 		assertFalse(
-			fpmmHelper.isConditionResolved(marketId),
+			fpmmRouter.isMarketClosed(marketId),
 			"Should not be resolved with wrong oracle"
 		);
 	}
@@ -316,7 +321,7 @@ contract IsConditionResolvedTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		marketId = fpmmHelper.createMarket(
+		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,

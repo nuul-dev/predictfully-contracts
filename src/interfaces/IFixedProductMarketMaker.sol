@@ -3,13 +3,14 @@ pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-interface IFixedProductMarketMaker {
+interface IFixedProductMarketMaker is IERC20 {
 	function collateralToken() external view returns (IERC20);
 	function addFunding(
 		uint256 addedFunds,
 		uint256[] memory distributionHint
 	) external;
 	function removeFunding(uint256 sharesToBurn) external;
+	function removeFundingToCollateral(uint256 sharesToBurn) external;
 	function buy(
 		uint256 investmentAmount,
 		uint256 outcomeIndex,

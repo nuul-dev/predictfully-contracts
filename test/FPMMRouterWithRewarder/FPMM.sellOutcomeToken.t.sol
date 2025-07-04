@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: UNLICENSED
+
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+
+import "../../src/FPMMRouterWithRewarder.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract SellOutcomeTokensTest is Test {
-	FPMMHelper fpmmHelper;
+	FPMMRouterWithRewarder fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -17,20 +19,22 @@ contract SellOutcomeTokensTest is Test {
 	uint256 outcomeIndex = 1;
 	uint256 maxOutcomeTokensToSell = 100000000;
 
+	address buyer = address(0x1234567890123456789012345678901234567890);
+
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 		vm.prank(owner);
-		FPMMHelper impl = new FPMMHelper();
+		FPMMRouterWithRewarder impl = new FPMMRouterWithRewarder();
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmHelper = FPMMHelper(address(proxy));
+		fpmmRouter = FPMMRouterWithRewarder(address(proxy));
 
 		deal(
 			collateralToken,
-			address(fpmmHelper),
+			address(fpmmRouter),
 			1000000000000000000 * 10 ** 6
 		); // 1,000,000 USDC
 	}
@@ -38,14 +42,14 @@ contract SellOutcomeTokensTest is Test {
 	function test_sellOutcomeToken() public {
 		uint256 marketId = _createMarket();
 		_buyOutcomeTokens(marketId);
-		address marketAddress = fpmmHelper.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketId);
 
 		uint256[] memory poolBalances = IFixedProductMarketMaker(marketAddress)
 			.getPoolBalances();
 		uint256 balanceBefore = poolBalances[outcomeIndex];
 
 		vm.prank(owner);
-		uint256 tokenSold = fpmmHelper.sellOutcomeTokens(
+		uint256 tokenSold = fpmmRouter.sellOutcomeTokens(
 			marketId,
 			returnAmount,
 			outcomeIndex,
@@ -66,8 +70,8 @@ contract SellOutcomeTokensTest is Test {
 	function test_revertIf_MarketDoesNotExist() public {
 		uint256 invalidMarketId = 12;
 
-		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
-		fpmmHelper.sellOutcomeTokens(
+		vm.expectRevert(IFPMMRouterWithRewarder.MarketDoesNotExist.selector);
+		fpmmRouter.sellOutcomeTokens(
 			invalidMarketId,
 			returnAmount,
 			outcomeIndex,
@@ -81,10 +85,46 @@ contract SellOutcomeTokensTest is Test {
 
 		uint256 invalidReturnAmount = 0;
 
-		vm.expectRevert(IFPMMHelper.ZeroAmount.selector);
-		fpmmHelper.sellOutcomeTokens(
+		vm.expectRevert(IFPMMRouterWithRewarder.ZeroAmount.selector);
+		fpmmRouter.sellOutcomeTokens(
 			marketId,
 			invalidReturnAmount,
+			outcomeIndex,
+			maxOutcomeTokensToSell,
+			collateralToken
+		);
+	}
+
+	function test_revertIf_MarketClosed() public {
+		uint256 marketId = _createMarket();
+		_buyOutcomeTokens(marketId);
+
+		// Resolve the market to close it
+		bytes32 questionId = keccak256(
+			abi.encodePacked(address(0), "Will test testing test")
+		);
+		uint256[] memory payouts = new uint256[](2);
+		payouts[0] = 1; // Outcome 0 wins
+		payouts[1] = 0; // Outcome 1 loses
+
+		vm.prank(owner);
+		IConditionalTokens(conditionalTokens).reportPayouts(
+			questionId,
+			payouts
+		);
+
+		// Verify market is closed
+		assertTrue(
+			fpmmRouter.isMarketClosed(marketId),
+			"Market should be closed"
+		);
+
+		// Try to sell tokens on closed market
+		vm.expectRevert(IFPMMRouterWithRewarder.MarketClosed.selector);
+		vm.prank(owner);
+		fpmmRouter.sellOutcomeTokens(
+			marketId,
+			returnAmount,
 			outcomeIndex,
 			maxOutcomeTokensToSell,
 			collateralToken
@@ -101,7 +141,7 @@ contract SellOutcomeTokensTest is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		marketId = fpmmHelper.createMarket(
+		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -126,9 +166,9 @@ contract SellOutcomeTokensTest is Test {
 		vm.startPrank(provider);
 
 		deal(collateralToken, provider, 1000000000000000000 * 10 ** 6); // 1,000,000 USDC
-		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
-		sharesMinted = fpmmHelper.addLiquidity(
+		sharesMinted = fpmmRouter.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint,
@@ -146,24 +186,25 @@ contract SellOutcomeTokensTest is Test {
 		uint256 investmentAmount = 100000000; // 100 USDC
 		uint256 minOutcomeTokensToBuy = 1; // Minimal acceptable amount
 
-		deal(collateralToken, owner, investmentAmount);
+		deal(collateralToken, fpmmRouter.REWARDER(), investmentAmount);
 
 		vm.prank(owner);
-		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
 		// Also approve ERC1155 tokens for selling later
 		vm.prank(owner);
 		IConditionalTokens(conditionalTokens).setApprovalForAll(
-			address(fpmmHelper),
+			address(fpmmRouter),
 			true
 		);
 
 		vm.prank(owner);
-		tokensBought = fpmmHelper.buyOutcomeTokens(
+		tokensBought = fpmmRouter.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
 			outcomeIndex,
-			minOutcomeTokensToBuy
+			minOutcomeTokensToBuy,
+			buyer
 		);
 	}
 }

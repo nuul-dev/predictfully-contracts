@@ -2,11 +2,16 @@ QUESTION_ID=$(cast keccak "vvbvvv market vbquestion")
 
 
 
-cast send 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "approve(address,uint256)" \
+cast send 0xCfe0250863A390D1Df6f4a1ebe689Cd0B17Fc5D7 "approve(address,uint256)" \
   0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 10000000000000000000000000000000000000 \
   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
 
+# Approve the actual collateral token that will be used
+cast send 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "approve(address,uint256)" \
+  0x0A71f8667D67ca37f4617389ee407978e94971F0 10000000000000000000000000000000000000 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
 
 cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint256,uint256,address,bytes32,uint256)(uint256)" \
   0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 \
@@ -26,7 +31,7 @@ cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)(uint256
   0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
 
-cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "buyOutcomeTokens(uint256,uint256,uint256,uint256)(uitn256)" \
+cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "buyOutcomeTokens(uint256,uint256,uint256,uint256)(uint256)" \
   8 \
   1000000000000000000 \
   0 \
@@ -42,7 +47,7 @@ cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)(uint256
 
 
 
-# Approve ERC1155 tokens (outcome tokens) for FPMMHelper
+# Approve ERC1155 tokens (outcome tokens) for FPMMRouter
 cast send 0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE "setApprovalForAll(address,bool)" \
   0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 \
   true \
@@ -67,6 +72,8 @@ echo "outcomeTokensSold"
 cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)(uint256)" \
   0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
 
 
 

@@ -1,7 +1,8 @@
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
 library DevConfig {
-	address public constant OWNER = 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266;
+	address public constant OWNER = 0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6;
 	address public constant COLLATERAL_TOKEN =
 		0xd00ae08403B9bbb9124bB305C09058E32C39A48c;
 	address public constant FACTORY =

@@ -2,12 +2,12 @@
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
-import "../../src/FPMMHelper.sol";
+import "../../src/FPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract GetOutcomePrices is Test {
-	FPMMHelper fpmmHelper;
+	FPMMRouter fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -18,20 +18,20 @@ contract GetOutcomePrices is Test {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 
 		vm.prank(owner);
-		FPMMHelper impl = new FPMMHelper();
+		FPMMRouter impl = new FPMMRouter();
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmHelper = FPMMHelper(address(proxy));
+		fpmmRouter = FPMMRouter(address(proxy));
 	}
 
 	function test_ReturnsCorrectPricesForBalancedMarket() public {
 		uint256 marketId = createMarket("Will test pass?");
 		addLiquidity(marketId, owner);
 
-		uint256[] memory prices = fpmmHelper.getOutcomePrices(marketId);
+		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketId);
 
 		assertEq(prices.length, 2, "Should return 2 prices for binary market");
 
@@ -67,11 +67,11 @@ contract GetOutcomePrices is Test {
 		deal(collateralToken, randomUser, investmentAmount);
 
 		vm.startPrank(randomUser);
-		IERC20(collateralToken).approve(address(fpmmHelper), investmentAmount);
-		fpmmHelper.buyOutcomeTokens(marketId, investmentAmount, 0, 1);
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
+		fpmmRouter.buyOutcomeTokens(marketId, investmentAmount, 0, 1);
 		vm.stopPrank();
 
-		uint256[] memory prices = fpmmHelper.getOutcomePrices(marketId);
+		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketId);
 
 		console.log("new prices", prices[0], prices[1]);
 
@@ -99,8 +99,8 @@ contract GetOutcomePrices is Test {
 	function test_RevertWhen_MarketDoesNotExist() public {
 		uint256 invalidMarketId = 999;
 
-		vm.expectRevert(IFPMMHelper.MarketDoesNotExist.selector);
-		fpmmHelper.getOutcomePrices(invalidMarketId);
+		vm.expectRevert(IFPMMRouter.MarketDoesNotExist.selector);
+		fpmmRouter.getOutcomePrices(invalidMarketId);
 	}
 
 	function createMarket(
@@ -115,7 +115,7 @@ contract GetOutcomePrices is Test {
 		address oracle = owner;
 
 		vm.prank(owner);
-		marketId = fpmmHelper.createMarket(
+		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -140,9 +140,9 @@ contract GetOutcomePrices is Test {
 		deal(collateralToken, provider, fundingAmount);
 
 		vm.startPrank(provider);
-		IERC20(collateralToken).approve(address(fpmmHelper), fundingAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
-		sharesMinted = fpmmHelper.addLiquidity(
+		sharesMinted = fpmmRouter.addLiquidity(
 			marketId,
 			fundingAmount,
 			distributionHint,
