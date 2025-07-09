@@ -30,6 +30,12 @@ interface IFPMMRouter {
 		uint256 returnAmount
 	);
 
+	event DailyRewardsClaimed(
+		address indexed user,
+		address indexed collateralToken,
+		uint256 amount
+	);
+
 	error ZeroAddress();
 	error ZeroAmount();
 	error SlippageTooHigh();

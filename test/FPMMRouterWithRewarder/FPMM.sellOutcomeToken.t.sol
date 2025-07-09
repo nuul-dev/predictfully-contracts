@@ -5,11 +5,14 @@ pragma solidity ^0.8.24;
 import "forge-std/Test.sol";
 
 import "../../src/FPMMRouterWithRewarder.sol";
+import "../../src/interfaces/IRewarder.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract SellOutcomeTokensTest is Test {
 	FPMMRouterWithRewarder fpmmRouter;
+	IRewarder rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
+
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;

@@ -156,6 +156,21 @@ contract FPMMRouter is
 		emit LiquidityRemoved(marketId, sharesToBurn);
 	}
 
+	function claimDailyRewards(
+		address user,
+		address collateralToken,
+		uint256 amount
+	) external {
+		if (user == address(0)) revert ZeroAddress();
+		if (collateralToken == address(0)) revert ZeroAddress();
+		if (amount == 0) revert ZeroAmount();
+
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(REWARDER);
+		IERC20(collateralToken).transferFrom(user, address(this), amount);
+
+		emit DailyRewardsClaimed(user, collateralToken, amount);
+	}
+
 	/**
 	 * @dev Claims winnings from a market
 	 * @param marketId The ID of the market

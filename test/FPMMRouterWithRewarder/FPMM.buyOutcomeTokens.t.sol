@@ -5,12 +5,15 @@ pragma solidity ^0.8.24;
 import "forge-std/Test.sol";
 
 import "../../src/FPMMRouterWithRewarder.sol";
+import "../../src/interfaces/IRewarder.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {IERC1155} from "openzeppelin-contracts/contracts/token/ERC1155/IERC1155.sol";
 
 contract BuyOutcomeTokensTest is Test {
 	FPMMRouterWithRewarder fpmmRouter;
+	IRewarder rewarder;
+
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -26,30 +29,56 @@ contract BuyOutcomeTokensTest is Test {
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 
-		vm.prank(owner);
+		vm.startPrank(owner);
 		FPMMRouterWithRewarder impl = new FPMMRouterWithRewarder();
+
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
+
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouterWithRewarder(address(proxy));
+
+		rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
+
+		rewarder.setWhiteList(address(fpmmRouter));
+
+		vm.stopPrank();
 	}
 
 	function test_buyOutcomeTokens() public {
 		uint256 marketId = createMarket("Will lalala lalale?");
-		uint256 sharesMinted = addLiquidity(marketId, owner);
 
-		console.log("Shares minted:", sharesMinted);
-		console.log("Market ID:", marketId);
+		deal(collateralToken, buyer, investmentAmount * 2);
 
-		// Fund user with collateral tokens
-		deal(collateralToken, fpmmRouter.REWARDER(), investmentAmount);
+		vm.startPrank(buyer);
+		IERC20(collateralToken).approve(
+			address(rewarder),
+			investmentAmount * 2
+		);
 
-		vm.startPrank(fpmmRouter.REWARDER());
-		// Approve tokens for helper
-		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
+		console.log(
+			"Allowance:",
+			IERC20(collateralToken).allowance(buyer, address(rewarder))
+		);
+		console.log(
+			"Allowance:",
+			IERC20(collateralToken).allowance(buyer, address(rewarder))
+		);
+		console.log(
+			"Allowance:",
+			IERC20(collateralToken).allowance(buyer, address(rewarder))
+		);
+		console.log(
+			"Allowance:",
+			IERC20(collateralToken).allowance(buyer, address(rewarder))
+		);
+		rewarder.deposit(investmentAmount);
 		vm.stopPrank();
+
+		vm.prank(fpmmRouter.REWARDER());
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
 		vm.prank(owner);
 		uint256 tokensBought = fpmmRouter.buyOutcomeTokens(
@@ -60,9 +89,7 @@ contract BuyOutcomeTokensTest is Test {
 			buyer
 		);
 
-		// Verify tokens were bought
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
-		console.log("Tokens bought:", tokensBought);
 
 		// Verify outcome tokens were transferred to rewarder
 		uint256 positionId = fpmmRouter.marketPositionIds(
