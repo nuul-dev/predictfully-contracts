@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 library DevConfig {
 	address public constant OWNER = 0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6;
 	address public constant COLLATERAL_TOKEN =
-		0xd00ae08403B9bbb9124bB305C09058E32C39A48c;
+		0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38;
 	address public constant FACTORY =
 		0x79F9Dd24E67f9875810AC5058bfB029F703EbD17;
 	address public constant CONDITIONAL_TOKENS =

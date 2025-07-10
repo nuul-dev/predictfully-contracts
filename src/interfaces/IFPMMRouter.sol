@@ -48,6 +48,7 @@ interface IFPMMRouter {
 	error ConditionNotResolved();
 	error MarketClosed();
 	error MarketNotClosed();
+	error NotInWhiteList();
 
 	function addLiquidity(
 		uint256 marketId,

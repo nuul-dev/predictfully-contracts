@@ -71,7 +71,8 @@ interface IFPMMRouterWithRewarder {
 		uint256 returnAmount,
 		uint256 outcomeIndex,
 		uint256 maxOutcomeTokensToSell,
-		address collateralToken
+		address collateralToken,
+		address seller
 	) external returns (uint256 outcomeTokensSold);
 
 	function getOutcomePrices(

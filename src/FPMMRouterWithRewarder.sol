@@ -248,16 +248,12 @@ contract FPMMRouterWithRewarder is
 		// Get collateral token address
 		IERC20 collateralToken = fpmm.collateralToken();
 
-		console.log(
-			"rewarder balance before decrease",
-			REWARDER_CONTRACT.balanceOf(address(this))
-		);
+		collateralToken.approve(address(REWARDER_CONTRACT), investmentAmount);
 
-		REWARDER_CONTRACT.decrease(buyer, address(this), investmentAmount);
-
-		console.log(
-			"rewarder balance after decrease",
-			REWARDER_CONTRACT.balanceOf(address(this))
+		REWARDER_CONTRACT.decreaseBalance(
+			buyer,
+			address(this),
+			investmentAmount
 		);
 
 		// Approve collateral token transfer
@@ -296,6 +292,7 @@ contract FPMMRouterWithRewarder is
 	 * @param outcomeIndex Index of the outcome to sell
 	 * @param maxOutcomeTokensToSell Maximum amount of outcome tokens to sell
 	 * @param collateralToken The address of the collateral token
+	 * @param seller The address of the seller
 	 * @return outcomeTokensSold Amount of outcome tokens sold
 	 */
 	function sellOutcomeTokens(
@@ -303,7 +300,8 @@ contract FPMMRouterWithRewarder is
 		uint256 returnAmount,
 		uint256 outcomeIndex,
 		uint256 maxOutcomeTokensToSell,
-		address collateralToken
+		address collateralToken,
+		address seller
 	)
 		external
 		virtual
@@ -335,10 +333,7 @@ contract FPMMRouterWithRewarder is
 		// Sell tokens
 		fpmm.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
 
-		require(
-			IERC20(collateralToken).transfer(REWARDER, returnAmount),
-			"return transfer failed"
-		);
+		REWARDER_CONTRACT.increaseBalance(seller, returnAmount);
 
 		emit TokensSold(
 			marketId,

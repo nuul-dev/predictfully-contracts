@@ -49,6 +49,7 @@ contract BuyOutcomeTokensTest is Test {
 
 	function test_buyOutcomeTokens() public {
 		uint256 marketId = createMarket("Will lalala lalale?");
+		addLiquidity(marketId, owner);
 
 		deal(collateralToken, buyer, investmentAmount * 2);
 
@@ -56,23 +57,6 @@ contract BuyOutcomeTokensTest is Test {
 		IERC20(collateralToken).approve(
 			address(rewarder),
 			investmentAmount * 2
-		);
-
-		console.log(
-			"Allowance:",
-			IERC20(collateralToken).allowance(buyer, address(rewarder))
-		);
-		console.log(
-			"Allowance:",
-			IERC20(collateralToken).allowance(buyer, address(rewarder))
-		);
-		console.log(
-			"Allowance:",
-			IERC20(collateralToken).allowance(buyer, address(rewarder))
-		);
-		console.log(
-			"Allowance:",
-			IERC20(collateralToken).allowance(buyer, address(rewarder))
 		);
 		rewarder.deposit(investmentAmount);
 		vm.stopPrank();
@@ -105,7 +89,6 @@ contract BuyOutcomeTokensTest is Test {
 			tokensBought,
 			"Rewarder should have received outcome tokens"
 		);
-		console.log("Rewarder outcome token balance:", rewarderBalance);
 	}
 
 	function test_revertIf_MarketDoesNotExist() public {
@@ -186,7 +169,6 @@ contract BuyOutcomeTokensTest is Test {
 		uint256 outComeSlots = 2;
 		address oracle = owner;
 
-		console.log("Creating market");
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,

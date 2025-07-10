@@ -32,11 +32,6 @@ contract BuyOutcomeTokensTest is Test {
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
-
-		console.log("fpmmRouter.REWARDER: ", fpmmRouter.REWARDER());
-		console.log("fpmmRouter.REWARDER: ", fpmmRouter.REWARDER());
-		console.log("fpmmRouter.REWARDER: ", fpmmRouter.REWARDER());
-		console.log("fpmmRouter.REWARDER: ", fpmmRouter.REWARDER());
 	}
 
 	function test_buyOutcomeTokens() public {

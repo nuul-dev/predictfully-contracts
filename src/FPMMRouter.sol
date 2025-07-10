@@ -38,8 +38,23 @@ contract FPMMRouter is
 	mapping(uint256 => bytes32[]) public marketConditionIds; // Store condition IDs for each market
 	uint256 public marketCount;
 
+	address[] public whiteList;
+
 	modifier onlyWhenActive(uint256 marketId) {
 		if (isMarketClosed(marketId)) revert MarketClosed();
+		_;
+	}
+
+	modifier onlyWhiteListed() {
+		bool isWhiteListed = false;
+		for (uint256 i = 0; i < whiteList.length; i++) {
+			if (whiteList[i] == msg.sender) {
+				isWhiteListed = true;
+
+				break;
+			}
+		}
+		if (!isWhiteListed) revert NotInWhiteList();
 		_;
 	}
 
@@ -50,6 +65,8 @@ contract FPMMRouter is
 	function initialize(address _owner) public initializer {
 		__Ownable_init(_owner);
 		__UUPSUpgradeable_init();
+
+		whiteList[0] = _owner;
 	}
 
 	function onERC1155Received(
@@ -165,8 +182,9 @@ contract FPMMRouter is
 		if (collateralToken == address(0)) revert ZeroAddress();
 		if (amount == 0) revert ZeroAmount();
 
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(REWARDER);
-		IERC20(collateralToken).transferFrom(user, address(this), amount);
+		// IERC20(collateralToken).approve(address(this), amount);
+
+		IERC20(collateralToken).transfer(user, amount);
 
 		emit DailyRewardsClaimed(user, collateralToken, amount);
 	}
@@ -353,6 +371,10 @@ contract FPMMRouter is
 		return outcomeTokensSold;
 	}
 
+	function addToWhiteList(address adminAddress) external onlyOwner {
+		whiteList.push(adminAddress);
+	}
+
 	function getOutcomePrices(
 		uint256 marketId
 	) public view returns (uint256[] memory) {
@@ -464,7 +486,7 @@ contract FPMMRouter is
 		address oracle,
 		bytes32 questionId,
 		uint256 outcomeSlotCount
-	) external onlyOwner returns (uint256 marketId) {
+	) external onlyWhiteListed returns (uint256 marketId) {
 		if (collateralToken == address(0) || oracle == address(0))
 			revert ZeroAddress();
 		if (questionId == 0) revert InvalidQuestionId();

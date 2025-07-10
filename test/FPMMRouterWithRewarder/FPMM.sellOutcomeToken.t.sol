@@ -39,10 +39,20 @@ contract SellOutcomeTokensTest is Test {
 			collateralToken,
 			address(fpmmRouter),
 			1000000000000000000 * 10 ** 6
-		); // 1,000,000 USDC
+		); // 1,000,000
 	}
 
 	function test_sellOutcomeToken() public {
+		deal(collateralToken, buyer, 1000000000000000000);
+
+		vm.startPrank(buyer);
+
+		uint256 balance = rewarder.balanceOf(buyer);
+		IERC20(collateralToken).approve(address(rewarder), 1000000000000000000);
+		rewarder.deposit(1000);
+
+		vm.stopPrank();
+
 		uint256 marketId = _createMarket();
 		_buyOutcomeTokens(marketId);
 		address marketAddress = fpmmRouter.getMarketAddress(marketId);
@@ -57,7 +67,8 @@ contract SellOutcomeTokensTest is Test {
 			returnAmount,
 			outcomeIndex,
 			maxOutcomeTokensToSell,
-			collateralToken
+			collateralToken,
+			buyer
 		);
 
 		poolBalances = IFixedProductMarketMaker(marketAddress)
@@ -79,7 +90,8 @@ contract SellOutcomeTokensTest is Test {
 			returnAmount,
 			outcomeIndex,
 			maxOutcomeTokensToSell,
-			collateralToken
+			collateralToken,
+			buyer
 		);
 	}
 
@@ -94,7 +106,8 @@ contract SellOutcomeTokensTest is Test {
 			invalidReturnAmount,
 			outcomeIndex,
 			maxOutcomeTokensToSell,
-			collateralToken
+			collateralToken,
+			buyer
 		);
 	}
 
@@ -130,7 +143,8 @@ contract SellOutcomeTokensTest is Test {
 			returnAmount,
 			outcomeIndex,
 			maxOutcomeTokensToSell,
-			collateralToken
+			collateralToken,
+			buyer
 		);
 	}
 
@@ -184,10 +198,19 @@ contract SellOutcomeTokensTest is Test {
 	function _buyOutcomeTokens(
 		uint256 marketId
 	) internal returns (uint256 tokensBought) {
-		_addLiquidity(marketId, owner);
+		uint256 investmentAmount = 100000000;
+		uint256 minOutcomeTokensToBuy = 1;
 
-		uint256 investmentAmount = 100000000; // 100 USDC
-		uint256 minOutcomeTokensToBuy = 1; // Minimal acceptable amount
+		deal(collateralToken, buyer, investmentAmount);
+
+		vm.startPrank(buyer);
+
+		IERC20(collateralToken).approve(address(rewarder), investmentAmount);
+		rewarder.deposit(investmentAmount);
+
+		vm.stopPrank();
+
+		_addLiquidity(marketId, owner);
 
 		deal(collateralToken, fpmmRouter.REWARDER(), investmentAmount);
 

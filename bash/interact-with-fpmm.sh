@@ -98,3 +98,21 @@ cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)(uint256
 #  0x66a55d8ca4A64Ab4d23EF8421cf6A37bBf6Fe4D8 \
 #  --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
 #  --trace
+
+0x73B3D9edb878790Acba50be42A430E334653E59F
+
+
+cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)(uint256)" \
+  0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 \
+  --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+
+
+cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "claimDailyRewards(address,address,uint256)" \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 \
+  1000000000000000000 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
+  --gas-limit 1000000

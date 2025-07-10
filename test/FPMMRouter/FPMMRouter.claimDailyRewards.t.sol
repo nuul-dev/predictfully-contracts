@@ -33,7 +33,7 @@ contract ClaimDailyRewardsTest is Test {
 
 	function test_claimDailyRewards() public {
 		// Fund user with collateral tokens
-		deal(collateralToken, randomUser, rewardAmount);
+		deal(collateralToken, address(fpmmRouter), rewardAmount);
 
 		uint256 userBalanceBefore = IERC20(collateralToken).balanceOf(
 			randomUser
@@ -42,13 +42,9 @@ contract ClaimDailyRewardsTest is Test {
 			address(fpmmRouter)
 		);
 
-		vm.startPrank(randomUser);
+		vm.startPrank(owner);
 		// Approve tokens for router
-		IERC20(collateralToken).approve(address(fpmmRouter), rewardAmount);
-
-		// Expect event emission
-		// vm.expectEmit(true, true, false, true);
-		// emit DailyRewardsClaimed(randomUser, collateralToken, rewardAmount);
+		// IERC20(collateralToken).approve(address(fpmmRouter), rewardAmount);
 
 		fpmmRouter.claimDailyRewards(randomUser, collateralToken, rewardAmount);
 		vm.stopPrank();
@@ -63,12 +59,12 @@ contract ClaimDailyRewardsTest is Test {
 
 		assertEq(
 			userBalanceAfter,
-			userBalanceBefore - rewardAmount,
+			userBalanceBefore + rewardAmount,
 			"User balance should be decreased"
 		);
 		assertEq(
 			routerBalanceAfter,
-			routerBalanceBefore + rewardAmount,
+			routerBalanceBefore - rewardAmount,
 			"Router balance should be increased"
 		);
 	}
