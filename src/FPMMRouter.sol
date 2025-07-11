@@ -6,6 +6,7 @@ import "./interfaces/IConditionalTokens.sol";
 import "./interfaces/IFixedProductMarketMakerFactory.sol";
 import "./interfaces/IFixedProductMarketMaker.sol";
 import "./interfaces/IFPMMRouter.sol";
+import "./interfaces/IRewarder.sol";
 import "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin-contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin-contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
@@ -23,38 +24,40 @@ contract FPMMRouter is
 	UUPSUpgradeable,
 	IERC1155Receiver
 {
-	IFixedProductMarketMakerFactory constant factory =
+	IFixedProductMarketMakerFactory constant FACTORY =
 		IFixedProductMarketMakerFactory(
 			0xA0bEf6Bdb7E432be208dCbc1Dc80A8734F05Ba40
 		);
-	IConditionalTokens constant conditionalTokens =
+	IConditionalTokens constant CONDITIONAL_TOKENS =
 		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
 
 	address public constant REWARDER =
-		0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976;
+		0x0A71f8667D67ca37f4617389ee407978e94971F0;
+
+	IRewarder public constant REWARDER_CONTRACT = IRewarder(REWARDER);
 
 	mapping(uint256 => address) public markets;
 	mapping(uint256 => uint256[]) public marketPositionIds; // Store position IDs for each market
 	mapping(uint256 => bytes32[]) public marketConditionIds; // Store condition IDs for each market
 	uint256 public marketCount;
 
-	address[] public whiteList;
+	address[] public whitelist;
 
 	modifier onlyWhenActive(uint256 marketId) {
 		if (isMarketClosed(marketId)) revert MarketClosed();
 		_;
 	}
 
-	modifier onlyWhiteListed() {
-		bool isWhiteListed = false;
-		for (uint256 i = 0; i < whiteList.length; i++) {
-			if (whiteList[i] == msg.sender) {
-				isWhiteListed = true;
+	modifier onlyWhitelisted() {
+		bool isWhitelisted = false;
+		for (uint256 i = 0; i < whitelist.length; i++) {
+			if (whitelist[i] == msg.sender) {
+				isWhitelisted = true;
 
 				break;
 			}
 		}
-		if (!isWhiteListed) revert NotInWhiteList();
+		if (!isWhitelisted) revert NotInWhitelist();
 		_;
 	}
 
@@ -66,7 +69,7 @@ contract FPMMRouter is
 		__Ownable_init(_owner);
 		__UUPSUpgradeable_init();
 
-		whiteList[0] = _owner;
+		whitelist.push(_owner);
 	}
 
 	function onERC1155Received(
@@ -209,13 +212,13 @@ contract FPMMRouter is
 
 		if (!isMarketClosed(marketId)) revert MarketNotClosed();
 
-		uint userBalance = conditionalTokens.balanceOf(
+		uint userBalance = CONDITIONAL_TOKENS.balanceOf(
 			msg.sender,
 			positionIds[outcomeIndex]
 		);
 		if (userBalance == 0) revert ZeroAmount();
 
-		conditionalTokens.safeTransferFrom(
+		CONDITIONAL_TOKENS.safeTransferFrom(
 			msg.sender,
 			address(this),
 			positionIds[outcomeIndex],
@@ -226,7 +229,7 @@ contract FPMMRouter is
 		uint[] memory indexSets = new uint[](1);
 		indexSets[0] = 1 << outcomeIndex;
 
-		conditionalTokens.redeemPositions(
+		CONDITIONAL_TOKENS.redeemPositions(
 			IERC20(collateralToken),
 			bytes32(0),
 			conditionIds[0],
@@ -245,13 +248,15 @@ contract FPMMRouter is
 	 * @param investmentAmount Amount of collateral to invest
 	 * @param outcomeIndex Index of the outcome to buy
 	 * @param minOutcomeTokensToBuy Minimum acceptable amount of outcome tokens
+	 * @param buyer The address of the buyer
 	 * @return outcomeTokensBought Amount of outcome tokens bought
 	 */
 	function buyOutcomeTokens(
 		uint256 marketId,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
-		uint256 minOutcomeTokensToBuy
+		uint256 minOutcomeTokensToBuy,
+		address buyer
 	)
 		external
 		virtual
@@ -275,10 +280,15 @@ contract FPMMRouter is
 		// Get collateral token address
 		IERC20 collateralToken = fpmm.collateralToken();
 
-		collateralToken.transferFrom(
-			msg.sender,
+		collateralToken.approve(address(REWARDER_CONTRACT), investmentAmount);
+
+		REWARDER_CONTRACT.decreaseBalancesOnBuy(
+			buyer,
 			address(this),
-			investmentAmount
+			investmentAmount,
+			outcomeTokensBought,
+			marketId,
+			outcomeIndex
 		);
 
 		// Approve collateral token transfer
@@ -292,9 +302,9 @@ contract FPMMRouter is
 		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
 
 		// Transfer outcome tokens from helper to user
-		conditionalTokens.safeTransferFrom(
+		CONDITIONAL_TOKENS.safeTransferFrom(
 			address(this),
-			msg.sender,
+			REWARDER,
 			positionIds[outcomeIndex],
 			outcomeTokensBought,
 			""
@@ -316,7 +326,7 @@ contract FPMMRouter is
 	 * @param returnAmount Amount of collateral to receive back
 	 * @param outcomeIndex Index of the outcome to sell
 	 * @param maxOutcomeTokensToSell Maximum amount of outcome tokens to sell
-	 * @param collateralToken The address of the collateral token
+	 * @param seller The address of the seller
 	 * @return outcomeTokensSold Amount of outcome tokens sold
 	 */
 	function sellOutcomeTokens(
@@ -324,7 +334,7 @@ contract FPMMRouter is
 		uint256 returnAmount,
 		uint256 outcomeIndex,
 		uint256 maxOutcomeTokensToSell,
-		address collateralToken
+		address seller
 	)
 		external
 		virtual
@@ -346,8 +356,8 @@ contract FPMMRouter is
 		uint256[] memory positionIds = marketPositionIds[marketId];
 		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
 
-		conditionalTokens.safeTransferFrom(
-			msg.sender,
+		CONDITIONAL_TOKENS.safeTransferFrom(
+			REWARDER,
 			address(this),
 			positionIds[outcomeIndex],
 			outcomeTokensSold,
@@ -356,9 +366,12 @@ contract FPMMRouter is
 		// Sell tokens
 		fpmm.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
 
-		require(
-			IERC20(collateralToken).transfer(msg.sender, returnAmount),
-			"return transfer failed"
+		REWARDER_CONTRACT.increaseBalancesOnSell(
+			seller,
+			returnAmount,
+			outcomeTokensSold,
+			marketId,
+			outcomeIndex
 		);
 
 		emit TokensSold(
@@ -371,8 +384,23 @@ contract FPMMRouter is
 		return outcomeTokensSold;
 	}
 
-	function addToWhiteList(address adminAddress) external onlyOwner {
-		whiteList.push(adminAddress);
+	function addToWhitelist(address adminAddress) external onlyOwner {
+		whitelist.push(adminAddress);
+	}
+
+	function removeFromWhitelist(address user) external onlyOwner {
+		if (user == address(0)) revert ZeroAddress();
+
+		for (uint256 i = 0; i < whitelist.length; i++) {
+			if (whitelist[i] == user) {
+				whitelist[i] = whitelist[whitelist.length - 1];
+
+				whitelist.pop();
+
+				return;
+			}
+		}
+		revert AddressToRemoveNotFound();
 	}
 
 	function getOutcomePrices(
@@ -441,7 +469,7 @@ contract FPMMRouter is
 
 		for (uint256 i = 0; i < conditionIds.length; i++) {
 			// First check if the condition exists
-			uint256 outcomeSlotCount = conditionalTokens.getOutcomeSlotCount(
+			uint256 outcomeSlotCount = CONDITIONAL_TOKENS.getOutcomeSlotCount(
 				conditionIds[i]
 			);
 			if (outcomeSlotCount == 0) {
@@ -452,7 +480,7 @@ contract FPMMRouter is
 
 			// Check if condition is resolved by checking payoutDenominator
 			// According to the ConditionalTokens contract, payoutDenominator > 0 means resolved
-			try conditionalTokens.payoutDenominator(conditionIds[i]) returns (
+			try CONDITIONAL_TOKENS.payoutDenominator(conditionIds[i]) returns (
 				uint256 denominator
 			) {
 				if (denominator == 0) {
@@ -486,27 +514,27 @@ contract FPMMRouter is
 		address oracle,
 		bytes32 questionId,
 		uint256 outcomeSlotCount
-	) external onlyWhiteListed returns (uint256 marketId) {
+	) external onlyWhitelisted returns (uint256 marketId) {
 		if (collateralToken == address(0) || oracle == address(0))
 			revert ZeroAddress();
 		if (questionId == 0) revert InvalidQuestionId();
 		if (outcomeSlotCount <= 1) revert InvalidOutcomeSlotCount();
 
-		conditionalTokens.prepareCondition(
+		CONDITIONAL_TOKENS.prepareCondition(
 			oracle,
 			questionId,
 			outcomeSlotCount
 		);
 
 		bytes32[] memory conditionIds = new bytes32[](1);
-		conditionIds[0] = conditionalTokens.getConditionId(
+		conditionIds[0] = CONDITIONAL_TOKENS.getConditionId(
 			oracle,
 			questionId,
 			outcomeSlotCount
 		);
 
-		address marketAddress = factory.createFixedProductMarketMaker(
-			address(conditionalTokens),
+		address marketAddress = FACTORY.createFixedProductMarketMaker(
+			address(CONDITIONAL_TOKENS),
 			collateralToken,
 			conditionIds,
 			fee
@@ -524,13 +552,13 @@ contract FPMMRouter is
 			uint256[] memory partition = new uint256[](1);
 			partition[0] = 1 << i; // Binary representation of outcome (1, 2, 4, 8, etc.)
 
-			bytes32 collectionId = conditionalTokens.getCollectionId(
+			bytes32 collectionId = CONDITIONAL_TOKENS.getCollectionId(
 				bytes32(0), // parent collection (empty for root)
 				conditionId,
 				partition[0]
 			);
 
-			positionIds[i] = conditionalTokens.getPositionId(
+			positionIds[i] = CONDITIONAL_TOKENS.getPositionId(
 				IERC20(collateralToken),
 				collectionId
 			);
@@ -541,7 +569,7 @@ contract FPMMRouter is
 		marketCount++;
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
-		conditionalTokens.setApprovalForAll(marketAddress, true);
+		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
 		if (collateralAmount > 0) {
 			uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
 

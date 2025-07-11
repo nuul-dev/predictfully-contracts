@@ -48,8 +48,6 @@ contract CreateMarketTest is Test {
 			outComeSlots
 		);
 
-		address marketAddress = fpmmRouter.getMarketAddress(marketId);
-
 		assertEq(marketId, 0);
 	}
 

@@ -3,11 +3,14 @@ pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
 import "../../src/FPMMRouter.sol";
+import "../../src/interfaces/IRewarder.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract GetOutcomePrices is Test {
 	FPMMRouter fpmmRouter;
+	IRewarder rewarder;
+
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -17,7 +20,7 @@ contract GetOutcomePrices is Test {
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 
-		vm.prank(owner);
+		vm.startPrank(owner);
 		FPMMRouter impl = new FPMMRouter();
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
@@ -25,6 +28,12 @@ contract GetOutcomePrices is Test {
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
+
+		rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
+
+		rewarder.addToWhitelist(address(fpmmRouter));
+
+		vm.stopPrank();
 	}
 
 	function test_ReturnsCorrectPricesForBalancedMarket() public {
@@ -67,8 +76,22 @@ contract GetOutcomePrices is Test {
 		deal(collateralToken, randomUser, investmentAmount);
 
 		vm.startPrank(randomUser);
+		IERC20(collateralToken).approve(
+			address(rewarder),
+			investmentAmount * 2
+		);
+		rewarder.deposit(investmentAmount);
+		vm.stopPrank();
+
+		vm.startPrank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
-		fpmmRouter.buyOutcomeTokens(marketId, investmentAmount, 0, 1);
+		fpmmRouter.buyOutcomeTokens(
+			marketId,
+			investmentAmount,
+			0,
+			1,
+			randomUser
+		);
 		vm.stopPrank();
 
 		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketId);

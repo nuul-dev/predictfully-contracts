@@ -6,7 +6,7 @@ import "../../src/FPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
-contract AddToWhiteListTest is Test {
+contract AddToWhitelistTest is Test {
 	FPMMRouter fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
@@ -32,18 +32,36 @@ contract AddToWhiteListTest is Test {
 		fpmmRouter = FPMMRouter(address(proxy));
 	}
 
-	function test_addToWhiteListTest() public {
-		address whiteListZeroIndex = fpmmRouter.whiteList(0);
-
-		console.log(whiteListZeroIndex);
-
+	function test_addToWhitelistTest() public {
 		vm.prank(owner);
-		fpmmRouter.addToWhiteList(randomAddress);
+		fpmmRouter.addToWhitelist(randomAddress);
 
-		address whiteListFirstIndex = fpmmRouter.whiteList(1);
+		address WhitelistFirstIndex = fpmmRouter.whitelist(1);
 
-		console.log(whiteListFirstIndex);
+		console.log(WhitelistFirstIndex);
 
-		assertEq(whiteListFirstIndex, randomAddress);
+		assertEq(WhitelistFirstIndex, randomAddress);
+		vm.assumeNoRevert();
+		_createMarket();
+	}
+
+	function _createMarket() public returns (uint256 marketId) {
+		uint256 fee = 500;
+
+		bytes32 questionId = keccak256(
+			abi.encodePacked(address(owner), "blablabla blelble")
+		);
+		uint256 outComeSlots = 2;
+		address oracle = owner;
+
+		vm.prank(randomAddress);
+		marketId = fpmmRouter.createMarket(
+			collateralToken,
+			0,
+			fee,
+			oracle,
+			questionId,
+			outComeSlots
+		);
 	}
 }

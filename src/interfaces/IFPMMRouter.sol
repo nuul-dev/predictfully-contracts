@@ -48,7 +48,8 @@ interface IFPMMRouter {
 	error ConditionNotResolved();
 	error MarketClosed();
 	error MarketNotClosed();
-	error NotInWhiteList();
+	error NotInWhitelist();
+	error AddressToRemoveNotFound();
 
 	function addLiquidity(
 		uint256 marketId,
@@ -56,6 +57,10 @@ interface IFPMMRouter {
 		uint256[] calldata distributionHint,
 		address collateralToken
 	) external returns (uint256 sharesMinted);
+
+	function addToWhitelist(address user) external;
+
+	function removeFromWhitelist(address user) external;
 
 	function removeLiquidity(uint256 marketId, uint256 sharesToBurn) external;
 
@@ -69,7 +74,8 @@ interface IFPMMRouter {
 		uint256 marketId,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
-		uint256 minOutcomeTokensToBuy
+		uint256 minOutcomeTokensToBuy,
+		address buyer
 	) external returns (uint256 outcomeTokensBought);
 
 	function sellOutcomeTokens(
@@ -77,7 +83,7 @@ interface IFPMMRouter {
 		uint256 returnAmount,
 		uint256 outcomeIndex,
 		uint256 maxOutcomeTokensToSell,
-		address collateralToken
+		address seller
 	) external returns (uint256 outcomeTokensSold);
 
 	function getOutcomePrices(

@@ -18,11 +18,11 @@ cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint2
   100000000000000000000 \
   10 \
   0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
-  0x68d9c17c0c215078cac72ccff78d6bbe4649f483902be9abb01b41decc18670a \
+  0x4a07a60354cddb045639e1beed357ab7059e721e0d47f502427341e0ffff7a56 \
   2 \
   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
-  --gas-limit 1000000
+  # --gas-limit 1000000
   # --trace
   # --nonce 17
 0x6bf851bd87f119ab7645f3c7ae096277694c47dd95e27511aabc18e3b0217b36
