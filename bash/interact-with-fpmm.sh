@@ -2,7 +2,7 @@ QUESTION_ID=$(cast keccak "vvbvvv market vbquestion")
 
 
 
-cast send 0xCfe0250863A390D1Df6f4a1ebe689Cd0B17Fc5D7 "approve(address,uint256)" \
+cast send 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "approve(address,uint256)" \
   0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 10000000000000000000000000000000000000 \
   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
@@ -116,3 +116,77 @@ cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "claimDailyRewards(address,
   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
   --gas-limit 1000000
+
+
+
+router=0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976
+rewarder=0x0A71f8667D67ca37f4617389ee407978e94971F0
+Points=0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38
+user=0x73B3D9edb878790Acba50be42A430E334653E59F
+owner=0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6
+conditionalTokens=0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE
+
+cast call 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "balanceOf(address)(uint256)" \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "createMarket(address,uint256,uint256,address,bytes32,uint256)(uint256)" \
+  0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 \
+  100000000000000000000 \
+  10 \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  0xe3e65b9db59252d6e5acf9fdec0de184bcd2a48d73c5045ae198d36a46f031b3 \
+  2 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+cast send 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38 "approve(address,uint256)" \
+  0x0A71f8667D67ca37f4617389ee407978e94971F0 10000000000000000000000000000000000000 \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
+  --private-key 0x6b212681e48d0c97d44c1a7e6bef1a50c9f8fb4f4570d7e7d5e74b090f6bdd10
+
+
+cast send 0x0A71f8667D67ca37f4617389ee407978e94971F0 "deposit(uint256)" \
+  10000000000000000000000000000000 \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac
+
+
+cast call 0x0A71f8667D67ca37f4617389ee407978e94971F0 "balanceOf(address)(uint256)" \
+  0x0A71f8667D67ca37f4617389ee407978e94971F0 \
+  --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "buyOutcomeTokens(uint256,uint256,uint256,uint256,address)(uint256)" \
+  8 \
+  100000000000000000000 \
+  0 \
+  1 \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+cast call 0x0A71f8667D67ca37f4617389ee407978e94971F0 "balanceOf(address)(uint256)" \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+cast send 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "sellOutcomeTokens(uint256,uint256,uint256,uint256,address)" \
+  51 \
+  1 \
+  0 \
+  20000000000000000000 \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61 \
+  --gas-limit 1000000
+
+cast call 0x0A71f8667D67ca37f4617389ee407978e94971F0 "getAllMarketsBalances(address,uint256)(uint256)" \
+  0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6 \
+  51 \
+  --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+

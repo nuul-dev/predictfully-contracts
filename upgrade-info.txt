@@ -1,3 +1,3 @@
-Proxy upgraded at block: 43300531
+Proxy upgraded at block: 43308381
 Proxy address: 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976
-New implementation: 0xA34a2FEbe8b9a7A721CcC2Ac27D8cc43Dd38b0c9
+New implementation: 0x927076E273f5F18A9a3a8b904117ed5903CE928F

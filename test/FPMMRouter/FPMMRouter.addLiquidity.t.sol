@@ -37,6 +37,20 @@ contract AddLiquidityTest is Test {
 		distributionHint[0] = 50;
 		distributionHint[1] = 50;
 
+		uint256[] memory positionIds = fpmmRouter.getPositionIds(marketId);
+		console.log("positionIds", positionIds[0]);
+		console.log("positionIds", positionIds[1]);
+		console.log("==================================");
+		console.log("positionIds", positionIds[0]);
+		console.log("positionIds", positionIds[1]);
+		console.log("==================================");
+		console.log("positionIds", positionIds[0]);
+		console.log("positionIds", positionIds[1]);
+		console.log("==================================");
+		console.log("positionIds", positionIds[0]);
+		console.log("positionIds", positionIds[1]);
+		console.log("==================================");
+
 		// Give provider tokens
 		deal(collateralToken, provider, fundingAmount);
 

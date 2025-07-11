@@ -31,6 +31,9 @@ contract FPMMRouter is
 	IConditionalTokens constant CONDITIONAL_TOKENS =
 		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
 
+	address public constant POINTS_ADDRESS =
+		0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38;
+
 	address public constant REWARDER =
 		0x0A71f8667D67ca37f4617389ee407978e94971F0;
 
@@ -68,6 +71,8 @@ contract FPMMRouter is
 	function initialize(address _owner) public initializer {
 		__Ownable_init(_owner);
 		__UUPSUpgradeable_init();
+
+		CONDITIONAL_TOKENS.setApprovalForAll(REWARDER, true);
 
 		whitelist.push(_owner);
 	}
@@ -176,22 +181,6 @@ contract FPMMRouter is
 		emit LiquidityRemoved(marketId, sharesToBurn);
 	}
 
-	function claimDailyRewards(
-		address user,
-		address collateralToken,
-		uint256 amount
-	) external {
-		if (user == address(0)) revert ZeroAddress();
-		if (collateralToken == address(0)) revert ZeroAddress();
-		if (amount == 0) revert ZeroAmount();
-
-		// IERC20(collateralToken).approve(address(this), amount);
-
-		IERC20(collateralToken).transfer(user, amount);
-
-		emit DailyRewardsClaimed(user, collateralToken, amount);
-	}
-
 	/**
 	 * @dev Claims winnings from a market
 	 * @param marketId The ID of the market
@@ -218,12 +207,9 @@ contract FPMMRouter is
 		);
 		if (userBalance == 0) revert ZeroAmount();
 
-		CONDITIONAL_TOKENS.safeTransferFrom(
-			msg.sender,
-			address(this),
+		REWARDER_CONTRACT.transferOutcomeTokens(
 			positionIds[outcomeIndex],
-			userBalance,
-			""
+			userBalance
 		);
 
 		uint[] memory indexSets = new uint[](1);
@@ -239,7 +225,7 @@ contract FPMMRouter is
 		uint collateralAmount = IERC20(collateralToken).balanceOf(
 			address(this)
 		);
-		require(IERC20(collateralToken).transfer(msg.sender, collateralAmount));
+		REWARDER_CONTRACT.withdraw(collateralAmount);
 	}
 
 	/**
@@ -356,14 +342,19 @@ contract FPMMRouter is
 		uint256[] memory positionIds = marketPositionIds[marketId];
 		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
 
-		CONDITIONAL_TOKENS.safeTransferFrom(
-			REWARDER,
+		uint256 routerBalanceBefore = CONDITIONAL_TOKENS.balanceOf(
 			address(this),
-			positionIds[outcomeIndex],
-			outcomeTokensSold,
-			""
+			positionIds[outcomeIndex]
 		);
-		// Sell tokens
+
+		REWARDER_CONTRACT.transferOutcomeTokens(
+			positionIds[outcomeIndex],
+			outcomeTokensSold
+		);
+		uint256 routerBalanceAfter = CONDITIONAL_TOKENS.balanceOf(
+			address(this),
+			positionIds[outcomeIndex]
+		);
 		fpmm.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
 
 		REWARDER_CONTRACT.increaseBalancesOnSell(
@@ -438,6 +429,12 @@ contract FPMMRouter is
 
 			marketPrices[i] = MarketPrices(marketId, prices);
 		}
+	}
+
+	function getPositionIds(
+		uint256 marketId
+	) public view returns (uint256[] memory positionIds) {
+		positionIds = marketPositionIds[marketId];
 	}
 
 	/**

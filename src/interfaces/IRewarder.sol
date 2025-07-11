@@ -29,6 +29,16 @@ interface IRewarder {
 		address indexed to,
 		uint256 amount
 	);
+	event IncreaseUserBalance(
+		address indexed caller,
+		address indexed to,
+		uint256 amount
+	);
+	event DecreaseUserBalance(
+		address indexed caller,
+		address indexed to,
+		uint256 amount
+	);
 
 	/* ======== STRUCTS ======== */
 	struct UserRewardData {
@@ -47,6 +57,7 @@ interface IRewarder {
 		uint256 marketId,
 		uint256 outcomeTokenIndex
 	) external returns (uint256);
+
 	function increaseBalancesOnSell(
 		address to,
 		uint256 amount,
@@ -54,13 +65,30 @@ interface IRewarder {
 		uint256 marketId,
 		uint256 outcomeTokenIndex
 	) external returns (uint256);
+
+	function getAllMarketsBalances(
+		address user,
+		uint256 marketId
+	) external view returns (uint256[2] memory marketBalances);
+
 	function deposit(uint256 amount) external;
+
 	function withdraw(uint256 amount) external;
-	function claimDailyReward(address user) external;
+
 	function addToWhitelist(address adminAddress) external;
+
 	function removeFromWhitelist(address deleteUser) external;
+
 	function balanceOf(address user) external view returns (uint256 amount);
+
 	function setMinReward(uint256 _minReward) external;
+
 	function setDailyBonus(uint256 _dailyBonus) external;
+
 	function setMaxStreak(uint256 _maxStreak) external;
+
+	function transferOutcomeTokens(
+		uint256 positionId,
+		uint256 outcomeTokensAmount
+	) external;
 }

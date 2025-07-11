@@ -12,6 +12,8 @@ import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC19
 contract SellOutcomeTokensTest is Test {
 	FPMMRouter fpmmRouter;
 	IRewarder rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
+	IConditionalTokens conditionalTokens =
+		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
 
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
@@ -49,6 +51,9 @@ contract SellOutcomeTokensTest is Test {
 	function test_sellOutcomeToken() public {
 		deal(collateralToken, buyer, 1000000000000000000);
 
+		vm.prank(address(rewarder));
+		conditionalTokens.setApprovalForAll(address(fpmmRouter), true);
+
 		vm.startPrank(buyer);
 
 		IERC20(collateralToken).approve(address(rewarder), 1000000000000000000);
@@ -64,6 +69,7 @@ contract SellOutcomeTokensTest is Test {
 			.getPoolBalances();
 		uint256 balanceBefore = poolBalances[outcomeIndex];
 
+		console.log("balanceBefore", balanceBefore);
 		vm.prank(owner);
 		uint256 tokenSold = fpmmRouter.sellOutcomeTokens(
 			marketId,
