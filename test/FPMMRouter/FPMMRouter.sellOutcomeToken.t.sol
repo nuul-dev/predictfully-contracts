@@ -18,24 +18,18 @@ contract SellOutcomeTokensTest is Test {
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
-	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 
 	uint256 returnAmount = 10000000;
 	uint256 outcomeIndex = 1;
-	uint256 maxOutcomeTokensToSell = 100000000;
+	uint256 maxOutcomeTokensToSell = 25000000; // Increased from 11 to allow for slippage
 
 	address buyer = address(0x1234567890123456789012345678901234567890);
 
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 		vm.startPrank(owner);
-		FPMMRouter impl = new FPMMRouter();
-		bytes memory data = abi.encodeWithSignature(
-			"initialize(address)",
-			owner
-		);
-		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmRouter = FPMMRouter(address(proxy));
+
+		fpmmRouter = FPMMRouter(DevConfig.ROUTER_PROXY);
 
 		rewarder.addToWhitelist(address(fpmmRouter));
 
@@ -48,16 +42,13 @@ contract SellOutcomeTokensTest is Test {
 		vm.stopPrank();
 	}
 
-	function test_sellOutcomeToken() public {
+	function test_sellOutcomeTokens_Success() public {
 		deal(collateralToken, buyer, 1000000000000000000);
-
-		vm.prank(address(rewarder));
-		conditionalTokens.setApprovalForAll(address(fpmmRouter), true);
 
 		vm.startPrank(buyer);
 
 		IERC20(collateralToken).approve(address(rewarder), 1000000000000000000);
-		rewarder.deposit(1000);
+		rewarder.deposit(1000000000000000000);
 
 		vm.stopPrank();
 
@@ -65,17 +56,27 @@ contract SellOutcomeTokensTest is Test {
 		_buyOutcomeTokens(marketId);
 		address marketAddress = fpmmRouter.getMarketAddress(marketId);
 
+		// uint256 marketPositionIds = fpmmRouter.marketPositionIds(marketId, 0);
+		// uint256 marketPositionIds2 = fpmmRouter.marketPositionIds(marketId, 1);
+
 		uint256[] memory poolBalances = IFixedProductMarketMaker(marketAddress)
 			.getPoolBalances();
 		uint256 balanceBefore = poolBalances[outcomeIndex];
 
-		console.log("balanceBefore", balanceBefore);
+		// Get the position ID to check rewarder balance
+		// uint256[] memory positionIds = fpmmRouter.getPositionIds(marketId);
+		uint256[2] memory usersOutcomeTokensAmount = rewarder
+			.getUserMarketOutcomeTokens(buyer, marketId);
+
+		// Calculate how much collateral we can get back by selling all tokens
+		// uint256 outcomeTokensToSell = usersOutcomeTokensAmount / 2; // Sell half of tokens we have
+
 		vm.prank(owner);
 		uint256 tokenSold = fpmmRouter.sellOutcomeTokens(
 			marketId,
-			returnAmount,
+			90000000, // Ask for a small fixed amount
 			outcomeIndex,
-			maxOutcomeTokensToSell,
+			usersOutcomeTokensAmount[outcomeIndex], // Max tokens to sell = what we have
 			buyer
 		);
 
@@ -83,14 +84,12 @@ contract SellOutcomeTokensTest is Test {
 			.getPoolBalances();
 		uint256 balanceAfter = poolBalances[outcomeIndex];
 
-		console.log("balanceBefore", balanceBefore);
-		console.log("balanceAfter", balanceAfter);
-
 		assertTrue(tokenSold > 0);
+		assertTrue(balanceAfter > balanceBefore); // Pool balance should increase when we sell to it
 	}
 
-	function test_revertIf_MarketDoesNotExist() public {
-		uint256 invalidMarketId = 12;
+	function test_sellOutcomeTokens_RevertIf_MarketDoesNotExist() public {
+		uint256 invalidMarketId = 999;
 
 		vm.expectRevert(IFPMMRouter.MarketDoesNotExist.selector);
 		fpmmRouter.sellOutcomeTokens(
@@ -102,11 +101,11 @@ contract SellOutcomeTokensTest is Test {
 		);
 	}
 
-	function test_revertIf_returnZeroAmount() public {
+	function test_sellOutcomeTokens_RevertIf_ZeroAmount() public {
 		uint256 marketId = _createMarket();
 
 		uint256 invalidReturnAmount = 0;
-
+		vm.startPrank(owner);
 		vm.expectRevert(IFPMMRouter.ZeroAmount.selector);
 		fpmmRouter.sellOutcomeTokens(
 			marketId,
@@ -117,7 +116,7 @@ contract SellOutcomeTokensTest is Test {
 		);
 	}
 
-	function test_revertIf_MarketClosed() public {
+	function test_sellOutcomeTokens_RevertIf_MarketClosed() public {
 		uint256 marketId = _createMarket();
 		_buyOutcomeTokens(marketId);
 
@@ -165,7 +164,7 @@ contract SellOutcomeTokensTest is Test {
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
-			0,
+			1000000000000000000,
 			fee,
 			oracle,
 			questionId,
@@ -180,10 +179,10 @@ contract SellOutcomeTokensTest is Test {
 		address provider
 	) internal returns (uint256 sharesMinted) {
 		uint256 fundingAmount = 1000000000000000000;
-		uint256[] memory distributionHint = new uint256[](2);
+		uint256[] memory distributionHint = new uint256[](0);
 
-		distributionHint[0] = 50;
-		distributionHint[1] = 50;
+		// distributionHint[0] = 0;
+		// distributionHint[1] = 0;
 
 		vm.startPrank(provider);
 

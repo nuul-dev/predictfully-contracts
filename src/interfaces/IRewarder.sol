@@ -44,7 +44,7 @@ interface IRewarder {
 	struct UserRewardData {
 		uint256 lastClaimDailyRewardTimestamp;
 		uint256 streak;
-		uint256 streakMultiplayer;
+		uint256 streakBonus;
 		mapping(uint256 => uint256[2]) outcomeTokens;
 	}
 
@@ -66,20 +66,24 @@ interface IRewarder {
 		uint256 outcomeTokenIndex
 	) external returns (uint256);
 
-	function getAllMarketsBalances(
-		address user,
-		uint256 marketId
-	) external view returns (uint256[2] memory marketBalances);
+	function transferOutcomeTokens(
+		uint256 positionId,
+		uint256 outcomeTokensAmount
+	) external;
+
+	function decreaseUserBalance(address user, uint256 amount) external;
+
+	function increaseUserBalance(address user, uint256 amount) external;
 
 	function deposit(uint256 amount) external;
 
 	function withdraw(uint256 amount) external;
 
+	function claimDailyReward(address user) external;
+
 	function addToWhitelist(address adminAddress) external;
 
 	function removeFromWhitelist(address deleteUser) external;
-
-	function balanceOf(address user) external view returns (uint256 amount);
 
 	function setMinReward(uint256 _minReward) external;
 
@@ -87,8 +91,10 @@ interface IRewarder {
 
 	function setMaxStreak(uint256 _maxStreak) external;
 
-	function transferOutcomeTokens(
-		uint256 positionId,
-		uint256 outcomeTokensAmount
-	) external;
+	function balanceOf(address user) external view returns (uint256 amount);
+
+	function getUserMarketOutcomeTokens(
+		address user,
+		uint256 marketId
+	) external view returns (uint256[2] memory marketBalances);
 }

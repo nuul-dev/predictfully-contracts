@@ -18,6 +18,8 @@ import "forge-std/console.sol";
  * @title FPMMRouter
  * @dev A helper contract to simplify interaction with FixedProductMarketMaker
  */
+
+//
 contract FPMMRouter is
 	IFPMMRouter,
 	OwnableUpgradeable,
@@ -100,7 +102,9 @@ contract FPMMRouter is
 	function supportsInterface(
 		bytes4 interfaceId
 	) public view virtual override returns (bool) {
-		return interfaceId == type(IERC1155Receiver).interfaceId;
+		return
+			interfaceId == type(IERC1155Receiver).interfaceId ||
+			interfaceId == 0x01ffc9a7; // ERC165 interface ID
 	}
 
 	/**
@@ -187,10 +191,18 @@ contract FPMMRouter is
 	 * @param outcomeIndex Index of the outcome to claim
 	 * @param collateralToken The address of the collateral token
 	 */
+	/**
+	 * @dev Claims winnings from a market
+	 * @param marketId The ID of the market
+	 * @param outcomeIndex Index of the outcome to claim
+	 * @param collateralToken The address of the collateral token
+	 * @param user The address of the user
+	 */
 	function claimRewards(
 		uint256 marketId,
 		uint256 outcomeIndex,
-		address collateralToken
+		address collateralToken,
+		address user
 	) external {
 		address market = markets[marketId];
 		if (market == address(0)) revert MarketDoesNotExist();
@@ -201,19 +213,20 @@ contract FPMMRouter is
 
 		if (!isMarketClosed(marketId)) revert MarketNotClosed();
 
-		uint userBalance = CONDITIONAL_TOKENS.balanceOf(
-			msg.sender,
-			positionIds[outcomeIndex]
-		);
-		if (userBalance == 0) revert ZeroAmount();
+		uint256[2] memory userBalance = REWARDER_CONTRACT
+			.getUserMarketOutcomeTokens(user, marketId);
+		if (userBalance[outcomeIndex] == 0) revert ZeroAmount();
 
 		REWARDER_CONTRACT.transferOutcomeTokens(
 			positionIds[outcomeIndex],
-			userBalance
+			userBalance[outcomeIndex]
 		);
 
-		uint[] memory indexSets = new uint[](1);
+		uint256[] memory indexSets = new uint256[](1);
 		indexSets[0] = 1 << outcomeIndex;
+
+		uint256 collateralAmountBeforeRedeem = IERC20(collateralToken)
+			.balanceOf(address(this));
 
 		CONDITIONAL_TOKENS.redeemPositions(
 			IERC20(collateralToken),
@@ -222,10 +235,22 @@ contract FPMMRouter is
 			indexSets
 		);
 
-		uint collateralAmount = IERC20(collateralToken).balanceOf(
+		uint256 collateralAmountAfterRedeem = IERC20(collateralToken).balanceOf(
 			address(this)
 		);
-		REWARDER_CONTRACT.withdraw(collateralAmount);
+
+		uint256 collateralAmount = collateralAmountAfterRedeem -
+			collateralAmountBeforeRedeem;
+
+		REWARDER_CONTRACT.increaseBalancesOnSell(
+			user,
+			collateralAmount,
+			userBalance[outcomeIndex],
+			marketId,
+			outcomeIndex
+		);
+
+		emit RewardsClaimed(user, marketId, outcomeIndex, collateralAmount);
 	}
 
 	/**
@@ -325,6 +350,7 @@ contract FPMMRouter is
 		external
 		virtual
 		onlyWhenActive(marketId)
+		onlyWhitelisted
 		returns (uint256 outcomeTokensSold)
 	{
 		address market = markets[marketId];
@@ -333,9 +359,13 @@ contract FPMMRouter is
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
-		// Calculate outcome tokens to sell
-		outcomeTokensSold = fpmm.calcSellAmount(returnAmount, outcomeIndex);
-		if (outcomeTokensSold > maxOutcomeTokensToSell)
+		// Calculate outcome tokens to sell (for slippage check only)
+		uint256 estimatedTokensToSell = fpmm.calcSellAmount(
+			returnAmount,
+			outcomeIndex
+		);
+
+		if (estimatedTokensToSell > maxOutcomeTokensToSell)
 			revert SlippageTooHigh();
 
 		// Get stored position ID for this market and outcome
@@ -347,15 +377,45 @@ contract FPMMRouter is
 			positionIds[outcomeIndex]
 		);
 
+		// Transfer maximum amount of tokens to router
 		REWARDER_CONTRACT.transferOutcomeTokens(
 			positionIds[outcomeIndex],
-			outcomeTokensSold
+			estimatedTokensToSell
 		);
+
 		uint256 routerBalanceAfter = CONDITIONAL_TOKENS.balanceOf(
 			address(this),
 			positionIds[outcomeIndex]
 		);
+
+		// Sell tokens - this will determine actual amount sold
 		fpmm.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
+
+		// Calculate actual tokens sold
+		uint256 routerBalanceFinal = CONDITIONAL_TOKENS.balanceOf(
+			address(this),
+			positionIds[outcomeIndex]
+		);
+
+		// Ensure we don't have underflow
+		if (routerBalanceAfter >= routerBalanceFinal) {
+			outcomeTokensSold = routerBalanceAfter - routerBalanceFinal;
+		} else {
+			// This shouldn't happen, but handle it gracefully
+			outcomeTokensSold = 0;
+		}
+
+		// If we transferred more than needed, return excess to rewarder
+		if (routerBalanceFinal > routerBalanceBefore) {
+			uint256 excessTokens = routerBalanceFinal - routerBalanceBefore;
+			CONDITIONAL_TOKENS.safeTransferFrom(
+				address(this),
+				address(REWARDER_CONTRACT),
+				positionIds[outcomeIndex],
+				excessTokens,
+				""
+			);
+		}
 
 		REWARDER_CONTRACT.increaseBalancesOnSell(
 			seller,

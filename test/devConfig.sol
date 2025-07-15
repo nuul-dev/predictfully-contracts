@@ -11,4 +11,10 @@ library DevConfig {
 		0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE;
 	address public constant RANDOM_USER =
 		0x742d35CC6634C0532925A3B844F5131BFf523CE8;
+
+	address public constant ROUTER_PROXY =
+		0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976;
+
+	address public constant POINTS_ADDRESS =
+		0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38;
 }

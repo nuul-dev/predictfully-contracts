@@ -30,10 +30,11 @@ interface IFPMMRouter {
 		uint256 returnAmount
 	);
 
-	event DailyRewardsClaimed(
+	event RewardsClaimed(
 		address indexed user,
-		address indexed collateralToken,
-		uint256 amount
+		uint256 indexed marketId,
+		uint256 indexed outcomeIndex,
+		uint256 collateralAmount
 	);
 
 	error ZeroAddress();
@@ -67,7 +68,8 @@ interface IFPMMRouter {
 	function claimRewards(
 		uint256 marketId,
 		uint256 outcomeIndex,
-		address collateralToken
+		address collateralToken,
+		address user
 	) external;
 
 	function buyOutcomeTokens(
