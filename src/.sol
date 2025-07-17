@@ -17,11 +17,7 @@ import "forge-std/console.sol";
  * @title FPMMRouter
  * @dev A router contract to simplify interaction with FixedProductMarketMaker
  */
-contract FPMMRouter is
-	IFPMMRouter,
-	OwnableUpgradeable,
-	UUPSUpgradeable,
-{
+contract FPMMRouter is IFPMMRouter, OwnableUpgradeable, UUPSUpgradeable {
 	IFixedProductMarketMakerFactory constant FACTORY =
 		IFixedProductMarketMakerFactory(
 			0xA0bEf6Bdb7E432be208dCbc1Dc80A8734F05Ba40
@@ -207,7 +203,7 @@ contract FPMMRouter is
 		if (isMarketClosed(marketId)) revert MarketClosed();
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
-		// Calculate outcome tokens to buy
+
 		outcomeTokensBought = fpmm.calcBuyAmount(
 			investmentAmount,
 			outcomeIndex
@@ -215,10 +211,10 @@ contract FPMMRouter is
 		if (outcomeTokensBought < minOutcomeTokensToBuy)
 			revert SlippageTooHigh();
 
-		// Get collateral token address
-		IERC20 collateralToken = fpmm.collateralToken();
-
-		collateralToken.approve(address(REWARDER_CONTRACT), investmentAmount);
+		IERC20(POINTS_ADDRESS).approve(
+			address(REWARDER_CONTRACT),
+			investmentAmount
+		);
 
 		REWARDER_CONTRACT.decreaseBalancesOnBuy(
 			buyer,
@@ -229,17 +225,13 @@ contract FPMMRouter is
 			outcomeIndex
 		);
 
-		// Approve collateral token transfer
-		collateralToken.approve(market, investmentAmount);
+		IERC20(POINTS_ADDRESS).approve(market, investmentAmount);
 
-		// Buy tokens
 		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
 
-		// Get stored position ID for this market and outcome
 		uint256[] memory positionIds = marketPositionIds[marketId];
 		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
 
-		// Transfer outcome tokens from helper to user
 		CONDITIONAL_TOKENS.safeTransferFrom(
 			address(this),
 			REWARDER,
@@ -254,8 +246,6 @@ contract FPMMRouter is
 			investmentAmount,
 			outcomeTokensBought
 		);
-
-		return outcomeTokensBought;
 	}
 
 	/**
@@ -286,32 +276,22 @@ contract FPMMRouter is
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
-		// Calculate outcome tokens to sell (for slippage check only)
 		uint256 estimatedTokensToSell = fpmm.calcSellAmount(
 			returnAmount,
 			outcomeIndex
 		);
-		console.log(
-			"sellOutcomeTokens: estimatedTokensToSell",
-			estimatedTokensToSell
-		);
-		console.log(
-			"sellOutcomeTokens: maxOutcomeTokensToSell",
-			maxOutcomeTokensToSell
-		);
+
 		if (estimatedTokensToSell > maxOutcomeTokensToSell)
 			revert SlippageTooHigh();
 
-		// Get stored position ID for this market and outcome
 		uint256[] memory positionIds = marketPositionIds[marketId];
 		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
 
-		uint256 routerBalanceBefore = CONDITIONAL_TOKENS.balanceOf(
+		uint256 routerInitBalance = CONDITIONAL_TOKENS.balanceOf(
 			address(this),
 			positionIds[outcomeIndex]
 		);
 
-		// Transfer maximum amount of tokens to router
 		REWARDER_CONTRACT.transferOutcomeTokens(
 			positionIds[outcomeIndex],
 			estimatedTokensToSell
@@ -322,34 +302,19 @@ contract FPMMRouter is
 			positionIds[outcomeIndex]
 		);
 
-		// Sell tokens - this will determine actual amount sold
 		fpmm.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
 
-		// Calculate actual tokens sold
 		uint256 routerBalanceFinal = CONDITIONAL_TOKENS.balanceOf(
 			address(this),
 			positionIds[outcomeIndex]
 		);
 
-		// Ensure we don't have underflow
-		if (routerBalanceAfter >= routerBalanceFinal) {
-			outcomeTokensSold = routerBalanceAfter - routerBalanceFinal;
-		} else {
-			// This shouldn't happen, but handle it gracefully
-			outcomeTokensSold = 0;
-		}
-
-		// If we transferred more than needed, return excess to rewarder
-		if (routerBalanceFinal > routerBalanceBefore) {
-			uint256 excessTokens = routerBalanceFinal - routerBalanceBefore;
-			CONDITIONAL_TOKENS.safeTransferFrom(
-				address(this),
-				address(REWARDER_CONTRACT),
-				positionIds[outcomeIndex],
-				excessTokens,
-				""
-			);
-		}
+		outcomeTokensSold = _transferExcessOutcomeTokens(
+			routerInitBalance,
+			routerBalanceAfter,
+			routerBalanceFinal,
+			positionIds[outcomeIndex]
+		);
 
 		REWARDER_CONTRACT.increaseBalancesOnSell(
 			seller,
@@ -367,6 +332,29 @@ contract FPMMRouter is
 		);
 
 		return outcomeTokensSold;
+	}
+
+	function _transferExcessOutcomeTokens(
+		uint256 balanceBefore,
+		uint256 balanceAfter,
+		uint256 balanceFinal,
+		uint256 positionId
+	) internal returns (uint256 excessTokens) {
+		excessTokens = 0;
+
+		if (balanceAfter >= balanceFinal) {
+			excessTokens = balanceAfter - balanceFinal;
+		}
+
+		if (balanceFinal > balanceBefore) {
+			CONDITIONAL_TOKENS.safeTransferFrom(
+				address(this),
+				address(REWARDER_CONTRACT),
+				positionIds,
+				excessTokens,
+				""
+			);
+		}
 	}
 
 	function getOutcomePrices(
@@ -437,38 +425,24 @@ contract FPMMRouter is
 
 		bytes32[] memory conditionIds = marketConditionIds[marketId];
 
-		bool isClosed = true;
-
 		for (uint256 i = 0; i < conditionIds.length; i++) {
-			// First check if the condition exists
 			uint256 outcomeSlotCount = CONDITIONAL_TOKENS.getOutcomeSlotCount(
 				conditionIds[i]
 			);
 			if (outcomeSlotCount == 0) {
-				// Condition doesn't exist
-				isClosed = false;
-				break;
+				return false;
 			}
 
-			// Check if condition is resolved by checking payoutDenominator
-			// According to the ConditionalTokens contract, payoutDenominator > 0 means resolved
-			try CONDITIONAL_TOKENS.payoutDenominator(conditionIds[i]) returns (
-				uint256 denominator
-			) {
-				if (denominator == 0) {
-					// Condition exists but is not resolved yet
-					isClosed = false;
-					break;
-				}
-			} catch {
-				// If the call fails, assume condition is not resolved
-				isClosed = false;
-				break;
+			uint256 denominator = CONDITIONAL_TOKENS.payoutDenominator(
+				conditionIds[i]
+			);
+			if (denominator == 0) {
+				return false;
 			}
 		}
-
-		return isClosed;
+		return true;
 	}
+
 	/**
 	 * @dev Creates a new prediction market
 	 * @param collateralToken The address of the collateral token
@@ -492,20 +466,66 @@ contract FPMMRouter is
 		if (questionId == 0) revert InvalidQuestionId();
 		if (outcomeSlotCount <= 1) revert InvalidOutcomeSlotCount();
 
-		CONDITIONAL_TOKENS.prepareCondition(
+		bytes32[] memory conditionIds;
+		address marketAddress;
+		(conditionIds, marketAddress, marketId) = _createMarket(
+			collateralToken,
+			collateralAmount,
+			fee,
 			oracle,
 			questionId,
 			outcomeSlotCount
 		);
 
-		bytes32[] memory conditionIds = new bytes32[](1);
+		_storeMarketData(marketId, marketAddress, conditionIds);
+
+		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
+		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
+		if (collateralAmount > 0) {
+			uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
+
+			uint256 equalShare = 100 / outcomeSlotCount;
+			for (uint256 i = 0; i < outcomeSlotCount; i++) {
+				distributionHint[i] = equalShare;
+			}
+
+			addLiquidity(
+				marketId,
+				collateralAmount,
+				distributionHint,
+				collateralToken
+			);
+		}
+		emit MarketCreated(marketId, marketAddress, conditionIds);
+	}
+
+	function _createMarket(
+		address collateralToken,
+		uint256 collateralAmount,
+		uint256 fee,
+		address oracle,
+		bytes32 questionId,
+		uint256 outcomeSlotCount
+	)
+		internal
+		returns (
+			bytes32[] memory conditionIds,
+			address marketAddress,
+			uint256 marketId
+		)
+	{
+		CONDITIONAL_TOKENS.prepareCondition(
+			oracle,
+			questionId,
+			outcomeSlotCount
+		);
 		conditionIds[0] = CONDITIONAL_TOKENS.getConditionId(
 			oracle,
 			questionId,
 			outcomeSlotCount
 		);
 
-		address marketAddress = FACTORY.createFixedProductMarketMaker(
+		marketAddress = FACTORY.createFixedProductMarketMaker(
 			address(CONDITIONAL_TOKENS),
 			collateralToken,
 			conditionIds,
@@ -514,8 +534,13 @@ contract FPMMRouter is
 
 		marketId = marketCount;
 		markets[marketId] = marketAddress;
+	}
 
-		// Calculate and store position IDs for this market
+	function _storeMarketData(
+		uint256 marketId,
+		address marketAddress,
+		bytes32[] memory conditionIds
+	) internal {
 		bytes32 conditionId = conditionIds[0];
 		uint256[] memory positionIds = new uint256[](outcomeSlotCount);
 
@@ -539,26 +564,6 @@ contract FPMMRouter is
 		marketPositionIds[marketId] = positionIds;
 		marketConditionIds[marketId] = conditionIds;
 		marketCount++;
-
-		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
-		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
-		if (collateralAmount > 0) {
-			uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
-
-			// Equal distribution across all outcomes
-			uint256 equalShare = 100 / outcomeSlotCount;
-			for (uint256 i = 0; i < outcomeSlotCount; i++) {
-				distributionHint[i] = equalShare;
-			}
-
-			addLiquidity(
-				marketId,
-				collateralAmount,
-				distributionHint,
-				collateralToken
-			);
-		}
-		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}
 
 	/**
@@ -574,10 +579,8 @@ contract FPMMRouter is
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
-		// Check withdrawable fees
 		feeAmount = fpmm.feesWithdrawableBy(address(this));
 
-		// Withdraw fees
 		if (feeAmount > 0) {
 			fpmm.withdrawFees(address(this));
 		}

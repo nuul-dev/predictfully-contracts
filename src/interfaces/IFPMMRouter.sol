@@ -6,6 +6,16 @@ interface IFPMMRouter {
 		uint256 marketId;
 		uint256[] prices;
 	}
+
+	struct Market {
+		address marketAddress;
+		uint256 marketId;
+		uint256[] positionIds;
+		bytes32[] conditionIds;
+		address[] users;
+		bool isClosed;
+	}
+
 	event MarketCreated(
 		uint256 indexed marketId,
 		address market,
@@ -37,6 +47,8 @@ interface IFPMMRouter {
 		uint256 collateralAmount
 	);
 
+	event MarketClosed(uint256 indexed marketId, uint256 timestamp);
+
 	error ZeroAddress();
 	error ZeroAmount();
 	error SlippageTooHigh();
@@ -47,7 +59,7 @@ interface IFPMMRouter {
 	error InvalidDistributionHintSum();
 	error InvalidDistributionHintLength();
 	error ConditionNotResolved();
-	error MarketClosed();
+	error MarketAlreadyClosed();
 	error MarketNotClosed();
 	error NotInWhitelist();
 	error AddressToRemoveNotFound();
@@ -68,7 +80,6 @@ interface IFPMMRouter {
 	function claimRewards(
 		uint256 marketId,
 		uint256 outcomeIndex,
-		address collateralToken,
 		address user
 	) external;
 
@@ -104,12 +115,29 @@ interface IFPMMRouter {
 		address collateralToken,
 		uint256 collateralAmount,
 		uint256 fee,
-		address oracle,
 		bytes32 questionId,
 		uint256 outcomeSlotCount
 	) external returns (uint256 marketId);
 
+	function closeMarket(
+		bytes32 questionId,
+		uint256 outcomeIndex,
+		uint256 marketId
+	) external;
+
 	function withdrawMarketFees(
 		uint256 marketId
 	) external returns (uint256 feeAmount);
+
+	function calculateSharesBuyAmount(
+		uint256 marketId,
+		uint256 outcomeIndex,
+		uint256 amount
+	) external view returns (uint256);
+
+	function calculatePointsSellAmount(
+		uint256 marketId,
+		uint256 outcomeIndex,
+		uint256 amount
+	) external view returns (uint256);
 }

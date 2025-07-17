@@ -201,3 +201,4 @@ cast call 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976 "marketPositionIds(uint256)
   --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
 
 
+cast call 0x0A71f8667D67ca37f4617389ee407978e94971F0 "transferOutcomeTokens(uint256,uint256)" 
