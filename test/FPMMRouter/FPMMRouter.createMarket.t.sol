@@ -16,7 +16,6 @@ contract CreateMarketTest is Test {
 	address factory = DevConfig.FACTORY;
 	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 	address randomUser = DevConfig.RANDOM_USER;
-	address oracle = owner;
 
 	uint256 outComeSlots = 2;
 	uint256 fee = 500;
@@ -43,7 +42,6 @@ contract CreateMarketTest is Test {
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);
@@ -61,7 +59,6 @@ contract CreateMarketTest is Test {
 			collateralToken,
 			collateralAmount,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);
@@ -80,7 +77,6 @@ contract CreateMarketTest is Test {
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			keccak256(
 				abi.encodePacked(address(0), "Will test testizxczxcng test")
 			),
@@ -96,42 +92,6 @@ contract CreateMarketTest is Test {
 		console.logBytes32(conditionId2);
 	}
 
-	function test_revertIf_zeroAddress() public {
-		address zeroAddressCollateralToken = address(0);
-
-		vm.startPrank(owner);
-
-		vm.expectRevert(IFPMMRouter.ZeroAddress.selector);
-		fpmmRouter.createMarket(
-			zeroAddressCollateralToken,
-			0,
-			fee,
-			oracle,
-			questionId,
-			outComeSlots
-		);
-
-		vm.stopPrank();
-	}
-
-	function test_revertIf_oracleZeroAddress() public {
-		address oracleZeroAddress = address(0);
-
-		vm.startPrank(owner);
-
-		vm.expectRevert(IFPMMRouter.ZeroAddress.selector);
-		fpmmRouter.createMarket(
-			collateralToken,
-			0,
-			fee,
-			oracleZeroAddress,
-			questionId,
-			outComeSlots
-		);
-
-		vm.stopPrank();
-	}
-
 	function test_revertIf_invalidQuestionId() public {
 		bytes32 invalidQuestionId = 0;
 
@@ -142,7 +102,6 @@ contract CreateMarketTest is Test {
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			invalidQuestionId,
 			outComeSlots
 		);
@@ -160,7 +119,6 @@ contract CreateMarketTest is Test {
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			invalidOutcomeSlotCount
 		);

@@ -65,43 +65,22 @@ contract isMarketClosedTest is Test {
 	function test_isMarketClosed_ReturnsTrueForResolvedMarket() public {
 		uint256 marketId = _createMarket();
 
-		// Get the actual condition ID that was created for this market
-		// We can derive it from the market creation parameters
 		bytes32 questionId = keccak256(
 			abi.encodePacked(address(owner), "Will test pass?")
 		);
-		bytes32 actualConditionId = IConditionalTokens(conditionalTokens)
-			.getConditionId(
-				owner, // oracle
-				questionId,
-				2 // outcomeSlotCount
-			);
 
-		// Mock the conditional tokens payoutNumerators to return resolved payouts
-		uint256[] memory resolvedPayouts = new uint256[](2);
-		resolvedPayouts[0] = 1;
-		resolvedPayouts[1] = 0;
-		vm.mockCall(
-			conditionalTokens,
-			abi.encodeWithSignature(
-				"payoutNumerators(bytes32)",
-				actualConditionId
-			),
-			abi.encode(resolvedPayouts)
-		);
+		uint256[] memory payouts = new uint256[](2);
+		payouts[0] = 1;
+		payouts[1] = 0;
 
-		// Mock payoutDenominator to return non-zero value (indicating resolved condition)
-		vm.mockCall(
-			conditionalTokens,
-			abi.encodeWithSignature(
-				"payoutDenominator(bytes32)",
-				actualConditionId
-			),
-			abi.encode(uint256(1)) // Non-zero denominator means resolved
+		vm.startPrank(address(fpmmRouter));
+		IConditionalTokens(conditionalTokens).reportPayouts(
+			questionId,
+			payouts
 		);
+		vm.stopPrank();
 
 		bool isResolved = fpmmRouter.isMarketClosed(marketId);
-		(marketId);
 		assertTrue(isResolved, "Resolved market condition should return true");
 	}
 
@@ -194,14 +173,13 @@ contract isMarketClosedTest is Test {
 		// Create market with specific parameters for integration test
 		bytes32 questionId = keccak256("Integration test question");
 		uint256 outcomeSlotCount = 2;
-		address oracle = owner; // Owner will act as oracle
+		address oracle = owner;
 
 		vm.prank(owner);
 		uint256 marketId = fpmmRouter.createMarket(
 			collateralToken,
-			0, // No initial liquidity
-			500, // 5% fee
-			oracle,
+			0,
+			500,
 			questionId,
 			outcomeSlotCount
 		);
@@ -219,7 +197,7 @@ contract isMarketClosedTest is Test {
 		payouts[0] = 1; // Outcome 0 wins
 		payouts[1] = 0; // Outcome 1 loses
 
-		vm.prank(oracle);
+		vm.prank(address(fpmmRouter));
 		IConditionalTokens(conditionalTokens).reportPayouts(
 			questionId,
 			payouts
@@ -238,14 +216,12 @@ contract isMarketClosedTest is Test {
 		// Create market with specific parameters
 		bytes32 questionId = keccak256("Partial resolution test");
 		uint256 outcomeSlotCount = 3;
-		address oracle = owner;
 
 		vm.prank(owner);
 		uint256 marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			500,
-			oracle,
 			questionId,
 			outcomeSlotCount
 		);
@@ -262,7 +238,7 @@ contract isMarketClosedTest is Test {
 		payouts[1] = 30; // Outcome 1 gets 30%
 		payouts[2] = 20; // Outcome 2 gets 20%
 
-		vm.prank(oracle);
+		vm.prank(address(fpmmRouter));
 		IConditionalTokens(conditionalTokens).reportPayouts(
 			questionId,
 			payouts
@@ -279,14 +255,12 @@ contract isMarketClosedTest is Test {
 		// Create market with owner as oracle
 		bytes32 questionId = keccak256("Invalid oracle test");
 		uint256 outcomeSlotCount = 2;
-		address oracle = owner;
 
 		vm.prank(owner);
 		uint256 marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			500,
-			oracle,
 			questionId,
 			outcomeSlotCount
 		);
@@ -318,14 +292,12 @@ contract isMarketClosedTest is Test {
 			abi.encodePacked(address(owner), "Will test pass?")
 		);
 		uint256 outComeSlots = 2;
-		address oracle = owner;
 
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);

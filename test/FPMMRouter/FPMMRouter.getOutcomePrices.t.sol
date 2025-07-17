@@ -135,14 +135,12 @@ contract GetOutcomePrices is Test {
 			abi.encodePacked(address(owner), question)
 		);
 		uint256 outComeSlots = 2;
-		address oracle = owner;
 
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);

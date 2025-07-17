@@ -52,14 +52,12 @@ contract AddToWhitelistTest is Test {
 			abi.encodePacked(address(owner), "blablabla blelble")
 		);
 		uint256 outComeSlots = 2;
-		address oracle = owner;
 
 		vm.prank(randomAddress);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);

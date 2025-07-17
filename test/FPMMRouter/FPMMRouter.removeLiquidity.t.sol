@@ -71,10 +71,14 @@ contract RemoveLiquidityTest is Test {
 		payouts[0] = 1;
 		payouts[1] = 0;
 
+		vm.stopPrank();
+
+		vm.prank(address(fpmmRouter));
 		IConditionalTokens(conditionalTokens).reportPayouts(
 			questionId,
 			payouts
 		);
+		vm.startPrank(owner);
 
 		fpmmRouter.removeLiquidity(marketId, sharesMinted);
 
@@ -101,14 +105,12 @@ contract RemoveLiquidityTest is Test {
 
 		bytes32 questionId = keccak256(abi.encodePacked(address(0), question));
 		uint256 outComeSlots = 2;
-		address oracle = owner;
 
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);

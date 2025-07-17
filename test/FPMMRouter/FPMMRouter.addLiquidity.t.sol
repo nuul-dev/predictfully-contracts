@@ -145,14 +145,12 @@ contract AddLiquidityTest is Test {
 			abi.encodePacked(address(0), "Will test testing test")
 		);
 		uint256 outComeSlots = 2;
-		address oracle = owner;
 
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);

@@ -14,6 +14,7 @@ interface IRewarder {
 	/* ======== EVENTS ======== */
 	event Deposit(address indexed user, uint256 amount);
 	event Withdraw(address indexed addressUser, uint256 amount);
+	event WithdrawToUserBalance(address indexed addressUser, uint256 amount);
 	event ClaimDailyReward(
 		address indexed user,
 		uint256 timestamp,
@@ -41,10 +42,14 @@ interface IRewarder {
 	);
 
 	/* ======== STRUCTS ======== */
+	struct UserData {
+		uint256[] keys;
+		mapping(uint256 => uint256) keyIndex;
+	}
+
 	struct UserRewardData {
 		uint256 lastClaimDailyRewardTimestamp;
 		uint256 streak;
-		uint256 streakBonus;
 		mapping(uint256 => uint256[2]) outcomeTokens;
 	}
 
@@ -79,22 +84,32 @@ interface IRewarder {
 
 	function withdraw(uint256 amount) external;
 
+	function withdrawToUserBalance(address to, uint256 amount) external;
+
 	function claimDailyReward(address user) external;
 
 	function addToWhitelist(address adminAddress) external;
 
 	function removeFromWhitelist(address deleteUser) external;
 
-	function setMinReward(uint256 _minReward) external;
+	function setBaseReward(uint256 _baseReward) external;
 
 	function setDailyBonus(uint256 _dailyBonus) external;
 
 	function setMaxStreak(uint256 _maxStreak) external;
+
+	function setConditionalTokensAddress(address _conditionalTokens) external;
+
+	function setRouterAddress(address _router) external;
 
 	function balanceOf(address user) external view returns (uint256 amount);
 
 	function getUserMarketOutcomeTokens(
 		address user,
 		uint256 marketId
-	) external view returns (uint256[2] memory marketBalances);
+	) external view returns (uint256[] memory marketBalances);
+
+	function router() external view returns (address);
+
+	function conditionalTokens() external view returns (address);
 }

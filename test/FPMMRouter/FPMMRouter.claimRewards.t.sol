@@ -103,12 +103,7 @@ contract ClaimRewardsTest is Test {
 		uint256 invalidMarketId = 999;
 
 		vm.expectRevert(IFPMMRouter.MarketDoesNotExist.selector);
-		fpmmRouter.claimRewards(
-			invalidMarketId,
-			outcomeIndex,
-			collateralToken,
-			randomUser
-		);
+		fpmmRouter.claimRewards(invalidMarketId, outcomeIndex, randomUser);
 	}
 
 	function test_isConditionResolved_ReturnsFalse() public {
@@ -125,12 +120,7 @@ contract ClaimRewardsTest is Test {
 
 		vm.expectRevert();
 		vm.prank(owner);
-		fpmmRouter.claimRewards(
-			marketId,
-			invalidOutcomeIndex,
-			collateralToken,
-			randomUser
-		);
+		fpmmRouter.claimRewards(marketId, invalidOutcomeIndex, randomUser);
 	}
 
 	function _createMarket() internal returns (uint256 marketId) {
@@ -140,14 +130,12 @@ contract ClaimRewardsTest is Test {
 			abi.encodePacked(address(owner), "Will test pass?")
 		);
 		uint256 outComeSlots = 2;
-		address oracle = owner;
 
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);
@@ -162,14 +150,12 @@ contract ClaimRewardsTest is Test {
 			abi.encodePacked(address(owner), "Will second test pass?")
 		);
 		uint256 outComeSlots = 2;
-		address oracle = owner;
 
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);

@@ -73,6 +73,13 @@ contract BuyOutcomeTokensTest is Test {
 			buyer
 		);
 
+		uint256[] memory usersOutcomeTokensAmount = rewarder
+			.getUserMarketOutcomeTokens(buyer, marketId);
+
+		console.log("tokensBought", tokensBought);
+		console.log("usersOutcomeTokensAmount[0]", usersOutcomeTokensAmount[0]);
+		console.log("usersOutcomeTokensAmount[1]", usersOutcomeTokensAmount[1]);
+
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
 
 		// Verify outcome tokens were transferred to rewarder
@@ -131,7 +138,7 @@ contract BuyOutcomeTokensTest is Test {
 		payouts[0] = 1; // Outcome 0 wins
 		payouts[1] = 0; // Outcome 1 loses
 
-		vm.prank(owner);
+		vm.prank(address(fpmmRouter));
 		IConditionalTokens(conditionalTokens).reportPayouts(
 			questionId,
 			payouts
@@ -148,7 +155,7 @@ contract BuyOutcomeTokensTest is Test {
 		vm.prank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
-		vm.expectRevert(IFPMMRouter.MarketClosed.selector);
+		vm.expectRevert(IFPMMRouter.MarketAlreadyClosed.selector);
 		fpmmRouter.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
@@ -167,14 +174,12 @@ contract BuyOutcomeTokensTest is Test {
 			abi.encodePacked(address(owner), question)
 		);
 		uint256 outComeSlots = 2;
-		address oracle = owner;
 
 		vm.prank(owner);
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			oracle,
 			questionId,
 			outComeSlots
 		);

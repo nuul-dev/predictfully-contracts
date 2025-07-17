@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.24;
+
+import "forge-std/Test.sol";
+import "../../src/FPMMRouter.sol";
+import {DevConfig} from "../../test/devConfig.sol";
+import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
+contract CalculateBuyAmountTest is Test {
+	FPMMRouter fpmmRouter;
+	IRewarder rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
+	IConditionalTokens conditionalTokens =
+		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
+
+	address owner = DevConfig.OWNER;
+	address collateralToken = DevConfig.COLLATERAL_TOKEN;
+	address factory = DevConfig.FACTORY;
+
+	uint256 returnAmount = 10000000;
+	uint256 outcomeIndex = 0;
+	uint256 maxOutcomeTokensToSell = 25000000; // Increased from 11 to allow for slippage
+
+	address buyer = address(0x1234567890123456789012345678901234567890);
+
+	function setUp() public {
+		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+
+		vm.startPrank(owner);
+		FPMMRouter impl = new FPMMRouter();
+
+		bytes memory data = abi.encodeWithSignature(
+			"initialize(address)",
+			owner
+		);
+
+		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
+		fpmmRouter = FPMMRouter(address(proxy));
+
+		rewarder.setRouterAddress(address(fpmmRouter));
+		rewarder.setConditionalTokensAddress(address(conditionalTokens));
+		rewarder.addToWhitelist(address(fpmmRouter));
+		rewarder.addToWhitelist(owner);
+		vm.stopPrank();
+
+		vm.prank(address(rewarder));
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(fpmmRouter),
+			true
+		);
+
+		vm.prank(address(rewarder));
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(conditionalTokens),
+			true
+		);
+
+		deal(
+			collateralToken,
+			address(fpmmRouter),
+			1000000000000000000 * 10 ** 6
+		); // 1,000,000
+	}
+
+	function test_calculateSharesBuyAmount() public {
+		uint256 investmentAmount = 1000000000000000000;
+
+		uint256 marketId = _createMarket(investmentAmount);
+
+		uint256 sharesAmount = fpmmRouter.calculateSharesBuyAmount(
+			marketId,
+			outcomeIndex,
+			investmentAmount
+		);
+
+		console.log("Shares amount:", sharesAmount);
+		assertTrue(sharesAmount > 0);
+	}
+
+	function test_calculateSharesBuyAmount_with_zero_liquidity() public {
+		uint256 marketId = _createMarket(0);
+		_buyOutcomeTokens(marketId);
+
+		uint256[] memory sharesAmount = rewarder.getUserMarketOutcomeTokens(
+			buyer,
+			marketId
+		);
+		console.log("Shares amount:", sharesAmount[outcomeIndex]);
+		assertTrue(sharesAmount[outcomeIndex] > 0);
+	}
+
+	function _createMarket(
+		uint256 investmentAmount
+	) internal returns (uint256 marketId) {
+		uint256 fee = 0;
+		bytes32 questionId = keccak256(
+			abi.encodePacked(address(0), "Will test testing test")
+		);
+		uint256 outComeSlots = 2;
+
+		vm.startPrank(owner);
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
+
+		marketId = fpmmRouter.createMarket(
+			collateralToken,
+			investmentAmount,
+			fee,
+			questionId,
+			outComeSlots
+		);
+
+		return marketId;
+	}
+
+	function _buyOutcomeTokens(
+		uint256 marketId
+	) internal returns (uint256 tokensBought) {
+		uint256 investmentAmount = 100000000;
+		uint256 minOutcomeTokensToBuy = 1;
+
+		deal(collateralToken, buyer, investmentAmount);
+
+		vm.startPrank(buyer);
+
+		IERC20(collateralToken).approve(address(rewarder), investmentAmount);
+		rewarder.deposit(investmentAmount);
+
+		vm.stopPrank();
+
+		_addLiquidity(marketId, owner);
+
+		deal(collateralToken, fpmmRouter.REWARDER(), investmentAmount);
+		vm.prank(owner);
+
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
+
+		// Give approval from REWARDER to fpmmRouter for selling tokens
+		vm.prank(fpmmRouter.REWARDER());
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(fpmmRouter),
+			true
+		);
+
+		vm.prank(owner);
+		tokensBought = fpmmRouter.buyOutcomeTokens(
+			marketId,
+			investmentAmount,
+			outcomeIndex,
+			minOutcomeTokensToBuy,
+			buyer
+		);
+	}
+
+	function _addLiquidity(
+		uint256 marketId,
+		address provider
+	) internal returns (uint256 sharesMinted) {
+		uint256 fundingAmount = 1;
+		uint256[] memory distributionHint = new uint256[](0);
+
+		// distributionHint[0] = 0;
+		// distributionHint[1] = 0;
+
+		vm.startPrank(provider);
+
+		deal(collateralToken, provider, fundingAmount * 10 ** 18); // 1,000,000 USDC
+		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
+
+		sharesMinted = fpmmRouter.addLiquidity(
+			marketId,
+			fundingAmount,
+			distributionHint,
+			collateralToken
+		);
+
+		vm.stopPrank();
+	}
+}
