@@ -14,6 +14,7 @@ interface IFPMMRouter {
 		bytes32[] conditionIds;
 		address[] users;
 		bool isClosed;
+		bool isPaused;
 	}
 
 	event MarketCreated(
@@ -140,4 +141,6 @@ interface IFPMMRouter {
 		uint256 outcomeIndex,
 		uint256 amount
 	) external view returns (uint256);
+
+	function setRewarder(address newRewarder) external;
 }

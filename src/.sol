@@ -29,7 +29,7 @@ contract FPMMRouter is IFPMMRouter, OwnableUpgradeable, UUPSUpgradeable {
 		0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38;
 
 	address public constant REWARDER =
-		0x0A71f8667D67ca37f4617389ee407978e94971F0;
+		0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716;
 
 	IRewarder public constant REWARDER_CONTRACT = IRewarder(REWARDER);
 

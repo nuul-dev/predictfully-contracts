@@ -8,17 +8,17 @@ import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC19
 
 contract CalculateBuyAmountTest is Test {
 	FPMMRouter fpmmRouter;
-	IRewarder rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
-	IConditionalTokens conditionalTokens =
-		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
+	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
 
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
+	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
+	address randomUser = DevConfig.RANDOM_USER;
 
-	uint256 returnAmount = 10000000;
-	uint256 outcomeIndex = 0;
-	uint256 maxOutcomeTokensToSell = 25000000; // Increased from 11 to allow for slippage
+	uint256 investmentAmount = 10000000000000000000000000000;
+	uint256 outcomeIndex = 1;
+	uint256 minOutcomeTokensToBuy = 1;
 
 	address buyer = address(0x1234567890123456789012345678901234567890);
 
@@ -35,6 +35,8 @@ contract CalculateBuyAmountTest is Test {
 
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
+
+		fpmmRouter.initialize5();
 
 		rewarder.setRouterAddress(address(fpmmRouter));
 		rewarder.setConditionalTokensAddress(address(conditionalTokens));
@@ -80,7 +82,7 @@ contract CalculateBuyAmountTest is Test {
 		uint256 marketId = _createMarket(0);
 		_buyOutcomeTokens(marketId);
 
-		uint256[] memory sharesAmount = rewarder.getUserMarketOutcomeTokens(
+		uint256[10] memory sharesAmount = rewarder.getUserMarketOutcomeTokens(
 			buyer,
 			marketId
 		);

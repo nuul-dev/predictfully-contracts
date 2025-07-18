@@ -9,7 +9,7 @@ import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC19
 
 contract GetOutcomePrices is Test {
 	FPMMRouter fpmmRouter;
-	IRewarder rewarder;
+	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
 
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
@@ -17,23 +17,51 @@ contract GetOutcomePrices is Test {
 	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 	address randomUser = DevConfig.RANDOM_USER;
 
+	uint256 investmentAmount = 10000000000000000000000000000;
+	uint256 outcomeIndex = 1;
+	uint256 minOutcomeTokensToBuy = 1;
+
+	address buyer = address(0x1234567890123456789012345678901234567890);
+
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 
 		vm.startPrank(owner);
 		FPMMRouter impl = new FPMMRouter();
+
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
+
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
 
-		rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
+		fpmmRouter.initialize5();
 
+		rewarder.setRouterAddress(address(fpmmRouter));
+		rewarder.setConditionalTokensAddress(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
-
+		rewarder.addToWhitelist(owner);
 		vm.stopPrank();
+
+		vm.prank(address(rewarder));
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(fpmmRouter),
+			true
+		);
+
+		vm.prank(address(rewarder));
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(conditionalTokens),
+			true
+		);
+
+		deal(
+			collateralToken,
+			address(fpmmRouter),
+			1000000000000000000 * 10 ** 6
+		); // 1,000,000
 	}
 
 	function test_ReturnsCorrectPricesForBalancedMarket() public {
@@ -72,7 +100,7 @@ contract GetOutcomePrices is Test {
 		addLiquidity(marketId, owner);
 
 		// Buy outcome 0 tokens to shift prices
-		uint256 investmentAmount = 1e18;
+		investmentAmount = 1e18;
 		deal(collateralToken, randomUser, investmentAmount);
 
 		vm.startPrank(randomUser);

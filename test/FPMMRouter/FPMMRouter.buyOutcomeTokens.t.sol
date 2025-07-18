@@ -12,7 +12,7 @@ import {IERC1155} from "openzeppelin-contracts/contracts/token/ERC1155/IERC1155.
 
 contract BuyOutcomeTokensTest is Test {
 	FPMMRouter fpmmRouter;
-	IRewarder rewarder;
+	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
 
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
@@ -40,11 +40,31 @@ contract BuyOutcomeTokensTest is Test {
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
 
-		rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
+		fpmmRouter.initialize5();
 
+		rewarder.setRouterAddress(address(fpmmRouter));
+		rewarder.setConditionalTokensAddress(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
-
+		rewarder.addToWhitelist(owner);
 		vm.stopPrank();
+
+		vm.prank(address(rewarder));
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(fpmmRouter),
+			true
+		);
+
+		vm.prank(address(rewarder));
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(conditionalTokens),
+			true
+		);
+
+		deal(
+			collateralToken,
+			address(fpmmRouter),
+			1000000000000000000 * 10 ** 6
+		); // 1,000,000
 	}
 
 	function test_buyOutcomeTokens() public {
@@ -73,7 +93,7 @@ contract BuyOutcomeTokensTest is Test {
 			buyer
 		);
 
-		uint256[] memory usersOutcomeTokensAmount = rewarder
+		uint256[10] memory usersOutcomeTokensAmount = rewarder
 			.getUserMarketOutcomeTokens(buyer, marketId);
 
 		console.log("tokensBought", tokensBought);

@@ -18,8 +18,6 @@ import "forge-std/console.sol";
  * @title FPMMRouter
  * @dev A helper contract to simplify interaction with FixedProductMarketMaker
  */
-
-//
 contract FPMMRouter is
 	IFPMMRouter,
 	OwnableUpgradeable,
@@ -36,10 +34,9 @@ contract FPMMRouter is
 	address public constant POINTS_ADDRESS =
 		0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38;
 
-	address public constant REWARDER =
-		0x0A71f8667D67ca37f4617389ee407978e94971F0;
+	address public REWARDER;
 
-	IRewarder public constant REWARDER_CONTRACT = IRewarder(REWARDER);
+	IRewarder public REWARDER_CONTRACT;
 
 	mapping(uint256 => address) public markets;
 	mapping(uint256 => uint256[]) public marketPositionIds; // Store position IDs for each market
@@ -80,10 +77,16 @@ contract FPMMRouter is
 		__Ownable_init(_owner);
 		__UUPSUpgradeable_init();
 
+		whitelist.push(_owner);
+	}
+
+	function initialize5() public reinitializer(5) {
+		REWARDER = 0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716;
+		REWARDER_CONTRACT = IRewarder(REWARDER);
+
+		// Set approvals after REWARDER is configured
 		CONDITIONAL_TOKENS.setApprovalForAll(REWARDER, true);
 		IERC20(POINTS_ADDRESS).approve(REWARDER, type(uint256).max);
-
-		whitelist.push(_owner);
 	}
 
 	function onERC1155Received(
@@ -217,7 +220,7 @@ contract FPMMRouter is
 
 		if (!isMarketClosed(marketId)) revert MarketNotClosed();
 
-		uint256[] memory userBalance = REWARDER_CONTRACT
+		uint256[10] memory userBalance = REWARDER_CONTRACT
 			.getUserMarketOutcomeTokens(user, marketId);
 		if (userBalance[outcomeIndex] == 0) revert ZeroAmount();
 
@@ -471,19 +474,24 @@ contract FPMMRouter is
 		if (questionId == 0) revert InvalidQuestionId();
 		if (outcomeSlotCount <= 1) revert InvalidOutcomeSlotCount();
 
+		// Prepare condition first
 		CONDITIONAL_TOKENS.prepareCondition(
 			address(this),
 			questionId,
 			outcomeSlotCount
 		);
 
-		bytes32[] memory conditionIds = new bytes32[](1);
-		conditionIds[0] = CONDITIONAL_TOKENS.getConditionId(
+		// Get condition ID
+		bytes32 conditionId = CONDITIONAL_TOKENS.getConditionId(
 			address(this),
 			questionId,
 			outcomeSlotCount
 		);
 
+		bytes32[] memory conditionIds = new bytes32[](1);
+		conditionIds[0] = conditionId;
+
+		// Create the market through factory
 		address marketAddress = FACTORY.createFixedProductMarketMaker(
 			address(CONDITIONAL_TOKENS),
 			collateralToken,
@@ -491,21 +499,17 @@ contract FPMMRouter is
 			fee
 		);
 
+		// Assign market ID and store market address
 		marketId = marketCount;
 		markets[marketId] = marketAddress;
 
-		// Calculate and store position IDs for this market
-		bytes32 conditionId = conditionIds[0];
+		// Calculate position IDs after market creation
 		uint256[] memory positionIds = new uint256[](outcomeSlotCount);
-
 		for (uint256 i = 0; i < outcomeSlotCount; i++) {
-			uint256[] memory partition = new uint256[](1);
-			partition[0] = 1 << i; // Binary representation of outcome (1, 2, 4, 8, etc.)
-
 			bytes32 collectionId = CONDITIONAL_TOKENS.getCollectionId(
 				bytes32(0), // parent collection (empty for root)
 				conditionId,
-				partition[0]
+				1 << i // Binary representation of outcome
 			);
 
 			positionIds[i] = CONDITIONAL_TOKENS.getPositionId(
@@ -514,16 +518,31 @@ contract FPMMRouter is
 			);
 		}
 
+		// Store position IDs and condition IDs
 		marketPositionIds[marketId] = positionIds;
 		marketConditionIds[marketId] = conditionIds;
+
+		// Create market struct
+		marketStructs[marketId] = Market(
+			marketAddress,
+			marketId,
+			positionIds,
+			conditionIds,
+			new address[](0),
+			false,
+			false
+		);
+
+		// Increment market count
 		marketCount++;
 
+		// Set approvals for the market
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
 		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
+
+		// Add initial liquidity if specified
 		if (collateralAmount > 0) {
 			uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
-
-			// Equal distribution across all outcomes
 			uint256 equalShare = 100 / outcomeSlotCount;
 			for (uint256 i = 0; i < outcomeSlotCount; i++) {
 				distributionHint[i] = equalShare;
@@ -537,14 +556,6 @@ contract FPMMRouter is
 			);
 		}
 
-		marketStructs[marketId] = Market(
-			marketAddress,
-			marketId,
-			positionIds,
-			conditionIds,
-			new address[](0),
-			false
-		);
 		emit MarketCreated(marketId, marketAddress, conditionIds);
 	}
 
@@ -577,6 +588,16 @@ contract FPMMRouter is
 		}
 
 		emit MarketClosed(marketId, block.timestamp);
+	}
+
+	function setRewarder(address newRewarder) external onlyOwner {
+		REWARDER = newRewarder;
+		REWARDER_CONTRACT = IRewarder(newRewarder);
+
+		// Set approvals after REWARDER is configured
+		CONDITIONAL_TOKENS.setApprovalForAll(newRewarder, true);
+		IERC20(POINTS_ADDRESS).approve(newRewarder, type(uint256).max);
+		REWARDER_CONTRACT.setRouterAddress(REWARDER);
 	}
 
 	/**

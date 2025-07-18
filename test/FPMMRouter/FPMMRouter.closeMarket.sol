@@ -11,7 +11,7 @@ import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC19
 
 contract CloseMarketTest is Test {
 	FPMMRouter fpmmRouter;
-	IRewarder rewarder = IRewarder(0x0A71f8667D67ca37f4617389ee407978e94971F0);
+	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
 	IConditionalTokens conditionalTokens =
 		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
 
@@ -38,6 +38,8 @@ contract CloseMarketTest is Test {
 
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
+
+		fpmmRouter.initialize5();
 
 		rewarder.setRouterAddress(address(fpmmRouter));
 		rewarder.setConditionalTokensAddress(address(conditionalTokens));

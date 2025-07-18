@@ -107,7 +107,7 @@ interface IRewarder {
 	function getUserMarketOutcomeTokens(
 		address user,
 		uint256 marketId
-	) external view returns (uint256[] memory marketBalances);
+	) external view returns (uint256[10] memory outcomeTokens);
 
 	function router() external view returns (address);
 

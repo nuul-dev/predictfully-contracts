@@ -9,7 +9,7 @@ import "./deployConfig.sol";
 contract UpgradeFPMMRouter is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");
-		address proxyAddress = 0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976;
+		address proxyAddress = 0x9b4d59FF6221035bbf6CE2D233365A83ef0A8FC7;
 
 		console.log("Upgrading proxy at:", proxyAddress);
 		console.log("Owner:", DeployConfig.OWNER);
@@ -25,7 +25,10 @@ contract UpgradeFPMMRouter is Script {
 
 		FPMMRouter proxy = FPMMRouter(proxyAddress);
 
-		proxy.upgradeToAndCall(address(newImplementation), "");
+		proxy.upgradeToAndCall(
+			address(newImplementation),
+			abi.encodeWithSignature("initialize5()")
+		);
 
 		console.log("Proxy upgraded successfully!");
 		console.log("Proxy address:", proxyAddress);
