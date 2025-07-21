@@ -25,10 +25,7 @@ contract UpgradeFPMMRouter is Script {
 
 		FPMMRouter proxy = FPMMRouter(proxyAddress);
 
-		proxy.upgradeToAndCall(
-			address(newImplementation),
-			abi.encodeWithSignature("initialize5()")
-		);
+		proxy.upgradeToAndCall(address(newImplementation), "");
 
 		console.log("Proxy upgraded successfully!");
 		console.log("Proxy address:", proxyAddress);

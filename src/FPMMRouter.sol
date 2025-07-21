@@ -222,7 +222,7 @@ contract FPMMRouter is
 
 		uint256[10] memory userBalance = REWARDER_CONTRACT
 			.getUserMarketOutcomeTokens(user, marketId);
-		if (userBalance[outcomeIndex] == 0) revert ZeroAmount();
+		if (userBalance[outcomeIndex] == 0) return;
 
 		REWARDER_CONTRACT.transferOutcomeTokens(
 			positionIds[outcomeIndex],
@@ -341,17 +341,17 @@ contract FPMMRouter is
 	/**
 	 * @dev Sells outcome tokens to a market
 	 * @param marketId The ID of the market
-	 * @param returnAmount Amount of collateral to receive back
+	 * @param outcomeTokensToSell Amount of outcome tokens to sell
 	 * @param outcomeIndex Index of the outcome to sell
-	 * @param maxOutcomeTokensToSell Maximum amount of outcome tokens to sell
+	 * @param minReturnAmount Minimum amount of collateral to receive back
 	 * @param seller The address of the seller
 	 * @return outcomeTokensSold Amount of outcome tokens sold
 	 */
 	function sellOutcomeTokens(
 		uint256 marketId,
-		uint256 returnAmount,
+		uint256 outcomeTokensToSell,
 		uint256 outcomeIndex,
-		uint256 maxOutcomeTokensToSell,
+		uint256 minReturnAmount,
 		address seller
 	)
 		external
@@ -362,17 +362,17 @@ contract FPMMRouter is
 	{
 		address market = markets[marketId];
 		if (market == address(0)) revert MarketDoesNotExist();
-		if (returnAmount == 0) revert ZeroAmount();
+		if (outcomeTokensToSell == 0) revert ZeroAmount();
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
-		uint256 estimatedTokensToSell = fpmm.calcSellAmount(
-			returnAmount,
+		uint256 returnAmount = calcReturnAmountForTokens(
+			marketId,
+			outcomeTokensToSell,
 			outcomeIndex
 		);
 
-		if (estimatedTokensToSell > maxOutcomeTokensToSell)
-			revert SlippageTooHigh();
+		if (returnAmount < minReturnAmount) revert SlippageTooHigh();
 
 		uint256[] memory positionIds = marketPositionIds[marketId];
 		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
@@ -384,7 +384,7 @@ contract FPMMRouter is
 
 		REWARDER_CONTRACT.transferOutcomeTokens(
 			positionIds[outcomeIndex],
-			estimatedTokensToSell
+			outcomeTokensToSell
 		);
 
 		uint256 routerBalanceAfter = CONDITIONAL_TOKENS.balanceOf(
@@ -392,15 +392,19 @@ contract FPMMRouter is
 			positionIds[outcomeIndex]
 		);
 
-		fpmm.sell(returnAmount, outcomeIndex, maxOutcomeTokensToSell);
+		uint256 actualTokensToSell = routerBalanceAfter;
 
-		// Calculate actual tokens sold
+		if (returnAmount < minReturnAmount) revert SlippageTooHigh();
+
+		fpmm.sell(returnAmount, outcomeIndex, actualTokensToSell);
+
 		uint256 routerBalanceFinal = CONDITIONAL_TOKENS.balanceOf(
 			address(this),
 			positionIds[outcomeIndex]
 		);
 
-		// Ensure we don't have underflow
+		outcomeTokensSold = routerBalanceAfter - routerBalanceFinal;
+
 		if (routerBalanceAfter >= routerBalanceFinal) {
 			outcomeTokensSold = routerBalanceAfter - routerBalanceFinal;
 		} else {
@@ -723,7 +727,7 @@ contract FPMMRouter is
 		uint256 marketId,
 		uint256 outcomeIndex,
 		uint256 amount
-	) external view returns (uint256) {
+	) external view returns (uint256 returnAmount) {
 		address market = markets[marketId];
 		if (market == address(0)) revert MarketDoesNotExist();
 
@@ -731,16 +735,40 @@ contract FPMMRouter is
 		return fpmm.calcBuyAmount(amount, outcomeIndex);
 	}
 
-	function calculatePointsSellAmount(
+	function calcReturnAmountForTokens(
 		uint256 marketId,
-		uint256 outcomeIndex,
-		uint256 amount
-	) external view returns (uint256) {
+		uint256 outcomeTokensToSell,
+		uint256 outcomeIndex
+	) public view returns (uint256 returnAmount) {
 		address market = markets[marketId];
 		if (market == address(0)) revert MarketDoesNotExist();
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
-		return fpmm.calcSellAmount(amount, outcomeIndex);
+
+		uint256 low = 1;
+		uint256 high = outcomeTokensToSell * 2;
+		uint256 bestReturn = 0;
+
+		for (uint256 i = 0; i < 50; i++) {
+			uint256 mid = (low + high) / 2;
+
+			try fpmm.calcSellAmount(mid, outcomeIndex) returns (
+				uint256 tokensRequired
+			) {
+				if (tokensRequired <= outcomeTokensToSell) {
+					bestReturn = mid;
+					low = mid + 1;
+				} else {
+					high = mid;
+				}
+			} catch {
+				high = mid;
+			}
+
+			if (low >= high) break;
+		}
+
+		return bestReturn;
 	}
 
 	function _authorizeUpgrade(

@@ -136,11 +136,5 @@ interface IFPMMRouter {
 		uint256 amount
 	) external view returns (uint256);
 
-	function calculatePointsSellAmount(
-		uint256 marketId,
-		uint256 outcomeIndex,
-		uint256 amount
-	) external view returns (uint256);
-
 	function setRewarder(address newRewarder) external;
 }

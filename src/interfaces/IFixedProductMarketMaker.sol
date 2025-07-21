@@ -38,4 +38,6 @@ interface IFixedProductMarketMaker is IERC20 {
 	function positionIds(uint256 index) external view returns (uint256);
 	function conditionIds() external view returns (bytes32[] memory);
 	function conditionIds(uint256 index) external view returns (bytes32);
+	function feeDenominator() external view returns (uint256);
+	function fee() external view returns (uint256);
 }

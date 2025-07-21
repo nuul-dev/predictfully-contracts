@@ -90,15 +90,30 @@ contract SellOutcomeTokensTest is Test {
 		vm.prank(owner);
 		uint256 tokenSold = fpmmRouter.sellOutcomeTokens(
 			marketId,
-			10,
-			outcomeIndex,
 			usersOutcomeTokensAmount[outcomeIndex],
+			outcomeIndex,
+			1,
 			buyer
 		);
+
+		uint256[10] memory usersOutcomeTokensAmountAfter = rewarder
+			.getUserMarketOutcomeTokens(buyer, marketId);
 
 		poolBalances = IFixedProductMarketMaker(marketAddress)
 			.getPoolBalances();
 		uint256 balanceAfter = poolBalances[outcomeIndex];
+
+		console.log("tokenSold", tokenSold);
+		console.log("balanceAfter", balanceAfter);
+		console.log("balanceBefore", balanceBefore);
+		console.log(
+			"usersOutcomeTokensAmountBefore",
+			usersOutcomeTokensAmount[outcomeIndex]
+		);
+		console.log(
+			"usersOutcomeTokensAmountAfter",
+			usersOutcomeTokensAmountAfter[outcomeIndex]
+		);
 
 		assertTrue(tokenSold > 0);
 		assertTrue(balanceAfter > balanceBefore); // Pool balance should increase when we sell to it

@@ -64,7 +64,7 @@ contract CalculateBuyAmountTest is Test {
 	}
 
 	function test_calculateSharesBuyAmount() public {
-		uint256 investmentAmount = 1000000000000000000;
+		investmentAmount = 1000000000000000000;
 
 		uint256 marketId = _createMarket(investmentAmount);
 
@@ -91,7 +91,7 @@ contract CalculateBuyAmountTest is Test {
 	}
 
 	function _createMarket(
-		uint256 investmentAmount
+		uint256 _investmentAmount
 	) internal returns (uint256 marketId) {
 		uint256 fee = 0;
 		bytes32 questionId = keccak256(
@@ -100,11 +100,11 @@ contract CalculateBuyAmountTest is Test {
 		uint256 outComeSlots = 2;
 
 		vm.startPrank(owner);
-		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), _investmentAmount);
 
 		marketId = fpmmRouter.createMarket(
 			collateralToken,
-			investmentAmount,
+			_investmentAmount,
 			fee,
 			questionId,
 			outComeSlots
@@ -116,8 +116,8 @@ contract CalculateBuyAmountTest is Test {
 	function _buyOutcomeTokens(
 		uint256 marketId
 	) internal returns (uint256 tokensBought) {
-		uint256 investmentAmount = 100000000;
-		uint256 minOutcomeTokensToBuy = 1;
+		investmentAmount = 100000000;
+		minOutcomeTokensToBuy = 1;
 
 		deal(collateralToken, buyer, investmentAmount);
 
@@ -158,10 +158,6 @@ contract CalculateBuyAmountTest is Test {
 	) internal returns (uint256 sharesMinted) {
 		uint256 fundingAmount = 1;
 		uint256[] memory distributionHint = new uint256[](0);
-
-		// distributionHint[0] = 0;
-		// distributionHint[1] = 0;
-
 		vm.startPrank(provider);
 
 		deal(collateralToken, provider, fundingAmount * 10 ** 18); // 1,000,000 USDC
