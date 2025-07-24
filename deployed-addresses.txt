@@ -1,3 +1,3 @@
-FPMMRouter (proxy): 0x9b4d59FF6221035bbf6CE2D233365A83ef0A8FC7
-FPMMRouter (implementation): 0x932b7e2c747abcE71040912Fe10EE682856c5a9d
-Deployed at block: 43599877
+FPMMMultiBinaryRouter (proxy): 0x0E1392C972539d3fE6c01e75CC9ABc3f8187BAEe
+FPMMMultiBinaryRouter (implementation): 0xfdEBB52Bb0dF42b52D75dC9e3E99e193DdDCeBe1
+Deployed at block: 43852864

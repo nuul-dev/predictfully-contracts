@@ -36,8 +36,6 @@ contract CalculateBuyAmountTest is Test {
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
 
-		fpmmRouter.initialize5();
-
 		rewarder.setRouterAddress(address(fpmmRouter));
 		rewarder.setConditionalTokensAddress(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));

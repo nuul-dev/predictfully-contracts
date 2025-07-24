@@ -112,4 +112,6 @@ interface IRewarder {
 	function router() external view returns (address);
 
 	function conditionalTokens() external view returns (address);
+
+	function whitelist(uint256 index) external view returns (address);
 }

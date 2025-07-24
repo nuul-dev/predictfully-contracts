@@ -52,16 +52,21 @@ interface IFPMMRouter {
 
 	error ZeroAddress();
 	error ZeroAmount();
+	error InsufficientBalance();
+
 	error SlippageTooHigh();
 	error MarketDoesNotExist();
+
 	error InvalidQuestionId();
 	error InvalidOutcomeSlotCount();
 	error InvalidOutcomeIndex();
 	error InvalidDistributionHintSum();
 	error InvalidDistributionHintLength();
+
 	error ConditionNotResolved();
 	error MarketAlreadyClosed();
 	error MarketNotClosed();
+
 	error NotInWhitelist();
 	error AddressToRemoveNotFound();
 
@@ -135,6 +140,4 @@ interface IFPMMRouter {
 		uint256 outcomeIndex,
 		uint256 amount
 	) external view returns (uint256);
-
-	function setRewarder(address newRewarder) external;
 }

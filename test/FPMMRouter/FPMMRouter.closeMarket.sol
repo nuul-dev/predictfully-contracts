@@ -39,8 +39,6 @@ contract CloseMarketTest is Test {
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
 
-		fpmmRouter.initialize5();
-
 		rewarder.setRouterAddress(address(fpmmRouter));
 		rewarder.setConditionalTokensAddress(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
@@ -67,8 +65,6 @@ contract CloseMarketTest is Test {
 	}
 
 	function test_closeMarket() public {
-		uint256 outcomeSlotCount = 2;
-
 		uint256[] memory payouts = new uint256[](2);
 		payouts[0] = 1; // Outcome 0 wins
 		payouts[1] = 0; // Outcome 1 loses
@@ -93,7 +89,8 @@ contract CloseMarketTest is Test {
 		assertGt(user0BalanceAfter, user0BalanceBefore);
 		assertGt(user1BalanceAfter, user1BalanceBefore);
 
-		assertEq(fpmmRouter.isMarketClosed(marketId), true);
+		vm.expectRevert(IFPMMRouter.MarketAlreadyClosed.selector);
+		fpmmRouter.closeMarket(questionId, outcomeIndex, marketId);
 	}
 
 	function _createMarket() internal returns (uint256 marketId) {

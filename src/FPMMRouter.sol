@@ -12,8 +12,6 @@ import "@openzeppelin-contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin-contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
 
-import "forge-std/console.sol";
-
 /**
  * @title FPMMRouter
  * @dev A helper contract to simplify interaction with FixedProductMarketMaker
@@ -47,12 +45,12 @@ contract FPMMRouter is
 	address[] public whitelist;
 
 	modifier onlyWhenActive(uint256 marketId) {
-		if (isMarketClosed(marketId)) revert MarketAlreadyClosed();
+		if (marketStructs[marketId].isClosed) revert MarketAlreadyClosed();
 		_;
 	}
 
 	modifier onlyWhenClosed(uint256 marketId) {
-		if (!isMarketClosed(marketId)) revert MarketNotClosed();
+		if (!marketStructs[marketId].isClosed) revert MarketNotClosed();
 		_;
 	}
 
@@ -70,51 +68,16 @@ contract FPMMRouter is
 	}
 
 	constructor() {
-		// Constructor implementation
+		_disableInitializers();
 	}
 
 	function initialize(address _owner) public initializer {
 		__Ownable_init(_owner);
 		__UUPSUpgradeable_init();
 
+		setRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
+
 		whitelist.push(_owner);
-	}
-
-	function initialize5() public reinitializer(5) {
-		REWARDER = 0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716;
-		REWARDER_CONTRACT = IRewarder(REWARDER);
-
-		// Set approvals after REWARDER is configured
-		CONDITIONAL_TOKENS.setApprovalForAll(REWARDER, true);
-		IERC20(POINTS_ADDRESS).approve(REWARDER, type(uint256).max);
-	}
-
-	function onERC1155Received(
-		address /*operator*/,
-		address /*from*/,
-		uint256 /*id*/,
-		uint256 /*value*/,
-		bytes calldata /*data*/
-	) public virtual override returns (bytes4) {
-		return this.onERC1155Received.selector;
-	}
-
-	function onERC1155BatchReceived(
-		address /*operator*/,
-		address /*from*/,
-		uint256[] calldata /*ids*/,
-		uint256[] calldata /*values*/,
-		bytes calldata /*data*/
-	) public virtual override returns (bytes4) {
-		return this.onERC1155BatchReceived.selector;
-	}
-
-	function supportsInterface(
-		bytes4 interfaceId
-	) public view virtual override returns (bool) {
-		return
-			interfaceId == type(IERC1155Receiver).interfaceId ||
-			interfaceId == 0x01ffc9a7; // ERC165 interface ID
 	}
 
 	/**
@@ -148,11 +111,9 @@ contract FPMMRouter is
 
 		fpmm.addFunding(fundingAmount, distributionHint);
 
-		// Calculate shares minted
 		uint256 balanceAfter = fpmm.balanceOf(address(this));
 		sharesMinted = balanceAfter - balanceBefore;
 
-		// Transfer LP tokens to the user
 		fpmm.transfer(msg.sender, sharesMinted);
 
 		emit LiquidityAdded(marketId, fundingAmount, sharesMinted);
@@ -171,35 +132,30 @@ contract FPMMRouter is
 		address market = markets[marketId];
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
-		require(
-			fpmm.balanceOf(msg.sender) >= sharesToBurn,
-			"Insufficient LP tokens"
-		);
+		if (fpmm.balanceOf(msg.sender) < sharesToBurn)
+			revert InsufficientBalance();
 
 		fpmm.transferFrom(msg.sender, address(this), sharesToBurn);
 
-		IERC20 collateralToken = fpmm.collateralToken();
-		uint256 collateralBefore = collateralToken.balanceOf(address(this));
+		uint256 collateralBefore = IERC20(POINTS_ADDRESS).balanceOf(
+			address(this)
+		);
 
 		fpmm.removeFundingToCollateral(sharesToBurn);
 
-		uint256 collateralAfter = collateralToken.balanceOf(address(this));
+		uint256 collateralAfter = IERC20(POINTS_ADDRESS).balanceOf(
+			address(this)
+		);
 		uint256 collateralReceived = collateralAfter - collateralBefore;
 
 		require(
-			collateralToken.transfer(msg.sender, collateralReceived),
+			IERC20(POINTS_ADDRESS).transfer(msg.sender, collateralReceived),
 			"Collateral transfer failed"
 		);
 
 		emit LiquidityRemoved(marketId, sharesToBurn);
 	}
 
-	/**
-	 * @dev Claims winnings from a market
-	 * @param marketId The ID of the market
-	 * @param outcomeIndex Index of the outcome to claim
-	 * @param collateralToken The address of the collateral token
-	 */
 	/**
 	 * @dev Claims winnings from a market
 	 * @param marketId The ID of the market
@@ -211,14 +167,10 @@ contract FPMMRouter is
 		uint256 outcomeIndex,
 		address user
 	) public onlyWhenClosed(marketId) {
-		address market = markets[marketId];
-		if (market == address(0)) revert MarketDoesNotExist();
+		if (markets[marketId] == address(0)) revert MarketDoesNotExist();
 
-		// IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 		bytes32[] memory conditionIds = marketConditionIds[marketId];
 		uint256[] memory positionIds = marketPositionIds[marketId];
-
-		if (!isMarketClosed(marketId)) revert MarketNotClosed();
 
 		uint256[10] memory userBalance = REWARDER_CONTRACT
 			.getUserMarketOutcomeTokens(user, marketId);
@@ -287,7 +239,6 @@ contract FPMMRouter is
 		address market = markets[marketId];
 		if (market == address(0)) revert MarketDoesNotExist();
 		if (investmentAmount == 0) revert ZeroAmount();
-		if (isMarketClosed(marketId)) revert MarketAlreadyClosed();
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
@@ -422,6 +373,7 @@ contract FPMMRouter is
 			);
 		}
 
+		IERC20(POINTS_ADDRESS).approve(REWARDER, returnAmount);
 		REWARDER_CONTRACT.increaseBalancesOnSell(
 			seller,
 			returnAmount,
@@ -503,30 +455,18 @@ contract FPMMRouter is
 			fee
 		);
 
-		// Assign market ID and store market address
 		marketId = marketCount;
 		markets[marketId] = marketAddress;
 
-		// Calculate position IDs after market creation
-		uint256[] memory positionIds = new uint256[](outcomeSlotCount);
-		for (uint256 i = 0; i < outcomeSlotCount; i++) {
-			bytes32 collectionId = CONDITIONAL_TOKENS.getCollectionId(
-				bytes32(0), // parent collection (empty for root)
-				conditionId,
-				1 << i // Binary representation of outcome
-			);
+		uint256[] memory positionIds = _calculatePositionIds(
+			conditionId,
+			outcomeSlotCount,
+			collateralToken
+		);
 
-			positionIds[i] = CONDITIONAL_TOKENS.getPositionId(
-				IERC20(collateralToken),
-				collectionId
-			);
-		}
-
-		// Store position IDs and condition IDs
 		marketPositionIds[marketId] = positionIds;
 		marketConditionIds[marketId] = conditionIds;
 
-		// Create market struct
 		marketStructs[marketId] = Market(
 			marketAddress,
 			marketId,
@@ -537,10 +477,8 @@ contract FPMMRouter is
 			false
 		);
 
-		// Increment market count
 		marketCount++;
 
-		// Set approvals for the market
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
 		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
 
@@ -567,9 +505,7 @@ contract FPMMRouter is
 		bytes32 questionId,
 		uint256 outcomeIndex,
 		uint256 marketId
-	) external onlyWhitelisted {
-		if (isMarketClosed(marketId)) revert MarketAlreadyClosed();
-
+	) external onlyWhitelisted onlyWhenActive(marketId) {
 		bytes32[] memory conditionIds = marketConditionIds[marketId];
 
 		uint256 outcomeSlotCount = CONDITIONAL_TOKENS.getOutcomeSlotCount(
@@ -594,7 +530,7 @@ contract FPMMRouter is
 		emit MarketClosed(marketId, block.timestamp);
 	}
 
-	function setRewarder(address newRewarder) external onlyOwner {
+	function setRewarder(address newRewarder) public onlyOwner {
 		REWARDER = newRewarder;
 		REWARDER_CONTRACT = IRewarder(newRewarder);
 
@@ -685,44 +621,6 @@ contract FPMMRouter is
 		return marketAddress;
 	}
 
-	/**
-	 * @dev Checks if a market is closed
-	 * @param marketId The ID of the market
-	 * @return isMarketClosed True if the market is closed, false otherwise
-	 */
-	function isMarketClosed(uint256 marketId) public view returns (bool) {
-		address market = markets[marketId];
-		if (market == address(0)) revert MarketDoesNotExist();
-
-		bytes32[] memory conditionIds = marketConditionIds[marketId];
-
-		bool isClosed = true;
-
-		for (uint256 i = 0; i < conditionIds.length; i++) {
-			uint256 outcomeSlotCount = CONDITIONAL_TOKENS.getOutcomeSlotCount(
-				conditionIds[i]
-			);
-			if (outcomeSlotCount == 0) {
-				isClosed = false;
-				break;
-			}
-
-			try CONDITIONAL_TOKENS.payoutDenominator(conditionIds[i]) returns (
-				uint256 denominator
-			) {
-				if (denominator == 0) {
-					isClosed = false;
-					break;
-				}
-			} catch {
-				isClosed = false;
-				break;
-			}
-		}
-
-		return isClosed;
-	}
-
 	function calculateSharesBuyAmount(
 		uint256 marketId,
 		uint256 outcomeIndex,
@@ -771,7 +669,56 @@ contract FPMMRouter is
 		return bestReturn;
 	}
 
+	function _calculatePositionIds(
+		bytes32 conditionId,
+		uint256 outcomeSlotCount,
+		address collateralToken
+	) internal view returns (uint256[] memory positionIds) {
+		positionIds = new uint256[](outcomeSlotCount);
+		for (uint256 i = 0; i < outcomeSlotCount; i++) {
+			bytes32 collectionId = CONDITIONAL_TOKENS.getCollectionId(
+				bytes32(0), // parent collection (empty for root)
+				conditionId,
+				1 << i // Binary representation of outcome
+			);
+
+			positionIds[i] = CONDITIONAL_TOKENS.getPositionId(
+				IERC20(collateralToken),
+				collectionId
+			);
+		}
+		return positionIds;
+	}
+
 	function _authorizeUpgrade(
 		address newImplementation
 	) internal override onlyOwner {}
+
+	function onERC1155Received(
+		address /*operator*/,
+		address /*from*/,
+		uint256 /*id*/,
+		uint256 /*value*/,
+		bytes calldata /*data*/
+	) public virtual override returns (bytes4) {
+		return this.onERC1155Received.selector;
+	}
+
+	function onERC1155BatchReceived(
+		address /*operator*/,
+		address /*from*/,
+		uint256[] calldata /*ids*/,
+		uint256[] calldata /*values*/,
+		bytes calldata /*data*/
+	) public virtual override returns (bytes4) {
+		return this.onERC1155BatchReceived.selector;
+	}
+
+	function supportsInterface(
+		bytes4 interfaceId
+	) public view virtual override returns (bool) {
+		return
+			interfaceId == type(IERC1155Receiver).interfaceId ||
+			interfaceId == 0x01ffc9a7; // ERC165 interface ID
+	}
 }

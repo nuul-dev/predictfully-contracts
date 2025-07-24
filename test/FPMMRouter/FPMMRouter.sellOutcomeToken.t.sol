@@ -39,8 +39,6 @@ contract SellOutcomeTokensTest is Test {
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
 
-		fpmmRouter.initialize5();
-
 		rewarder.setRouterAddress(address(fpmmRouter));
 		rewarder.setConditionalTokensAddress(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
@@ -165,13 +163,6 @@ contract SellOutcomeTokensTest is Test {
 			payouts
 		);
 
-		// Verify market is closed
-		assertTrue(
-			fpmmRouter.isMarketClosed(marketId),
-			"Market should be closed"
-		);
-
-		// Try to sell tokens on closed market
 		vm.expectRevert(IFPMMRouter.MarketAlreadyClosed.selector);
 		vm.prank(owner);
 		fpmmRouter.sellOutcomeTokens(
