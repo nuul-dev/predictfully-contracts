@@ -269,3 +269,47 @@ cast send 0x0E1392C972539d3fE6c01e75CC9ABc3f8187BAEe "closeMultiBinaryMarket((by
 
 
 
+cast send 0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716 "addToWhitelist(address)" \
+  0x9D9Fa64Bd35F06c9F0e9598a7dF93c31d72D14Ce \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+
+
+
+0x5391251598d170C00db36541D1d0BEA7A1d34394
+
+
+cast call 0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716 "getUserMarketOutcomeTokens(address, uint256)(uint256[10])" \
+  0x5391251598d170C00db36541D1d0BEA7A1d34394 \
+  215 \
+  --rpc-url https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+
+
+cast send 0x9b4d59FF6221035bbf6CE2D233365A83ef0A8FC7 "buyOutcomeTokens(uint256,uint256,uint256,uint256,address)(uint256)" \
+  215 \
+  100000000000000000000 \
+  0 \
+  1 \
+  0x5391251598d170C00db36541D1d0BEA7A1d34394 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+		uint256 marketId,
+		uint256 outcomeTokensToSell,
+		uint256 outcomeIndex,
+		uint256 minReturnAmount,
+		address seller
+
+cast send 0x9b4d59FF6221035bbf6CE2D233365A83ef0A8FC7 "sellOutcomeTokens(uint256,uint256,uint256,uint256,address)" \
+  215 \
+  188379204892966360855 \
+  0 \
+  1 \
+  0x5391251598d170C00db36541D1d0BEA7A1d34394 \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61

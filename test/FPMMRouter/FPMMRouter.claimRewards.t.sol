@@ -39,7 +39,7 @@ contract ClaimRewardsTest is Test {
 		fpmmRouter = FPMMRouter(address(proxy));
 
 		rewarder.setRouterAddress(address(fpmmRouter));
-		rewarder.setConditionalTokensAddress(address(conditionalTokens));
+		rewarder.setConditionalTokens(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
 		rewarder.addToWhitelist(owner);
 		vm.stopPrank();
@@ -68,8 +68,8 @@ contract ClaimRewardsTest is Test {
 		_addLiquidity(marketId, owner);
 
 		// Buy some outcome tokens first
-		uint256 investmentAmount = 1e17; // 0.1 token
-		uint256 minOutcomeTokensToBuy = 1;
+		investmentAmount = 1e17; // 0.1 token
+		minOutcomeTokensToBuy = 1;
 
 		deal(collateralToken, randomUser, investmentAmount);
 

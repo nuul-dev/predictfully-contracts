@@ -38,7 +38,7 @@ contract GetOutcomePrices is Test {
 		fpmmRouter = FPMMRouter(address(proxy));
 
 		rewarder.setRouterAddress(address(fpmmRouter));
-		rewarder.setConditionalTokensAddress(address(conditionalTokens));
+		rewarder.setConditionalTokens(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
 		rewarder.addToWhitelist(owner);
 		vm.stopPrank();

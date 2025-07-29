@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.24;
+
+import "forge-std/Test.sol";
+import "../../src/FPMMRouterV2.sol";
+import "../../src/interfaces/IRewarder.sol";
+import {DevConfig} from "../../test/devConfig.sol";
+import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
+contract GetOutcomePrices is Test {
+	FPMMRouterV2 fpmmRouter;
+	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
+
+	address owner = DevConfig.OWNER;
+	address collateralToken = DevConfig.COLLATERAL_TOKEN;
+	address factory = DevConfig.FACTORY;
+	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
+	address randomUser = DevConfig.RANDOM_USER;
+
+	uint256 investmentAmount = 10000000000000000000000000000;
+	uint256 outcomeIndex = 1;
+	uint256 minOutcomeTokensToBuy = 1;
+
+	address buyer = address(0x1234567890123456789012345678901234567890);
+
+	function setUp() public {
+		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+
+		vm.startPrank(owner);
+		FPMMRouterV2 impl = new FPMMRouterV2();
+
+		bytes memory data = abi.encodeWithSignature(
+			"initialize(address)",
+			owner
+		);
+
+		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
+
+		fpmmRouter = FPMMRouterV2(address(proxy));
+		fpmmRouter.setRewarder(address(rewarder));
+
+		rewarder.setRouterAddress(address(fpmmRouter));
+		rewarder.setConditionalTokens(address(conditionalTokens));
+		rewarder.addToWhitelist(address(fpmmRouter));
+		rewarder.addToWhitelist(owner);
+
+		vm.stopPrank();
+
+		vm.prank(address(rewarder));
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(fpmmRouter),
+			true
+		);
+
+		vm.prank(address(rewarder));
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(conditionalTokens),
+			true
+		);
+
+		deal(
+			collateralToken,
+			address(fpmmRouter),
+			1000000000000000000 * 10 ** 6
+		); // 1,000,000
+	}
+
+	function test_ReturnsCorrectPricesForBalancedMarket() public {
+		uint256 marketId = _createMarket("Will test pass?");
+		addLiquidity(marketId, owner);
+
+		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketId);
+
+		assertEq(prices.length, 2, "Should return 2 prices for binary market");
+
+		// For balanced market (50/50), both prices should be around 0.5 * 1e18
+		assertApproxEqRel(
+			prices[0],
+			5e17,
+			1e16,
+			"First outcome price should be ~0.5"
+		);
+		assertApproxEqRel(
+			prices[1],
+			5e17,
+			1e16,
+			"Second outcome price should be ~0.5"
+		);
+
+		// Prices should sum to 1e18
+		assertApproxEqAbs(
+			prices[0] + prices[1],
+			1e18,
+			1e15,
+			"Prices should sum to 1"
+		);
+	}
+
+	function test_ReturnsCorrectPricesAfterTrade() public {
+		uint256 marketId = _createMarket("Will trade affect prices?");
+		addLiquidity(marketId, owner);
+
+		// Buy outcome 0 tokens to shift prices
+		investmentAmount = 1e18;
+		deal(collateralToken, randomUser, investmentAmount);
+
+		vm.startPrank(randomUser);
+		IERC20(collateralToken).approve(
+			address(rewarder),
+			investmentAmount * 2
+		);
+		rewarder.deposit(investmentAmount);
+		vm.stopPrank();
+
+		vm.startPrank(owner);
+		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
+		fpmmRouter.buyOutcomeTokens(
+			marketId,
+			investmentAmount,
+			0,
+			1,
+			randomUser
+		);
+		vm.stopPrank();
+
+		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketId);
+
+		console.log("new prices", prices[0], prices[1]);
+
+		// After buying outcome 0, its price should increase
+		assertGt(
+			prices[0],
+			5e17,
+			"Outcome 0 price should increase after buying"
+		);
+		assertLt(
+			prices[1],
+			5e17,
+			"Outcome 1 price should decrease after buying outcome 0"
+		);
+
+		// Prices should still sum to approximately 1e18
+		assertApproxEqAbs(
+			prices[0] + prices[1],
+			1e18,
+			1e15,
+			"Prices should still sum to 1"
+		);
+	}
+
+	function test_RevertWhen_MarketDoesNotExist() public {
+		uint256 invalidMarketId = 999;
+
+		vm.expectRevert(IFPMMRouterV2.MarketDoesNotExist.selector);
+		fpmmRouter.getOutcomePrices(invalidMarketId);
+	}
+
+	function _createMarket(
+		string memory question
+	) public returns (uint256 marketId) {
+		uint256 fee = 500;
+
+		bytes32 questionId = keccak256(
+			abi.encodePacked(address(owner), question)
+		);
+		uint256 outComeSlots = 2;
+
+		vm.prank(owner);
+		marketId = fpmmRouter.createMarket(
+			collateralToken,
+			0,
+			fee,
+			questionId,
+			outComeSlots
+		);
+
+		return marketId;
+	}
+
+	function addLiquidity(
+		uint256 marketId,
+		address provider
+	) public returns (uint256 sharesMinted) {
+		uint256 fundingAmount = 1e18;
+		uint256[] memory distributionHint = new uint256[](2);
+
+		distributionHint[0] = 50;
+		distributionHint[1] = 50;
+
+		deal(collateralToken, provider, fundingAmount);
+
+		vm.startPrank(provider);
+		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
+
+		sharesMinted = fpmmRouter.addLiquidity(
+			marketId,
+			fundingAmount,
+			distributionHint,
+			collateralToken
+		);
+		vm.stopPrank();
+	}
+}
