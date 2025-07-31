@@ -75,8 +75,6 @@ contract FPMMRouter is
 		__Ownable_init(_owner);
 		__UUPSUpgradeable_init();
 
-		setRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
-
 		whitelist.push(_owner);
 	}
 
@@ -241,6 +239,8 @@ contract FPMMRouter is
 		if (investmentAmount == 0) revert ZeroAmount();
 
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
+		uint256[] memory positionIds = marketPositionIds[marketId];
+		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
 
 		outcomeTokensBought = fpmm.calcBuyAmount(
 			investmentAmount,
@@ -249,6 +249,10 @@ contract FPMMRouter is
 		if (outcomeTokensBought < minOutcomeTokensToBuy)
 			revert SlippageTooHigh();
 
+		// EFFECTS - Update state before external calls
+		marketStructs[marketId].users.push(buyer);
+
+		// INTERACTIONS - All external calls at the end
 		IERC20 collateralToken = fpmm.collateralToken();
 
 		collateralToken.approve(address(REWARDER_CONTRACT), investmentAmount);
@@ -266,9 +270,6 @@ contract FPMMRouter is
 
 		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
 
-		uint256[] memory positionIds = marketPositionIds[marketId];
-		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
-
 		CONDITIONAL_TOKENS.safeTransferFrom(
 			address(this),
 			REWARDER,
@@ -276,8 +277,6 @@ contract FPMMRouter is
 			outcomeTokensBought,
 			""
 		);
-
-		marketStructs[marketId].users.push(buyer);
 
 		emit TokensBought(
 			marketId,
@@ -315,6 +314,9 @@ contract FPMMRouter is
 		if (market == address(0)) revert MarketDoesNotExist();
 		if (outcomeTokensToSell == 0) revert ZeroAmount();
 
+		uint256[] memory positionIds = marketPositionIds[marketId];
+		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
+
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
 		uint256 returnAmount = calcReturnAmountForTokens(
@@ -325,9 +327,7 @@ contract FPMMRouter is
 
 		if (returnAmount < minReturnAmount) revert SlippageTooHigh();
 
-		uint256[] memory positionIds = marketPositionIds[marketId];
-		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
-
+		// INTERACTIONS - All external calls grouped together
 		uint256 routerBalanceBefore = CONDITIONAL_TOKENS.balanceOf(
 			address(this),
 			positionIds[outcomeIndex]
@@ -345,8 +345,6 @@ contract FPMMRouter is
 
 		uint256 actualTokensToSell = routerBalanceAfter;
 
-		if (returnAmount < minReturnAmount) revert SlippageTooHigh();
-
 		fpmm.sell(returnAmount, outcomeIndex, actualTokensToSell);
 
 		uint256 routerBalanceFinal = CONDITIONAL_TOKENS.balanceOf(
@@ -354,14 +352,14 @@ contract FPMMRouter is
 			positionIds[outcomeIndex]
 		);
 
-		outcomeTokensSold = routerBalanceAfter - routerBalanceFinal;
-
+		// Calculate tokens sold
 		if (routerBalanceAfter >= routerBalanceFinal) {
 			outcomeTokensSold = routerBalanceAfter - routerBalanceFinal;
 		} else {
 			outcomeTokensSold = 0;
 		}
 
+		// Handle excess tokens
 		if (routerBalanceFinal > routerBalanceBefore) {
 			uint256 excessTokens = routerBalanceFinal - routerBalanceBefore;
 			CONDITIONAL_TOKENS.safeTransferFrom(
@@ -430,6 +428,11 @@ contract FPMMRouter is
 		if (questionId == 0) revert InvalidQuestionId();
 		if (outcomeSlotCount <= 1) revert InvalidOutcomeSlotCount();
 
+		// EFFECTS - Update all state before external calls
+		marketId = marketCount;
+		marketCount++;
+
+		// INTERACTIONS - All external calls
 		// Prepare condition first
 		CONDITIONAL_TOKENS.prepareCondition(
 			address(this),
@@ -455,7 +458,7 @@ contract FPMMRouter is
 			fee
 		);
 
-		marketId = marketCount;
+		// Update mappings after getting the market address
 		markets[marketId] = marketAddress;
 
 		uint256[] memory positionIds = _calculatePositionIds(
@@ -476,8 +479,6 @@ contract FPMMRouter is
 			false,
 			false
 		);
-
-		marketCount++;
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
 		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
@@ -507,11 +508,14 @@ contract FPMMRouter is
 		uint256 marketId
 	) external onlyWhitelisted onlyWhenActive(marketId) {
 		bytes32[] memory conditionIds = marketConditionIds[marketId];
-
 		uint256 outcomeSlotCount = CONDITIONAL_TOKENS.getOutcomeSlotCount(
 			conditionIds[0]
 		);
 
+		// EFFECTS - Update state before external calls
+		marketStructs[marketId].isClosed = true;
+
+		// INTERACTIONS - External calls
 		uint256[] memory payouts = new uint256[](outcomeSlotCount);
 		for (uint256 i = 0; i < outcomeSlotCount; i++) {
 			payouts[i] = 0;
@@ -520,10 +524,10 @@ contract FPMMRouter is
 
 		CONDITIONAL_TOKENS.reportPayouts(questionId, payouts);
 
-		marketStructs[marketId].isClosed = true;
-
-		for (uint256 i = 0; i < marketStructs[marketId].users.length; i++) {
-			address user = marketStructs[marketId].users[i];
+		// Process claims for all users
+		address[] memory users = marketStructs[marketId].users;
+		for (uint256 i = 0; i < users.length; i++) {
+			address user = users[i];
 			claimRewards(marketId, outcomeIndex, user);
 		}
 
