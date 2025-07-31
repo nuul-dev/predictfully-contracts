@@ -20,21 +20,15 @@ contract AddLiquidityTest is Test {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 		vm.startPrank(owner);
 
-		console.log("Before impl");
 		FPMMRouterV2 impl = new FPMMRouterV2();
-		console.log("After impl");
 
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner
 		);
-		console.log("After data");
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		console.log("After proxy");
 		fpmmRouter = FPMMRouterV2(address(proxy));
-		console.log("After fpmmRouter");
 		fpmmRouter.addToWhitelist(owner);
-		console.log("After addToWhitelist");
 		vm.stopPrank();
 	}
 

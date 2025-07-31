@@ -21,7 +21,7 @@ contract RemoveFromWhitelistTest is Test {
 	function setUp() public {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 
-		vm.prank(owner);
+		vm.startPrank(owner);
 
 		FPMMRouter impl = new FPMMRouter();
 		bytes memory data = abi.encodeWithSignature(
@@ -30,6 +30,8 @@ contract RemoveFromWhitelistTest is Test {
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouter(address(proxy));
+
+		vm.stopPrank();
 	}
 
 	function test_removeFromWhiteListSuccess() public {

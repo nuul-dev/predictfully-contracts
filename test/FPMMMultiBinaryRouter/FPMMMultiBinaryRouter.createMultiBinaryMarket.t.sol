@@ -33,14 +33,10 @@ contract CreateMarketTest is Test {
 
 		vm.startPrank(owner);
 		FPMMMultiBinaryRouter impl = new FPMMMultiBinaryRouter();
-		console.log("Factory Address:", DevConfig.FACTORY);
-		console.log("Router Proxy Address:", DevConfig.ROUTER_PROXY);
 		bytes memory data = abi.encodeWithSignature("initialize()");
 		console.logBytes(data);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		console.log("after proxy");
 		fpmmMultiBinaryRouter = FPMMMultiBinaryRouter(address(proxy));
-		console.log("after fpmmMultiBinaryRouter");
 
 		fpmmRouter.addToWhitelist(address(fpmmMultiBinaryRouter));
 		vm.stopPrank();

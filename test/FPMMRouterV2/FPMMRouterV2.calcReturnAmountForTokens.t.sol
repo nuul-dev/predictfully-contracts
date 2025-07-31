@@ -70,7 +70,6 @@ contract CalcReturnAmountForTokensTest is Test {
 		uint256 tokensBought = _buyOutcomeTokens(marketId);
 
 		address marketAddress = fpmmRouter.getMarketAddress(marketId);
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(marketAddress);
 
 		uint256 returnAmount = fpmmRouter.calcReturnAmountForTokens(
 			marketId,
