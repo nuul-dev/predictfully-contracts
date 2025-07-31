@@ -14,7 +14,6 @@ import "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
 import {Whitelist} from "lib/helpers/src/Whitelist.sol";
 import {ERC1155ReceiverSupporter} from "lib/helpers/src/ERC1155ReceiverSupporter.sol";
 
-import "forge-std/console.sol";
 /**
  * @title FPMMRouterV2
  */
@@ -235,6 +234,9 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 		if (market == address(0)) revert MarketDoesNotExist();
 		if (investmentAmount == 0) revert ZeroAmount();
 
+		uint256[] memory positionIds = markets[marketId].positionIds;
+		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
+
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
 		outcomeTokensBought = fpmm.calcBuyAmount(
@@ -244,6 +246,10 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 		if (outcomeTokensBought < minOutcomeTokensToBuy)
 			revert SlippageTooHigh();
 
+		// EFFECTS - Update state before external calls
+		markets[marketId].users.push(buyer);
+
+		// INTERACTIONS - All external calls
 		IERC20 collateralToken = fpmm.collateralToken();
 
 		collateralToken.approve(address(REWARDER_CONTRACT), investmentAmount);
@@ -261,9 +267,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 
 		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
 
-		uint256[] memory positionIds = markets[marketId].positionIds;
-		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
-
 		CONDITIONAL_TOKENS.safeTransferFrom(
 			address(this),
 			REWARDER,
@@ -271,8 +274,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 			outcomeTokensBought,
 			""
 		);
-
-		markets[marketId].users.push(buyer);
 
 		emit TokensBought(
 			marketId,
@@ -310,6 +311,9 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 		if (market == address(0)) revert MarketDoesNotExist();
 		if (outcomeTokensToSell == 0) revert ZeroAmount();
 
+		uint256[] memory positionIds = markets[marketId].positionIds;
+		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
+
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
 		uint256 returnAmount = calcReturnAmountForTokens(
@@ -320,9 +324,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 
 		if (returnAmount < minReturnAmount) revert SlippageTooHigh();
 
-		uint256[] memory positionIds = markets[marketId].positionIds;
-		if (positionIds.length <= outcomeIndex) revert InvalidOutcomeIndex();
-
+		// INTERACTIONS - All external calls grouped together
 		uint256 routerBalanceBefore = CONDITIONAL_TOKENS.balanceOf(
 			address(this),
 			positionIds[outcomeIndex]
@@ -340,8 +342,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 
 		uint256 actualTokensToSell = routerBalanceAfter;
 
-		if (returnAmount < minReturnAmount) revert SlippageTooHigh();
-
 		fpmm.sell(returnAmount, outcomeIndex, actualTokensToSell);
 
 		uint256 routerBalanceFinal = CONDITIONAL_TOKENS.balanceOf(
@@ -349,8 +349,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 			positionIds[outcomeIndex]
 		);
 
-		outcomeTokensSold = routerBalanceAfter - routerBalanceFinal;
-
+		// Calculate tokens sold
 		if (routerBalanceAfter >= routerBalanceFinal) {
 			outcomeTokensSold = routerBalanceAfter - routerBalanceFinal;
 		} else {
@@ -406,6 +405,11 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 		if (questionId == 0) revert InvalidQuestionId();
 		if (outcomeSlotCount <= 1) revert InvalidOutcomeSlotCount();
 
+		// EFFECTS - Update state before external calls
+		marketId = marketCount;
+		marketCount++;
+
+		// INTERACTIONS - External calls
 		// Prepare condition first
 		CONDITIONAL_TOKENS.prepareCondition(
 			address(this),
@@ -431,7 +435,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 			fee
 		);
 
-		marketId = marketCount;
+		// Update mappings after external calls complete
 		uint256[] memory positionIds = _calculatePositionIds(
 			conditionId,
 			outcomeSlotCount,
@@ -446,8 +450,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 			false,
 			false
 		);
-
-		marketCount++;
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
 		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
@@ -482,6 +484,10 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 			conditionIds[0]
 		);
 
+		// EFFECTS - Update state before external calls
+		markets[marketId].isClosed = true;
+
+		// INTERACTIONS - External calls
 		uint256[] memory payouts = new uint256[](outcomeSlotCount);
 		for (uint256 i = 0; i < outcomeSlotCount; i++) {
 			payouts[i] = 0;
@@ -490,10 +496,10 @@ contract FPMMRouterV2 is IFPMMRouterV2, Whitelist, ERC1155ReceiverSupporter {
 
 		CONDITIONAL_TOKENS.reportPayouts(questionId, payouts);
 
-		markets[marketId].isClosed = true;
-
-		for (uint256 i = 0; i < markets[marketId].users.length; i++) {
-			address user = markets[marketId].users[i];
+		// Process claims for all users
+		address[] memory users = markets[marketId].users;
+		for (uint256 i = 0; i < users.length; i++) {
+			address user = users[i];
 			claimRewards(marketId, outcomeIndex, user);
 		}
 
