@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
-import "../../src/FPMMRouter.sol";
+import {Test} from "forge-std/Test.sol";
+import {FPMMRouter} from "../../src/FPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
@@ -24,7 +24,7 @@ contract CreateMarketTest is Test {
 		keccak256(abi.encodePacked(address(0), "Will test testing test"));
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.createSelectFork(DevConfig.RPC_URL);
 
 		fpmmRouter = FPMMRouter(0x35fF5e3E7d9631b29D6b338e5F42Ac70c74b8976);
 	}

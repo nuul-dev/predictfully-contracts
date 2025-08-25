@@ -313,3 +313,35 @@ cast send 0x9b4d59FF6221035bbf6CE2D233365A83ef0A8FC7 "sellOutcomeTokens(uint256,
   0x5391251598d170C00db36541D1d0BEA7A1d34394 \
   --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
   --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+cast send 0x0E1392C972539d3fE6c01e75CC9ABc3f8187BAEe "closeMultiBinaryMarket((bytes32,uint256,uint256)[])" \
+  "[(0xb0915d72a274dd143b837d871bf23859525ce7528ad7c70098155bd16dd052fa,0,266),(0x42ae676f3b855c199621935e56dd8c4515c1fbcfc7641195d1a1d66754f1cd09,1,265),(0x8c96bcdef794817fdf739456cb8e002fcbaf3554ac496f00bd272e4b65a2a50a,1,264),(0xb4d5fa2c080882064c47fbf7e23b6ac54ce35e547d6a0afe61524b0ce3308c85,1,267)]" \
+  --private-key 0x5d31f7735050af1aca5a64f676e710dcfa25a142314c5d53ec5785b99829daac \
+  --rpc-url  https://avax-fuji.g.alchemy.com/v2/ukO_Tn1Pdh0xN8tTH58kPF0eF5Kaoe61
+
+
+
+
+  [
+    {
+        "contract_id": 266,
+        "outcome_index": 0,
+        "question_id": "0xb0915d72a274dd143b837d871bf23859525ce7528ad7c70098155bd16dd052fa"
+    },
+    {
+        "contract_id": 265,
+        "outcome_index": 1,
+        "question_id": "0x42ae676f3b855c199621935e56dd8c4515c1fbcfc7641195d1a1d66754f1cd09"
+    },
+    {
+        "contract_id": 264,
+        "outcome_index": 1,
+        "question_id": "0x8c96bcdef794817fdf739456cb8e002fcbaf3554ac496f00bd272e4b65a2a50a"
+    },
+    {
+        "contract_id": 267,
+        "outcome_index": 1,
+        "question_id": "0xb4d5fa2c080882064c47fbf7e23b6ac54ce35e547d6a0afe61524b0ce3308c85"
+    }
+]

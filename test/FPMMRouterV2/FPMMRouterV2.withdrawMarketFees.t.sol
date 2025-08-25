@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
-import "../../src/FPMMRouter.sol";
+import {Test} from "forge-std/Test.sol";
+import {FPMMRouter} from "../../src/FPMMRouter.sol";
+import {IFPMMRouter} from "../../src/interfaces/IFPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
@@ -14,7 +15,7 @@ contract WithdrawMarketFeesTest is Test {
 	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.createSelectFork(DevConfig.RPC_URL);
 		vm.prank(owner);
 		FPMMRouter impl = new FPMMRouter();
 		bytes memory data = abi.encodeWithSignature(

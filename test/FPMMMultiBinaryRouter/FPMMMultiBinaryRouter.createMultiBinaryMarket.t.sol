@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
+import {Test} from "forge-std/Test.sol";
 import "../../src/FPMMMultiBinaryRouter.sol";
-import "../../src/FPMMRouter.sol";
+import {FPMMRouter} from "../../src/FPMMRouter.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
@@ -29,7 +29,7 @@ contract CreateMarketTest is Test {
 	];
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
 		FPMMMultiBinaryRouter impl = new FPMMMultiBinaryRouter();
@@ -68,5 +68,6 @@ contract CreateMarketTest is Test {
 			);
 
 		assertEq(marketIds.length, questionIds.length);
+		vm.stopPrank();
 	}
 }

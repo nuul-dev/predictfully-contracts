@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
-import "../../src/FPMMRouter.sol";
-import "../../src/interfaces/IFPMMRouter.sol";
-import "../../src/interfaces/IRewarder.sol";
-
+import {FPMMRouter} from "../../src/FPMMRouter.sol";
+import {IFPMMRouter} from "../../src/interfaces/IFPMMRouter.sol";
+import {IRewarder} from "../../src/interfaces/IRewarder.sol";
+import {IConditionalTokens} from "../../src/interfaces/IConditionalTokens.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Test} from "forge-std/Test.sol";
+import {console} from "forge-std/console.sol";
 
 contract CloseMarketTest is Test {
 	FPMMRouter fpmmRouter;
@@ -26,7 +28,7 @@ contract CloseMarketTest is Test {
 	bytes32 questionId = keccak256("Will test testing test21231231");
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
 		FPMMRouter impl = new FPMMRouter();

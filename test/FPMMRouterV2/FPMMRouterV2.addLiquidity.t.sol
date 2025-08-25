@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
+import {Test} from "forge-std/Test.sol";
 import "../../src/FPMMRouterV2.sol";
 import "../../src/interfaces/IFPMMRouterV2.sol";
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {console} from "forge-std/console.sol";
 
 contract AddLiquidityTest is Test {
 	FPMMRouterV2 fpmmRouter;
@@ -17,7 +19,7 @@ contract AddLiquidityTest is Test {
 	uint256 fundingAmount = 1000000000000000000;
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.createSelectFork(DevConfig.RPC_URL);
 		vm.startPrank(owner);
 
 		FPMMRouterV2 impl = new FPMMRouterV2();

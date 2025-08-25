@@ -13,7 +13,6 @@ import "@openzeppelin-contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin-contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
 
-import "forge-std/console.sol";
 /**
  * @title FPMMMultiBinaryRouter
  * @dev A helper contract to simplify interaction with FixedProductMarketMaker
@@ -35,15 +34,12 @@ contract FPMMMultiBinaryRouter is
 	}
 
 	function initialize() public initializer {
-		console.log("before initialize");
-		console.log("msg.sender", msg.sender);
 		__Ownable_init(msg.sender);
 		__UUPSUpgradeable_init();
 		factory = IFixedProductMarketMakerFactory(
 			0xA0bEf6Bdb7E432be208dCbc1Dc80A8734F05Ba40
 		);
 		router = IFPMMRouter(0x9b4d59FF6221035bbf6CE2D233365A83ef0A8FC7);
-		console.log("after initialize");
 	}
 
 	function createMultiBinaryMarket(

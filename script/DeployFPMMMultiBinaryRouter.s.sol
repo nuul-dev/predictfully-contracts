@@ -4,7 +4,8 @@ pragma solidity ^0.8.24;
 import "forge-std/Script.sol";
 import "forge-std/console.sol";
 import "../src/FPMMMultiBinaryRouter.sol";
-import "./deployConfig.sol";
+import {DeployConfig} from "./deployConfig.sol";
+
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract DeployFPMMMultiBinaryRouter is Script {

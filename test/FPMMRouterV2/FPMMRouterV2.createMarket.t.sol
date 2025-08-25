@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
+import {Test} from "forge-std/Test.sol";
 import "../../src/FPMMRouterV2.sol";
 import "../../lib/helpers/src/interfaces/IWhitelist.sol";
 
@@ -28,7 +28,7 @@ contract CreateMarketTest is Test {
 		keccak256(abi.encodePacked(address(0), "Will test testing test"));
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
 		FPMMRouterV2 impl = new FPMMRouterV2();
