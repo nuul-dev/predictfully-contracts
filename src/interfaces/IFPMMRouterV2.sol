@@ -1,72 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-interface IFPMMRouterV2 {
-	struct MarketPrices {
-		uint256 marketId;
-		uint256[] prices;
-	}
+import {Events} from "./Events.sol";
+import {Structs} from "./Structs.sol";
+import {Errors} from "./Errors.sol";
 
-	struct Market {
-		address marketAddress;
-		uint256 marketId;
-		uint256[] positionIds;
-		bytes32[] conditionIds;
-		address[] users;
-		bool isClosed;
-		bool isPaused;
-	}
-
-	event MarketCreated(
-		uint256 indexed marketId,
-		address market,
-		bytes32[] conditionIds
-	);
-	event LiquidityAdded(
-		uint256 indexed marketId,
-		uint256 amount,
-		uint256 sharesMinted
-	);
-	event LiquidityRemoved(uint256 indexed marketId, uint256 sharesRemoved);
-	event TokensBought(
-		uint256 indexed marketId,
-		uint256 outcomeIndex,
-		uint256 investment,
-		uint256 tokensBought
-	);
-	event TokensSold(
-		uint256 indexed marketId,
-		uint256 outcomeIndex,
-		uint256 tokensSold,
-		uint256 returnAmount
-	);
-
-	event RewardsClaimed(
-		address indexed user,
-		uint256 indexed marketId,
-		uint256 indexed outcomeIndex,
-		uint256 collateralAmount
-	);
-
-	event MarketClosed(uint256 indexed marketId, uint256 timestamp);
-
-	// error ZeroAddress();
-	error ZeroAmount();
-	error InsufficientBalance();
-
-	error SlippageTooHigh();
-	error MarketDoesNotExist();
-
-	error InvalidQuestionId();
-	error InvalidOutcomeSlotCount();
-	error InvalidOutcomeIndex();
-	error InvalidDistributionHintSum();
-	error InvalidDistributionHintLength();
-
-	error ConditionNotResolved();
-	error MarketAlreadyClosed();
-	error MarketNotClosed();
-
+interface IFPMMRouterV2 is Events, Structs, Errors {
 	function addLiquidity(
 		uint256 marketId,
 		uint256 fundingAmount,
@@ -98,13 +37,12 @@ interface IFPMMRouterV2 {
 		address seller
 	) external returns (uint256 outcomeTokensSold);
 
+	function setWhitelistContract(address _whitelistAddress) external;
+	function setRewarder(address newRewarder) external;
+
 	function getOutcomePrices(
 		uint256 marketId
 	) external view returns (uint256[] memory);
-
-	function getOutcomePrices(
-		uint256[] memory marketIds
-	) external view returns (MarketPrices[] memory marketPrices);
 
 	function getMarketAddress(
 		uint256 marketId

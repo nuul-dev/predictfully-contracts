@@ -12,48 +12,38 @@ contract DeployFPMMRouterV2 is Script {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");
 		address deployerAddress = DeployConfig.OWNER;
 
-		address factoryAddress = DeployConfig.FACTORY;
-		address conditionalTokensAddress = DeployConfig.CONDITIONAL_TOKENS;
-
-		require(
-			factoryAddress != address(0),
-			"Factory address not set. Please set FACTORY in deployConfig.sol."
-		);
-		require(
-			conditionalTokensAddress != address(0),
-			"ConditionalTokens address not set. Please set CONDITIONAL_TOKENS in deployConfig.sol."
-		);
-
 		console.log("Deployer Address:", deployerAddress);
-		console.log("Factory Address:", factoryAddress);
-		console.log("ConditionalTokens Address:", conditionalTokensAddress);
 
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 
-		// Get the current block number before deployment
 		uint256 deploymentBlock = vm.getBlockNumber();
 		console.log("Deployment will occur at block number:", deploymentBlock);
 
 		vm.startBroadcast(privateKey);
 
-		// Deploy implementation
-		FPMMRouterV2 implementation = new FPMMRouterV2();
-		console.log("Implementation deployed at:", address(implementation));
-
-		// Prepare initialization data
-		bytes memory initData = abi.encodeWithSelector(
-			FPMMRouterV2.initialize.selector,
-			deployerAddress
+		FPMMRouterV2 implementation = new FPMMRouterV2(
+			DeployConfig.FACTORY,
+			DeployConfig.CONDITIONAL_TOKENS,
+			DeployConfig.POINTS_ADDRESS
+		);
+		console.log(
+			"FPMMRouterV2 implementation deployed at:",
+			address(implementation)
 		);
 
-		// Deploy proxy
+		bytes memory initData = abi.encodeWithSelector(
+			FPMMRouterV2.initialize.selector,
+			deployerAddress,
+			DeployConfig.WHITELIST_ADDRESS,
+			address(0)
+		);
+
 		ERC1967Proxy proxy = new ERC1967Proxy(
 			address(implementation),
 			initData
 		);
-		console.log("Proxy deployed at:", address(proxy));
+		console.log("FPMMRouterV2 proxy deployed at:", address(proxy));
 
-		// Get block number after deployment to confirm
 		uint256 deployedBlock = vm.getBlockNumber();
 		console.log("Contract deployed at block number:", deployedBlock);
 

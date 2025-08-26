@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 library DevConfig {
 	string public constant RPC_URL =
 		"https://api.avax-test.network/ext/bc/C/rpc";
+	// "https://avax-fuji.g.alchemy.com/v2/lF9_v37GfyDRASUbsxAdk";
 
 	address public constant OWNER = 0x79A2e38074E0D904Ad4a43B14839CE8827A5ECF6;
 	address public constant COLLATERAL_TOKEN =

@@ -2,15 +2,19 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import "../../src/FPMMRouterV2.sol";
-import "../../src/interfaces/IFPMMRouterV2.sol";
+import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
+import {IFixedProductMarketMaker} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
+import {Whitelist} from "lib/helpers/src/Whitelist.sol";
 import {DevConfig} from "../../test/devConfig.sol";
-import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {console} from "forge-std/console.sol";
 
 contract AddLiquidityTest is Test {
 	FPMMRouterV2 fpmmRouter;
+	Whitelist whitelist;
+
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -22,15 +26,30 @@ contract AddLiquidityTest is Test {
 		vm.createSelectFork(DevConfig.RPC_URL);
 		vm.startPrank(owner);
 
-		FPMMRouterV2 impl = new FPMMRouterV2();
+		Whitelist whitelistImpl = new Whitelist();
+		bytes memory whitelistData = abi.encodeWithSignature("initialize()");
+		ERC1967Proxy whitelistProxy = new ERC1967Proxy(
+			address(whitelistImpl),
+			whitelistData
+		);
+		whitelist = Whitelist(address(whitelistProxy));
+
+		FPMMRouterV2 impl = new FPMMRouterV2(
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
+		);
 
 		bytes memory data = abi.encodeWithSignature(
-			"initialize(address)",
-			owner
+			"initialize(address,address,address)",
+			owner,
+			address(whitelist),
+			address(0)
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouterV2(address(proxy));
-		fpmmRouter.addToWhitelist(owner);
+
+		// console.log("whitelist in router", fpmmRouter.whitelistContract());
 		vm.stopPrank();
 	}
 
@@ -68,7 +87,7 @@ contract AddLiquidityTest is Test {
 		uint256 contractLPBalanceBefore = fpmm.balanceOf(address(fpmmRouter));
 
 		vm.startPrank(provider);
-		// Approve FPMMRouter to spend tokens
+		// Approve FPMMRouterV2 to spend tokens
 		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
 		uint256 sharesMinted = fpmmRouter.addLiquidity(
@@ -117,7 +136,7 @@ contract AddLiquidityTest is Test {
 		uint256 invalidFundingAmount = 0;
 
 		vm.prank(owner);
-		vm.expectRevert(IFPMMRouterV2.ZeroAmount.selector);
+		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.addLiquidity(
 			marketId,
 			invalidFundingAmount,
@@ -134,7 +153,7 @@ contract AddLiquidityTest is Test {
 		distributionHint[1] = 50;
 		distributionHint[2] = 0;
 
-		vm.expectRevert(IFPMMRouterV2.InvalidDistributionHintLength.selector);
+		vm.expectRevert(Errors.InvalidDistributionHintLength.selector);
 		fpmmRouter.addLiquidity(
 			marketId,
 			fundingAmount,

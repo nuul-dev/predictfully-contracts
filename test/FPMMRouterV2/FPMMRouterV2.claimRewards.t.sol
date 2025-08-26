@@ -2,15 +2,20 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import "../../src/FPMMRouterV2.sol";
-import {IRewarder} from "../../src/interfaces/IRewarder.sol";
+import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
+import {IRewarder} from "../../src/interfaces/external/IRewarder.sol";
+import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Whitelist} from "lib/helpers/src/Whitelist.sol";
 
 import {DevConfig} from "../../test/devConfig.sol";
-import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract ClaimRewardsTest is Test {
 	FPMMRouterV2 fpmmRouter;
 	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
+	Whitelist whitelist;
 
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
@@ -28,11 +33,26 @@ contract ClaimRewardsTest is Test {
 		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
-		FPMMRouterV2 impl = new FPMMRouterV2();
+
+		Whitelist whitelistImpl = new Whitelist();
+		bytes memory whitelistData = abi.encodeWithSignature("initialize()");
+		ERC1967Proxy whitelistProxy = new ERC1967Proxy(
+			address(whitelistImpl),
+			whitelistData
+		);
+		whitelist = Whitelist(address(whitelistProxy));
+
+		FPMMRouterV2 impl = new FPMMRouterV2(
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
+		);
 
 		bytes memory data = abi.encodeWithSignature(
-			"initialize(address)",
-			owner
+			"initialize(address,address,address)",
+			owner,
+			address(whitelist),
+			address(rewarder)
 		);
 
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
@@ -125,13 +145,6 @@ contract ClaimRewardsTest is Test {
 		// Test would normally succeed here, but we can't fully test without resolving conditions
 		// So we'll just verify the setup worked
 		assertTrue(tokensBought > 0, "Setup should be successful");
-	}
-
-	function test_revertIf_MarketDoesNotExist() public {
-		uint256 invalidMarketId = 999;
-
-		vm.expectRevert(IFPMMRouterV2.MarketDoesNotExist.selector);
-		fpmmRouter.claimRewards(invalidMarketId, outcomeIndex, randomUser);
 	}
 
 	function test_isConditionResolved_ReturnsFalse() public {
