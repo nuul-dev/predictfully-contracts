@@ -2503,8 +2503,8 @@
                 }
             }
         },
-        "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol": {
-            "FPMMRouter": {
+        "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol": {
+            "FPMMRouterV2": {
                 "abi": [
                     {
                         "inputs": [],
@@ -3191,7 +3191,7 @@
                                         "type": "uint256[]"
                                     }
                                 ],
-                                "internalType": "struct IFPMMRouter.MarketPrices[]",
+                                "internalType": "struct IFPMMRouterV2.MarketPrices[]",
                                 "name": "marketPrices",
                                 "type": "tuple[]"
                             }
@@ -3827,7 +3827,7 @@
                             }
                         }
                     },
-                    "title": "FPMMRouter",
+                    "title": "FPMMRouterV2",
                     "version": 1
                 },
                 "evm": {
@@ -4209,12 +4209,12 @@
                         "withdrawMarketFees(uint256)": "61568abb"
                     }
                 },
-                "metadata": "{\"compiler\":{\"version\":\"0.8.27+commit.40a35a09\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"}],\"name\":\"AddressEmptyCode\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"AddressToRemoveNotFound\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ConditionNotResolved\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"implementation\",\"type\":\"address\"}],\"name\":\"ERC1967InvalidImplementation\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ERC1967NonPayable\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FailedCall\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidDistributionHintLength\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidDistributionHintSum\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidInitialization\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOutcomeIndex\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOutcomeSlotCount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidQuestionId\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketAlreadyClosed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketDoesNotExist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketNotClosed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInWhitelist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInitializing\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"OwnableInvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"OwnableUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"SlippageTooHigh\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"UUPSUnauthorizedCallContext\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"slot\",\"type\":\"bytes32\"}],\"name\":\"UUPSUnsupportedProxiableUUID\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAmount\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"version\",\"type\":\"uint64\"}],\"name\":\"Initialized\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"sharesMinted\",\"type\":\"uint256\"}],\"name\":\"LiquidityAdded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"sharesRemoved\",\"type\":\"uint256\"}],\"name\":\"LiquidityRemoved\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"timestamp\",\"type\":\"uint256\"}],\"name\":\"MarketClosed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"market\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes32[]\",\"name\":\"conditionIds\",\"type\":\"bytes32[]\"}],\"name\":\"MarketCreated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"collateralAmount\",\"type\":\"uint256\"}],\"name\":\"RewardsClaimed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"investment\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"tokensBought\",\"type\":\"uint256\"}],\"name\":\"TokensBought\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"tokensSold\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"returnAmount\",\"type\":\"uint256\"}],\"name\":\"TokensSold\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"implementation\",\"type\":\"address\"}],\"name\":\"Upgraded\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"POINTS_ADDRESS\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REWARDER\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REWARDER_CONTRACT\",\"outputs\":[{\"internalType\":\"contract IRewarder\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"UPGRADE_INTERFACE_VERSION\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"fundingAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"distributionHint\",\"type\":\"uint256[]\"},{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"}],\"name\":\"addLiquidity\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"sharesMinted\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"adminAddress\",\"type\":\"address\"}],\"name\":\"addToWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"investmentAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"minOutcomeTokensToBuy\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"buyer\",\"type\":\"address\"}],\"name\":\"buyOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"outcomeTokensBought\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"calculateSharesBuyAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"claimRewards\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"questionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"closeMarket\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"collateralAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"oracle\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"questionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"outcomeSlotCount\",\"type\":\"uint256\"}],\"name\":\"createMarket\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getMarketAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"marketAddress\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256[]\",\"name\":\"marketIds\",\"type\":\"uint256[]\"}],\"name\":\"getOutcomePrices\",\"outputs\":[{\"components\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"prices\",\"type\":\"uint256[]\"}],\"internalType\":\"struct IFPMMRouter.MarketPrices[]\",\"name\":\"marketPrices\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getOutcomePrices\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getPositionIds\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"positionIds\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_owner\",\"type\":\"address\"}],\"name\":\"initialize\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"isMarketClosed\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"marketConditionIds\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"marketCount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"marketPositionIds\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"marketStructs\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"marketAddress\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"bool\",\"name\":\"isClosed\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"markets\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"},{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"},{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"onERC1155BatchReceived\",\"outputs\":[{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"onERC1155Received\",\"outputs\":[{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"proxiableUUID\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"removeFromWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"sharesToBurn\",\"type\":\"uint256\"}],\"name\":\"removeLiquidity\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"returnAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"maxOutcomeTokensToSell\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"seller\",\"type\":\"address\"}],\"name\":\"sellOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"outcomeTokensSold\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"}],\"name\":\"supportsInterface\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newImplementation\",\"type\":\"address\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"upgradeToAndCall\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"whitelist\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"withdrawMarketFees\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"feeAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"details\":\"A helper contract to simplify interaction with FixedProductMarketMaker\",\"errors\":{\"AddressEmptyCode(address)\":[{\"details\":\"There's no code at `target` (it is not a contract).\"}],\"ERC1967InvalidImplementation(address)\":[{\"details\":\"The `implementation` of the proxy is invalid.\"}],\"ERC1967NonPayable()\":[{\"details\":\"An upgrade function sees `msg.value > 0` that may be lost.\"}],\"FailedCall()\":[{\"details\":\"A call to an address target failed. The target may have reverted.\"}],\"InvalidInitialization()\":[{\"details\":\"The contract is already initialized.\"}],\"NotInitializing()\":[{\"details\":\"The contract is not initializing.\"}],\"OwnableInvalidOwner(address)\":[{\"details\":\"The owner is not a valid owner account. (eg. `address(0)`)\"}],\"OwnableUnauthorizedAccount(address)\":[{\"details\":\"The caller account is not authorized to perform an operation.\"}],\"UUPSUnauthorizedCallContext()\":[{\"details\":\"The call is from an unauthorized context.\"}],\"UUPSUnsupportedProxiableUUID(bytes32)\":[{\"details\":\"The storage `slot` is unsupported as a UUID.\"}]},\"events\":{\"Initialized(uint64)\":{\"details\":\"Triggered when the contract has been initialized or reinitialized.\"},\"Upgraded(address)\":{\"details\":\"Emitted when the implementation is upgraded.\"}},\"kind\":\"dev\",\"methods\":{\"addLiquidity(uint256,uint256,uint256[],address)\":{\"details\":\"Adds liquidity to a market\",\"params\":{\"collateralToken\":\"The address of the collateral token\",\"distributionHint\":\"Initial distribution hint (only needed for first funding)\",\"fundingAmount\":\"Amount of collateral tokens to add\",\"marketId\":\"The ID of the market\"},\"returns\":{\"sharesMinted\":\"Amount of shares minted\"}},\"buyOutcomeTokens(uint256,uint256,uint256,uint256,address)\":{\"details\":\"Buys outcome tokens from a market\",\"params\":{\"buyer\":\"The address of the buyer\",\"investmentAmount\":\"Amount of collateral to invest\",\"marketId\":\"The ID of the market\",\"minOutcomeTokensToBuy\":\"Minimum acceptable amount of outcome tokens\",\"outcomeIndex\":\"Index of the outcome to buy\"},\"returns\":{\"outcomeTokensBought\":\"Amount of outcome tokens bought\"}},\"claimRewards(uint256,uint256,address,address)\":{\"details\":\"Claims winnings from a market\",\"params\":{\"collateralToken\":\"The address of the collateral token\",\"marketId\":\"The ID of the market\",\"outcomeIndex\":\"Index of the outcome to claim\",\"user\":\"The address of the user\"}},\"createMarket(address,uint256,uint256,address,bytes32,uint256)\":{\"details\":\"Creates a new prediction market\",\"params\":{\"collateralAmount\":\"The amount of collateral to be added to the market\",\"collateralToken\":\"The address of the collateral token\",\"fee\":\"The fee (in 10^18 format, where 1 = 100%)\",\"oracle\":\"The address of the oracle\",\"outcomeSlotCount\":\"The number of outcome slots\",\"questionId\":\"The question ID\"},\"returns\":{\"marketId\":\"The ID of the created market\"}},\"getMarketAddress(uint256)\":{\"details\":\"Gets market information\",\"params\":{\"marketId\":\"The ID of the market\"},\"returns\":{\"marketAddress\":\"The address of the market\"}},\"isMarketClosed(uint256)\":{\"details\":\"Checks if a market is closed\",\"params\":{\"marketId\":\"The ID of the market\"},\"returns\":{\"_0\":\"isMarketClosed True if the market is closed, false otherwise\"}},\"owner()\":{\"details\":\"Returns the address of the current owner.\"},\"proxiableUUID()\":{\"details\":\"Implementation of the ERC-1822 {proxiableUUID} function. This returns the storage slot used by the implementation. It is used to validate the implementation's compatibility when performing an upgrade. IMPORTANT: A proxy pointing at a proxiable contract should not be considered proxiable itself, because this risks bricking a proxy that upgrades to it, by delegating to itself until out of gas. Thus it is critical that this function revert if invoked through a proxy. This is guaranteed by the `notDelegated` modifier.\"},\"removeLiquidity(uint256,uint256)\":{\"details\":\"Removes liquidity from a market\",\"params\":{\"marketId\":\"The ID of the market\",\"sharesToBurn\":\"Amount of pool shares to burn\"}},\"renounceOwnership()\":{\"details\":\"Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner.\"},\"sellOutcomeTokens(uint256,uint256,uint256,uint256,address)\":{\"details\":\"Sells outcome tokens to a market\",\"params\":{\"marketId\":\"The ID of the market\",\"maxOutcomeTokensToSell\":\"Maximum amount of outcome tokens to sell\",\"outcomeIndex\":\"Index of the outcome to sell\",\"returnAmount\":\"Amount of collateral to receive back\",\"seller\":\"The address of the seller\"},\"returns\":{\"outcomeTokensSold\":\"Amount of outcome tokens sold\"}},\"supportsInterface(bytes4)\":{\"details\":\"Returns true if this contract implements the interface defined by `interfaceId`. See the corresponding https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[ERC section] to learn more about how these ids are created. This function call must use less than 30 000 gas.\"},\"transferOwnership(address)\":{\"details\":\"Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner.\"},\"upgradeToAndCall(address,bytes)\":{\"custom:oz-upgrades-unsafe-allow-reachable\":\"delegatecall\",\"details\":\"Upgrade the implementation of the proxy to `newImplementation`, and subsequently execute the function call encoded in `data`. Calls {_authorizeUpgrade}. Emits an {Upgraded} event.\"},\"withdrawMarketFees(uint256)\":{\"details\":\"Withdraws accumulated fees from a market\",\"params\":{\"marketId\":\"The ID of the market\"},\"returns\":{\"feeAmount\":\"Amount of fees withdrawn\"}}},\"title\":\"FPMMRouter\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol\":\"FPMMRouter\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/forge-std/src/console.sol\":{\"keccak256\":\"0x4bbf47eb762cef93729d6ef15e78789957147039b113e5d4df48e3d3fd16d0f5\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://af9e3a7c3d82fb5b10b57ca4d1a82f2acbef80c077f6f6ef0cc0187c7bfd9f57\",\"dweb:/ipfs/QmR9VzmnBDJpgiDP6CHT6truehukF9HpYvuP6kRiJbDwPP\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts-upgradeable/contracts/access/OwnableUpgradeable.sol\":{\"keccak256\":\"0xc163fcf9bb10138631a9ba5564df1fa25db9adff73bd9ee868a8ae1858fe093a\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://9706d43a0124053d9880f6e31a59f31bc0a6a3dc1acd66ce0a16e1111658c5f6\",\"dweb:/ipfs/QmUFmfowzkRwGtDu36cXV9SPTBHJ3n7dG9xQiK5B28jTf2\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts-upgradeable/contracts/proxy/utils/Initializable.sol\":{\"keccak256\":\"0xdb4d24ee2c087c391d587cd17adfe5b3f9d93b3110b1388c2ab6c7c0ad1dcd05\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://ab7b6d5b9e2b88176312967fe0f0e78f3d9a1422fa5e4b64e2440c35869b5d08\",\"dweb:/ipfs/QmXKYWWyzcLg1B2k7Sb1qkEXgLCYfXecR9wYW5obRzWP1Q\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts-upgradeable/contracts/proxy/utils/UUPSUpgradeable.sol\":{\"keccak256\":\"0x8f6939a81d8a91e250fbe164be88f82063dc2e1eb864b67ce18f4da20757340d\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://df1a462d7e8053d3865f58959fcdf341e19da95433877c2ae278968c6041bfac\",\"dweb:/ipfs/QmQTT5xLd4SjiK1vWNbi4JMv7DjaHf49HYcS25iEc4bdRo\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts-upgradeable/contracts/utils/ContextUpgradeable.sol\":{\"keccak256\":\"0xdbef5f0c787055227243a7318ef74c8a5a1108ca3a07f2b3a00ef67769e1e397\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://08e39f23d5b4692f9a40803e53a8156b72b4c1f9902a88cd65ba964db103dab9\",\"dweb:/ipfs/QmPKn6EYDgpga7KtpkA8wV2yJCYGMtc9K4LkJfhKX2RVSV\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/interfaces/IERC1155.sol\":{\"keccak256\":\"0x1528f3ef49ef2750b428564df007feb2d5c7a792bf79c6d125409c96322a4c00\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://663f59a9b1e3b1d831edeeb83590e8d9582d560c603e91327372502c64534bd6\",\"dweb:/ipfs/QmeGBrXcnomfBriPJEWXwSs1t2j9C4H7AhjuZVWHknSd6A\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/interfaces/IERC1967.sol\":{\"keccak256\":\"0xb25a4f11fa80c702bf5cd85adec90e6f6f507f32f4a8e6f5dbc31e8c10029486\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://6917f8a323e7811f041aecd4d9fd6e92455a6fba38a797ac6f6e208c7912b79d\",\"dweb:/ipfs/QmShuYv55wYHGi4EFkDB8QfF7ZCHoKk2efyz3AWY1ExSq7\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/interfaces/IERC20.sol\":{\"keccak256\":\"0xce41876e78d1badc0512229b4d14e4daf83bc1003d7f83978d18e0e56f965b9c\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://a2608291cb038b388d80b79a06b6118a42f7894ff67b7da10ec0dbbf5b2973ba\",\"dweb:/ipfs/QmWohqcBLbcxmA4eGPhZDXe5RYMMEEpFq22nfkaUMvTfw1\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/interfaces/draft-IERC1822.sol\":{\"keccak256\":\"0xc42facb5094f2f35f066a7155bda23545e39a3156faef3ddc00185544443ba7d\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://d3b36282ab029b46bd082619a308a2ea11c309967b9425b7b7a6eb0b0c1c3196\",\"dweb:/ipfs/QmP2YVfDB2FoREax3vJu7QhDnyYRMw52WPrCD4vdT2kuDA\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol\":{\"keccak256\":\"0x8decfa54cec979c824b044b8128cd91d713f72c71fd7dfa54974624d8c949898\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://271f914261a19d87117a777e0924ada545c16191ef9b00cc40b0134fc14ebc70\",\"dweb:/ipfs/QmdvVNWHGHQrGGPonZJs5NuzTevTjZRM2zayKrDJf7WBA2\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/proxy/beacon/IBeacon.sol\":{\"keccak256\":\"0xc59a78b07b44b2cf2e8ab4175fca91e8eca1eee2df7357b8d2a8833e5ea1f64c\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://5aa4f07e65444784c29cd7bfcc2341b34381e4e5b5da9f0c5bd00d7f430e66fa\",\"dweb:/ipfs/QmWRMh4Q9DpaU9GvsiXmDdoNYMyyece9if7hnfLz7uqzWM\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/token/ERC1155/IERC1155.sol\":{\"keccak256\":\"0x1d7a05b3219532ea5ece50a80cf390cac9109dc74e07763adfa463ab5a3af0dc\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://687e2ec572d0e63827bb0025b91f2246be4c938f830ef4b4c288ee2e3727d5ca\",\"dweb:/ipfs/QmZXWSAQ9ftVrqNEa5ZTpN4wxvzCgsSW12cgiSRkrLTpQ8\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/token/ERC1155/IERC1155Receiver.sol\":{\"keccak256\":\"0x61a23d601c2ab69dd726ac55058604cbda98e1d728ba31a51c379a3f9eeea715\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://d8cbb06152d82ebdd5ba1d33454e5759492040f309a82637c7e99c948a04fa20\",\"dweb:/ipfs/QmQQuLr6WSfLu97pMEh6XLefk99TSj9k5Qu1zXGPepwGiK\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol\":{\"keccak256\":\"0xe06a3f08a987af6ad2e1c1e774405d4fe08f1694b67517438b467cecf0da0ef7\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://df6f0c459663c9858b6cba2cda1d14a7d05a985bed6d2de72bd8e78c25ee79db\",\"dweb:/ipfs/QmeTTxZ7qVk9rjEv2R4CpCwdf8UMCcRqDNMvzNxHc3Fnn9\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/utils/Address.sol\":{\"keccak256\":\"0xaaa1d17c1129b127a4a401db2fbd72960e2671474be3d08cae71ccdc42f7624c\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://cb2f27cd3952aa667e198fba0d9b7bcec52fbb12c16f013c25fe6fb52b29cc0e\",\"dweb:/ipfs/QmeuohBFoeyDPZA9JNCTEDz3VBfBD4EABWuWXVhHAuEpKR\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/utils/Errors.sol\":{\"keccak256\":\"0x6afa713bfd42cf0f7656efa91201007ac465e42049d7de1d50753a373648c123\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://ba1d02f4847670a1b83dec9f7d37f0b0418d6043447b69f3a29a5f9efc547fcf\",\"dweb:/ipfs/QmQ7iH2keLNUKgq2xSWcRmuBE5eZ3F5whYAkAGzCNNoEWB\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol\":{\"keccak256\":\"0xcf74f855663ce2ae00ed8352666b7935f6cddea2932fdf2c3ecd30a9b1cd0e97\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://9f660b1f351b757dfe01438e59888f31f33ded3afcf5cb5b0d9bf9aa6f320a8b\",\"dweb:/ipfs/QmarDJ5hZEgBtCmmrVzEZWjub9769eD686jmzb2XpSU1cM\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/utils/introspection/IERC165.sol\":{\"keccak256\":\"0x79796192ec90263f21b464d5bc90b777a525971d3de8232be80d9c4f9fb353b8\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://f6fda447a62815e8064f47eff0dd1cf58d9207ad69b5d32280f8d7ed1d1e4621\",\"dweb:/ipfs/QmfDRc7pxfaXB2Dh9np5Uf29Na3pQ7tafRS684wd3GLjVL\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol\":{\"keccak256\":\"0x5740eb855f3983599a3d3f70c6c8f401b2f98a6ae4ed1bafe148dd61968caa1c\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://4bf97e6487505fe445c225d5212017de757ff94add60cdac6516c8aee9ee11fa\",\"dweb:/ipfs/QmNPgp997N1p8pZUDh2T2KTrBk9G9jdqyvHBiJkDmfcaR3\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IConditionalTokens.sol\":{\"keccak256\":\"0xdd135960a71b6d53766ccf201686d88e9faa55805af80a498793f61d4d00c277\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://29bdbf3b521c98238f211f13732c0117a165116bebca56b2ef83bcd9614c815b\",\"dweb:/ipfs/QmTnfoPyeijd67BpHm3iKukmbxCbkkjx36XFfHGr8rLUZG\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouter.sol\":{\"keccak256\":\"0xd8cb2e6243a47d7ccee2d97e462344ee83d20f21d2892079802cefada1eebfdc\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://cc91f41262549d9608c704213abefe85e0d8420b7e22522c6caeac43aecc582e\",\"dweb:/ipfs/QmWVgDPaksVjvz2YQKn4eHvy45xTg6e1aoNm3PTfio2JuA\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFixedProductMarketMaker.sol\":{\"keccak256\":\"0x0981d8d92461e820073bc72d0e1de6766ca60f1126f50417dee93b03f6e2a923\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://1afd552e86cd3cb1430286095c00d11ead871dc6ef7755b8771210096b08e7cd\",\"dweb:/ipfs/QmbZp5Ea7LTEuRUMN8z41F8owXtTEygyF6A8vsNpqDGBW2\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFixedProductMarketMakerFactory.sol\":{\"keccak256\":\"0x2df80781742112e79986f558ed040ec66ac386c771be1b879dc5fc1f23be821a\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://7daebac87a20bdda0d670642b4876eed3f1debe482af6d52056fefe8b2184f13\",\"dweb:/ipfs/QmVmk7cA1Yejc3jpda74JiPaDwe81vdbfav2MEmF1dRC5S\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IRewarder.sol\":{\"keccak256\":\"0x228a835bf1f524ec4b07766804a820785c3a2a4f09c0b72a0be9179a146d8b70\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://5eb25b58fb0933b40004dc0c49bf0726b38b99ab4e626b4bc676de76ea369554\",\"dweb:/ipfs/QmVSx3oz7u4NNs3H8TTh8pd7dg1aEvJPgzvHnNyTpo5vFw\"]}},\"version\":1}",
+                "metadata": "{\"compiler\":{\"version\":\"0.8.27+commit.40a35a09\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"}],\"name\":\"AddressEmptyCode\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"AddressToRemoveNotFound\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ConditionNotResolved\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"implementation\",\"type\":\"address\"}],\"name\":\"ERC1967InvalidImplementation\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ERC1967NonPayable\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FailedCall\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidDistributionHintLength\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidDistributionHintSum\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidInitialization\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOutcomeIndex\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOutcomeSlotCount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidQuestionId\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketAlreadyClosed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketDoesNotExist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketNotClosed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInWhitelist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInitializing\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"OwnableInvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"OwnableUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"SlippageTooHigh\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"UUPSUnauthorizedCallContext\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"slot\",\"type\":\"bytes32\"}],\"name\":\"UUPSUnsupportedProxiableUUID\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAmount\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"version\",\"type\":\"uint64\"}],\"name\":\"Initialized\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"sharesMinted\",\"type\":\"uint256\"}],\"name\":\"LiquidityAdded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"sharesRemoved\",\"type\":\"uint256\"}],\"name\":\"LiquidityRemoved\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"timestamp\",\"type\":\"uint256\"}],\"name\":\"MarketClosed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"market\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes32[]\",\"name\":\"conditionIds\",\"type\":\"bytes32[]\"}],\"name\":\"MarketCreated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"collateralAmount\",\"type\":\"uint256\"}],\"name\":\"RewardsClaimed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"investment\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"tokensBought\",\"type\":\"uint256\"}],\"name\":\"TokensBought\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"tokensSold\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"returnAmount\",\"type\":\"uint256\"}],\"name\":\"TokensSold\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"implementation\",\"type\":\"address\"}],\"name\":\"Upgraded\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"POINTS_ADDRESS\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REWARDER\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REWARDER_CONTRACT\",\"outputs\":[{\"internalType\":\"contract IRewarder\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"UPGRADE_INTERFACE_VERSION\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"fundingAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"distributionHint\",\"type\":\"uint256[]\"},{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"}],\"name\":\"addLiquidity\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"sharesMinted\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"adminAddress\",\"type\":\"address\"}],\"name\":\"addToWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"investmentAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"minOutcomeTokensToBuy\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"buyer\",\"type\":\"address\"}],\"name\":\"buyOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"outcomeTokensBought\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"calculateSharesBuyAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"claimRewards\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"questionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"closeMarket\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"collateralAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"oracle\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"questionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"outcomeSlotCount\",\"type\":\"uint256\"}],\"name\":\"createMarket\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getMarketAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"marketAddress\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256[]\",\"name\":\"marketIds\",\"type\":\"uint256[]\"}],\"name\":\"getOutcomePrices\",\"outputs\":[{\"components\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"prices\",\"type\":\"uint256[]\"}],\"internalType\":\"struct IFPMMRouterV2.MarketPrices[]\",\"name\":\"marketPrices\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getOutcomePrices\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getPositionIds\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"positionIds\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_owner\",\"type\":\"address\"}],\"name\":\"initialize\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"isMarketClosed\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"marketConditionIds\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"marketCount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"marketPositionIds\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"marketStructs\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"marketAddress\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"bool\",\"name\":\"isClosed\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"markets\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"},{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"},{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"onERC1155BatchReceived\",\"outputs\":[{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"onERC1155Received\",\"outputs\":[{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"proxiableUUID\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"removeFromWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"sharesToBurn\",\"type\":\"uint256\"}],\"name\":\"removeLiquidity\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"returnAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"maxOutcomeTokensToSell\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"seller\",\"type\":\"address\"}],\"name\":\"sellOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"outcomeTokensSold\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"}],\"name\":\"supportsInterface\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newImplementation\",\"type\":\"address\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"upgradeToAndCall\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"whitelist\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"withdrawMarketFees\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"feeAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"details\":\"A helper contract to simplify interaction with FixedProductMarketMaker\",\"errors\":{\"AddressEmptyCode(address)\":[{\"details\":\"There's no code at `target` (it is not a contract).\"}],\"ERC1967InvalidImplementation(address)\":[{\"details\":\"The `implementation` of the proxy is invalid.\"}],\"ERC1967NonPayable()\":[{\"details\":\"An upgrade function sees `msg.value > 0` that may be lost.\"}],\"FailedCall()\":[{\"details\":\"A call to an address target failed. The target may have reverted.\"}],\"InvalidInitialization()\":[{\"details\":\"The contract is already initialized.\"}],\"NotInitializing()\":[{\"details\":\"The contract is not initializing.\"}],\"OwnableInvalidOwner(address)\":[{\"details\":\"The owner is not a valid owner account. (eg. `address(0)`)\"}],\"OwnableUnauthorizedAccount(address)\":[{\"details\":\"The caller account is not authorized to perform an operation.\"}],\"UUPSUnauthorizedCallContext()\":[{\"details\":\"The call is from an unauthorized context.\"}],\"UUPSUnsupportedProxiableUUID(bytes32)\":[{\"details\":\"The storage `slot` is unsupported as a UUID.\"}]},\"events\":{\"Initialized(uint64)\":{\"details\":\"Triggered when the contract has been initialized or reinitialized.\"},\"Upgraded(address)\":{\"details\":\"Emitted when the implementation is upgraded.\"}},\"kind\":\"dev\",\"methods\":{\"addLiquidity(uint256,uint256,uint256[],address)\":{\"details\":\"Adds liquidity to a market\",\"params\":{\"collateralToken\":\"The address of the collateral token\",\"distributionHint\":\"Initial distribution hint (only needed for first funding)\",\"fundingAmount\":\"Amount of collateral tokens to add\",\"marketId\":\"The ID of the market\"},\"returns\":{\"sharesMinted\":\"Amount of shares minted\"}},\"buyOutcomeTokens(uint256,uint256,uint256,uint256,address)\":{\"details\":\"Buys outcome tokens from a market\",\"params\":{\"buyer\":\"The address of the buyer\",\"investmentAmount\":\"Amount of collateral to invest\",\"marketId\":\"The ID of the market\",\"minOutcomeTokensToBuy\":\"Minimum acceptable amount of outcome tokens\",\"outcomeIndex\":\"Index of the outcome to buy\"},\"returns\":{\"outcomeTokensBought\":\"Amount of outcome tokens bought\"}},\"claimRewards(uint256,uint256,address,address)\":{\"details\":\"Claims winnings from a market\",\"params\":{\"collateralToken\":\"The address of the collateral token\",\"marketId\":\"The ID of the market\",\"outcomeIndex\":\"Index of the outcome to claim\",\"user\":\"The address of the user\"}},\"createMarket(address,uint256,uint256,address,bytes32,uint256)\":{\"details\":\"Creates a new prediction market\",\"params\":{\"collateralAmount\":\"The amount of collateral to be added to the market\",\"collateralToken\":\"The address of the collateral token\",\"fee\":\"The fee (in 10^18 format, where 1 = 100%)\",\"oracle\":\"The address of the oracle\",\"outcomeSlotCount\":\"The number of outcome slots\",\"questionId\":\"The question ID\"},\"returns\":{\"marketId\":\"The ID of the created market\"}},\"getMarketAddress(uint256)\":{\"details\":\"Gets market information\",\"params\":{\"marketId\":\"The ID of the market\"},\"returns\":{\"marketAddress\":\"The address of the market\"}},\"isMarketClosed(uint256)\":{\"details\":\"Checks if a market is closed\",\"params\":{\"marketId\":\"The ID of the market\"},\"returns\":{\"_0\":\"isMarketClosed True if the market is closed, false otherwise\"}},\"owner()\":{\"details\":\"Returns the address of the current owner.\"},\"proxiableUUID()\":{\"details\":\"Implementation of the ERC-1822 {proxiableUUID} function. This returns the storage slot used by the implementation. It is used to validate the implementation's compatibility when performing an upgrade. IMPORTANT: A proxy pointing at a proxiable contract should not be considered proxiable itself, because this risks bricking a proxy that upgrades to it, by delegating to itself until out of gas. Thus it is critical that this function revert if invoked through a proxy. This is guaranteed by the `notDelegated` modifier.\"},\"removeLiquidity(uint256,uint256)\":{\"details\":\"Removes liquidity from a market\",\"params\":{\"marketId\":\"The ID of the market\",\"sharesToBurn\":\"Amount of pool shares to burn\"}},\"renounceOwnership()\":{\"details\":\"Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner.\"},\"sellOutcomeTokens(uint256,uint256,uint256,uint256,address)\":{\"details\":\"Sells outcome tokens to a market\",\"params\":{\"marketId\":\"The ID of the market\",\"maxOutcomeTokensToSell\":\"Maximum amount of outcome tokens to sell\",\"outcomeIndex\":\"Index of the outcome to sell\",\"returnAmount\":\"Amount of collateral to receive back\",\"seller\":\"The address of the seller\"},\"returns\":{\"outcomeTokensSold\":\"Amount of outcome tokens sold\"}},\"supportsInterface(bytes4)\":{\"details\":\"Returns true if this contract implements the interface defined by `interfaceId`. See the corresponding https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[ERC section] to learn more about how these ids are created. This function call must use less than 30 000 gas.\"},\"transferOwnership(address)\":{\"details\":\"Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner.\"},\"upgradeToAndCall(address,bytes)\":{\"custom:oz-upgrades-unsafe-allow-reachable\":\"delegatecall\",\"details\":\"Upgrade the implementation of the proxy to `newImplementation`, and subsequently execute the function call encoded in `data`. Calls {_authorizeUpgrade}. Emits an {Upgraded} event.\"},\"withdrawMarketFees(uint256)\":{\"details\":\"Withdraws accumulated fees from a market\",\"params\":{\"marketId\":\"The ID of the market\"},\"returns\":{\"feeAmount\":\"Amount of fees withdrawn\"}}},\"title\":\"FPMMRouterV2\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol\":\"FPMMRouterV2\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/forge-std/src/console.sol\":{\"keccak256\":\"0x4bbf47eb762cef93729d6ef15e78789957147039b113e5d4df48e3d3fd16d0f5\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://af9e3a7c3d82fb5b10b57ca4d1a82f2acbef80c077f6f6ef0cc0187c7bfd9f57\",\"dweb:/ipfs/QmR9VzmnBDJpgiDP6CHT6truehukF9HpYvuP6kRiJbDwPP\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts-upgradeable/contracts/access/OwnableUpgradeable.sol\":{\"keccak256\":\"0xc163fcf9bb10138631a9ba5564df1fa25db9adff73bd9ee868a8ae1858fe093a\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://9706d43a0124053d9880f6e31a59f31bc0a6a3dc1acd66ce0a16e1111658c5f6\",\"dweb:/ipfs/QmUFmfowzkRwGtDu36cXV9SPTBHJ3n7dG9xQiK5B28jTf2\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts-upgradeable/contracts/proxy/utils/Initializable.sol\":{\"keccak256\":\"0xdb4d24ee2c087c391d587cd17adfe5b3f9d93b3110b1388c2ab6c7c0ad1dcd05\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://ab7b6d5b9e2b88176312967fe0f0e78f3d9a1422fa5e4b64e2440c35869b5d08\",\"dweb:/ipfs/QmXKYWWyzcLg1B2k7Sb1qkEXgLCYfXecR9wYW5obRzWP1Q\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts-upgradeable/contracts/proxy/utils/UUPSUpgradeable.sol\":{\"keccak256\":\"0x8f6939a81d8a91e250fbe164be88f82063dc2e1eb864b67ce18f4da20757340d\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://df1a462d7e8053d3865f58959fcdf341e19da95433877c2ae278968c6041bfac\",\"dweb:/ipfs/QmQTT5xLd4SjiK1vWNbi4JMv7DjaHf49HYcS25iEc4bdRo\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts-upgradeable/contracts/utils/ContextUpgradeable.sol\":{\"keccak256\":\"0xdbef5f0c787055227243a7318ef74c8a5a1108ca3a07f2b3a00ef67769e1e397\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://08e39f23d5b4692f9a40803e53a8156b72b4c1f9902a88cd65ba964db103dab9\",\"dweb:/ipfs/QmPKn6EYDgpga7KtpkA8wV2yJCYGMtc9K4LkJfhKX2RVSV\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/interfaces/IERC1155.sol\":{\"keccak256\":\"0x1528f3ef49ef2750b428564df007feb2d5c7a792bf79c6d125409c96322a4c00\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://663f59a9b1e3b1d831edeeb83590e8d9582d560c603e91327372502c64534bd6\",\"dweb:/ipfs/QmeGBrXcnomfBriPJEWXwSs1t2j9C4H7AhjuZVWHknSd6A\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/interfaces/IERC1967.sol\":{\"keccak256\":\"0xb25a4f11fa80c702bf5cd85adec90e6f6f507f32f4a8e6f5dbc31e8c10029486\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://6917f8a323e7811f041aecd4d9fd6e92455a6fba38a797ac6f6e208c7912b79d\",\"dweb:/ipfs/QmShuYv55wYHGi4EFkDB8QfF7ZCHoKk2efyz3AWY1ExSq7\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/interfaces/IERC20.sol\":{\"keccak256\":\"0xce41876e78d1badc0512229b4d14e4daf83bc1003d7f83978d18e0e56f965b9c\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://a2608291cb038b388d80b79a06b6118a42f7894ff67b7da10ec0dbbf5b2973ba\",\"dweb:/ipfs/QmWohqcBLbcxmA4eGPhZDXe5RYMMEEpFq22nfkaUMvTfw1\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/interfaces/draft-IERC1822.sol\":{\"keccak256\":\"0xc42facb5094f2f35f066a7155bda23545e39a3156faef3ddc00185544443ba7d\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://d3b36282ab029b46bd082619a308a2ea11c309967b9425b7b7a6eb0b0c1c3196\",\"dweb:/ipfs/QmP2YVfDB2FoREax3vJu7QhDnyYRMw52WPrCD4vdT2kuDA\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol\":{\"keccak256\":\"0x8decfa54cec979c824b044b8128cd91d713f72c71fd7dfa54974624d8c949898\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://271f914261a19d87117a777e0924ada545c16191ef9b00cc40b0134fc14ebc70\",\"dweb:/ipfs/QmdvVNWHGHQrGGPonZJs5NuzTevTjZRM2zayKrDJf7WBA2\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/proxy/beacon/IBeacon.sol\":{\"keccak256\":\"0xc59a78b07b44b2cf2e8ab4175fca91e8eca1eee2df7357b8d2a8833e5ea1f64c\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://5aa4f07e65444784c29cd7bfcc2341b34381e4e5b5da9f0c5bd00d7f430e66fa\",\"dweb:/ipfs/QmWRMh4Q9DpaU9GvsiXmDdoNYMyyece9if7hnfLz7uqzWM\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/token/ERC1155/IERC1155.sol\":{\"keccak256\":\"0x1d7a05b3219532ea5ece50a80cf390cac9109dc74e07763adfa463ab5a3af0dc\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://687e2ec572d0e63827bb0025b91f2246be4c938f830ef4b4c288ee2e3727d5ca\",\"dweb:/ipfs/QmZXWSAQ9ftVrqNEa5ZTpN4wxvzCgsSW12cgiSRkrLTpQ8\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/token/ERC1155/IERC1155Receiver.sol\":{\"keccak256\":\"0x61a23d601c2ab69dd726ac55058604cbda98e1d728ba31a51c379a3f9eeea715\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://d8cbb06152d82ebdd5ba1d33454e5759492040f309a82637c7e99c948a04fa20\",\"dweb:/ipfs/QmQQuLr6WSfLu97pMEh6XLefk99TSj9k5Qu1zXGPepwGiK\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol\":{\"keccak256\":\"0xe06a3f08a987af6ad2e1c1e774405d4fe08f1694b67517438b467cecf0da0ef7\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://df6f0c459663c9858b6cba2cda1d14a7d05a985bed6d2de72bd8e78c25ee79db\",\"dweb:/ipfs/QmeTTxZ7qVk9rjEv2R4CpCwdf8UMCcRqDNMvzNxHc3Fnn9\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/utils/Address.sol\":{\"keccak256\":\"0xaaa1d17c1129b127a4a401db2fbd72960e2671474be3d08cae71ccdc42f7624c\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://cb2f27cd3952aa667e198fba0d9b7bcec52fbb12c16f013c25fe6fb52b29cc0e\",\"dweb:/ipfs/QmeuohBFoeyDPZA9JNCTEDz3VBfBD4EABWuWXVhHAuEpKR\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/utils/Errors.sol\":{\"keccak256\":\"0x6afa713bfd42cf0f7656efa91201007ac465e42049d7de1d50753a373648c123\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://ba1d02f4847670a1b83dec9f7d37f0b0418d6043447b69f3a29a5f9efc547fcf\",\"dweb:/ipfs/QmQ7iH2keLNUKgq2xSWcRmuBE5eZ3F5whYAkAGzCNNoEWB\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol\":{\"keccak256\":\"0xcf74f855663ce2ae00ed8352666b7935f6cddea2932fdf2c3ecd30a9b1cd0e97\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://9f660b1f351b757dfe01438e59888f31f33ded3afcf5cb5b0d9bf9aa6f320a8b\",\"dweb:/ipfs/QmarDJ5hZEgBtCmmrVzEZWjub9769eD686jmzb2XpSU1cM\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/lib/openzeppelin-contracts/contracts/utils/introspection/IERC165.sol\":{\"keccak256\":\"0x79796192ec90263f21b464d5bc90b777a525971d3de8232be80d9c4f9fb353b8\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://f6fda447a62815e8064f47eff0dd1cf58d9207ad69b5d32280f8d7ed1d1e4621\",\"dweb:/ipfs/QmfDRc7pxfaXB2Dh9np5Uf29Na3pQ7tafRS684wd3GLjVL\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol\":{\"keccak256\":\"0x5740eb855f3983599a3d3f70c6c8f401b2f98a6ae4ed1bafe148dd61968caa1c\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://4bf97e6487505fe445c225d5212017de757ff94add60cdac6516c8aee9ee11fa\",\"dweb:/ipfs/QmNPgp997N1p8pZUDh2T2KTrBk9G9jdqyvHBiJkDmfcaR3\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IConditionalTokens.sol\":{\"keccak256\":\"0xdd135960a71b6d53766ccf201686d88e9faa55805af80a498793f61d4d00c277\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://29bdbf3b521c98238f211f13732c0117a165116bebca56b2ef83bcd9614c815b\",\"dweb:/ipfs/QmTnfoPyeijd67BpHm3iKukmbxCbkkjx36XFfHGr8rLUZG\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouterV2.sol\":{\"keccak256\":\"0xd8cb2e6243a47d7ccee2d97e462344ee83d20f21d2892079802cefada1eebfdc\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://cc91f41262549d9608c704213abefe85e0d8420b7e22522c6caeac43aecc582e\",\"dweb:/ipfs/QmWVgDPaksVjvz2YQKn4eHvy45xTg6e1aoNm3PTfio2JuA\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFixedProductMarketMaker.sol\":{\"keccak256\":\"0x0981d8d92461e820073bc72d0e1de6766ca60f1126f50417dee93b03f6e2a923\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://1afd552e86cd3cb1430286095c00d11ead871dc6ef7755b8771210096b08e7cd\",\"dweb:/ipfs/QmbZp5Ea7LTEuRUMN8z41F8owXtTEygyF6A8vsNpqDGBW2\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFixedProductMarketMakerFactory.sol\":{\"keccak256\":\"0x2df80781742112e79986f558ed040ec66ac386c771be1b879dc5fc1f23be821a\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://7daebac87a20bdda0d670642b4876eed3f1debe482af6d52056fefe8b2184f13\",\"dweb:/ipfs/QmVmk7cA1Yejc3jpda74JiPaDwe81vdbfav2MEmF1dRC5S\"]},\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IRewarder.sol\":{\"keccak256\":\"0x228a835bf1f524ec4b07766804a820785c3a2a4f09c0b72a0be9179a146d8b70\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://5eb25b58fb0933b40004dc0c49bf0726b38b99ab4e626b4bc676de76ea369554\",\"dweb:/ipfs/QmVSx3oz7u4NNs3H8TTh8pd7dg1aEvJPgzvHnNyTpo5vFw\"]}},\"version\":1}",
                 "storageLayout": {
                     "storage": [
                         {
                             "astId": 9860,
-                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                             "label": "markets",
                             "offset": 0,
                             "slot": "0",
@@ -4222,7 +4222,7 @@
                         },
                         {
                             "astId": 9865,
-                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                             "label": "marketPositionIds",
                             "offset": 0,
                             "slot": "1",
@@ -4230,7 +4230,7 @@
                         },
                         {
                             "astId": 9870,
-                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                             "label": "marketConditionIds",
                             "offset": 0,
                             "slot": "2",
@@ -4238,7 +4238,7 @@
                         },
                         {
                             "astId": 9875,
-                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                             "label": "marketStructs",
                             "offset": 0,
                             "slot": "3",
@@ -4246,7 +4246,7 @@
                         },
                         {
                             "astId": 9877,
-                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                             "label": "marketCount",
                             "offset": 0,
                             "slot": "4",
@@ -4254,7 +4254,7 @@
                         },
                         {
                             "astId": 9880,
-                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                            "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                             "label": "whitelist",
                             "offset": 0,
                             "slot": "5",
@@ -4319,17 +4319,17 @@
                         "t_mapping(t_uint256,t_struct(Market)12067_storage)": {
                             "encoding": "mapping",
                             "key": "t_uint256",
-                            "label": "mapping(uint256 => struct IFPMMRouter.Market)",
+                            "label": "mapping(uint256 => struct IFPMMRouterV2.Market)",
                             "numberOfBytes": "32",
                             "value": "t_struct(Market)12067_storage"
                         },
                         "t_struct(Market)12067_storage": {
                             "encoding": "inplace",
-                            "label": "struct IFPMMRouter.Market",
+                            "label": "struct IFPMMRouterV2.Market",
                             "members": [
                                 {
                                     "astId": 12053,
-                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                                     "label": "marketAddress",
                                     "offset": 0,
                                     "slot": "0",
@@ -4337,7 +4337,7 @@
                                 },
                                 {
                                     "astId": 12055,
-                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                                     "label": "marketId",
                                     "offset": 0,
                                     "slot": "1",
@@ -4345,7 +4345,7 @@
                                 },
                                 {
                                     "astId": 12058,
-                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                                     "label": "positionIds",
                                     "offset": 0,
                                     "slot": "2",
@@ -4353,7 +4353,7 @@
                                 },
                                 {
                                     "astId": 12061,
-                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                                     "label": "conditionIds",
                                     "offset": 0,
                                     "slot": "3",
@@ -4361,7 +4361,7 @@
                                 },
                                 {
                                     "astId": 12064,
-                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                                     "label": "users",
                                     "offset": 0,
                                     "slot": "4",
@@ -4369,7 +4369,7 @@
                                 },
                                 {
                                     "astId": 12066,
-                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol:FPMMRouter",
+                                    "contract": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol:FPMMRouterV2",
                                     "label": "isClosed",
                                     "offset": 0,
                                     "slot": "5",
@@ -4985,8 +4985,8 @@
                 }
             }
         },
-        "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouter.sol": {
-            "IFPMMRouter": {
+        "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouterV2.sol": {
+            "IFPMMRouterV2": {
                 "abi": [
                     {
                         "inputs": [],
@@ -5491,7 +5491,7 @@
                                         "type": "uint256[]"
                                     }
                                 ],
-                                "internalType": "struct IFPMMRouter.MarketPrices[]",
+                                "internalType": "struct IFPMMRouterV2.MarketPrices[]",
                                 "name": "marketPrices",
                                 "type": "tuple[]"
                             }
@@ -5649,7 +5649,7 @@
                         "withdrawMarketFees(uint256)": "61568abb"
                     }
                 },
-                "metadata": "{\"compiler\":{\"version\":\"0.8.27+commit.40a35a09\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"name\":\"AddressToRemoveNotFound\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ConditionNotResolved\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidDistributionHintLength\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidDistributionHintSum\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOutcomeIndex\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOutcomeSlotCount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidQuestionId\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketAlreadyClosed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketDoesNotExist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketNotClosed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInWhitelist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"SlippageTooHigh\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAmount\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"sharesMinted\",\"type\":\"uint256\"}],\"name\":\"LiquidityAdded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"sharesRemoved\",\"type\":\"uint256\"}],\"name\":\"LiquidityRemoved\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"timestamp\",\"type\":\"uint256\"}],\"name\":\"MarketClosed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"market\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes32[]\",\"name\":\"conditionIds\",\"type\":\"bytes32[]\"}],\"name\":\"MarketCreated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"collateralAmount\",\"type\":\"uint256\"}],\"name\":\"RewardsClaimed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"investment\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"tokensBought\",\"type\":\"uint256\"}],\"name\":\"TokensBought\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"tokensSold\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"returnAmount\",\"type\":\"uint256\"}],\"name\":\"TokensSold\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"fundingAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"distributionHint\",\"type\":\"uint256[]\"},{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"}],\"name\":\"addLiquidity\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"sharesMinted\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"addToWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"investmentAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"minOutcomeTokensToBuy\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"buyer\",\"type\":\"address\"}],\"name\":\"buyOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"outcomeTokensBought\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"calculateSharesBuyAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"claimRewards\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"questionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"closeMarket\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"collateralAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"oracle\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"questionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"outcomeSlotCount\",\"type\":\"uint256\"}],\"name\":\"createMarket\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getMarketAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"marketAddress\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256[]\",\"name\":\"marketIds\",\"type\":\"uint256[]\"}],\"name\":\"getOutcomePrices\",\"outputs\":[{\"components\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"prices\",\"type\":\"uint256[]\"}],\"internalType\":\"struct IFPMMRouter.MarketPrices[]\",\"name\":\"marketPrices\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getOutcomePrices\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"removeFromWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"sharesToBurn\",\"type\":\"uint256\"}],\"name\":\"removeLiquidity\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"returnAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"maxOutcomeTokensToSell\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"seller\",\"type\":\"address\"}],\"name\":\"sellOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"outcomeTokensSold\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"withdrawMarketFees\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"feeAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouter.sol\":\"IFPMMRouter\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouter.sol\":{\"keccak256\":\"0xd8cb2e6243a47d7ccee2d97e462344ee83d20f21d2892079802cefada1eebfdc\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://cc91f41262549d9608c704213abefe85e0d8420b7e22522c6caeac43aecc582e\",\"dweb:/ipfs/QmWVgDPaksVjvz2YQKn4eHvy45xTg6e1aoNm3PTfio2JuA\"]}},\"version\":1}",
+                "metadata": "{\"compiler\":{\"version\":\"0.8.27+commit.40a35a09\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"name\":\"AddressToRemoveNotFound\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ConditionNotResolved\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidDistributionHintLength\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidDistributionHintSum\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOutcomeIndex\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidOutcomeSlotCount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidQuestionId\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketAlreadyClosed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketDoesNotExist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MarketNotClosed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInWhitelist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"SlippageTooHigh\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAmount\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"sharesMinted\",\"type\":\"uint256\"}],\"name\":\"LiquidityAdded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"sharesRemoved\",\"type\":\"uint256\"}],\"name\":\"LiquidityRemoved\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"timestamp\",\"type\":\"uint256\"}],\"name\":\"MarketClosed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"market\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes32[]\",\"name\":\"conditionIds\",\"type\":\"bytes32[]\"}],\"name\":\"MarketCreated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"collateralAmount\",\"type\":\"uint256\"}],\"name\":\"RewardsClaimed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"investment\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"tokensBought\",\"type\":\"uint256\"}],\"name\":\"TokensBought\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"tokensSold\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"returnAmount\",\"type\":\"uint256\"}],\"name\":\"TokensSold\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"fundingAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"distributionHint\",\"type\":\"uint256[]\"},{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"}],\"name\":\"addLiquidity\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"sharesMinted\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"addToWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"investmentAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"minOutcomeTokensToBuy\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"buyer\",\"type\":\"address\"}],\"name\":\"buyOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"outcomeTokensBought\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"calculateSharesBuyAmount\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"claimRewards\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"questionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"closeMarket\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"collateralToken\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"collateralAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"fee\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"oracle\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"questionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"outcomeSlotCount\",\"type\":\"uint256\"}],\"name\":\"createMarket\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getMarketAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"marketAddress\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256[]\",\"name\":\"marketIds\",\"type\":\"uint256[]\"}],\"name\":\"getOutcomePrices\",\"outputs\":[{\"components\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256[]\",\"name\":\"prices\",\"type\":\"uint256[]\"}],\"internalType\":\"struct IFPMMRouterV2.MarketPrices[]\",\"name\":\"marketPrices\",\"type\":\"tuple[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getOutcomePrices\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"removeFromWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"sharesToBurn\",\"type\":\"uint256\"}],\"name\":\"removeLiquidity\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"returnAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeIndex\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"maxOutcomeTokensToSell\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"seller\",\"type\":\"address\"}],\"name\":\"sellOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"outcomeTokensSold\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"withdrawMarketFees\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"feeAmount\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouterV2.sol\":\"IFPMMRouterV2\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouterV2.sol\":{\"keccak256\":\"0xd8cb2e6243a47d7ccee2d97e462344ee83d20f21d2892079802cefada1eebfdc\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://cc91f41262549d9608c704213abefe85e0d8420b7e22522c6caeac43aecc582e\",\"dweb:/ipfs/QmWVgDPaksVjvz2YQKn4eHvy45xTg6e1aoNm3PTfio2JuA\"]}},\"version\":1}",
                 "storageLayout": {
                     "storage": [],
                     "types": null
@@ -6740,7 +6740,7 @@
                                 "type": "address"
                             }
                         ],
-                        "name": "setConditionalTokensAddress",
+                        "name": "setConditionalTokens",
                         "outputs": [],
                         "stateMutability": "nonpayable",
                         "type": "function"
@@ -6872,7 +6872,7 @@
                         "removeFromWhitelist(address)": "8ab1d681",
                         "router()": "f887ea40",
                         "setBaseReward(uint256)": "0373a23a",
-                        "setConditionalTokensAddress(address)": "0567a987",
+                        "setConditionalTokens(address)": "0567a987",
                         "setDailyBonus(uint256)": "63b9d30f",
                         "setMaxStreak(uint256)": "776ff26d",
                         "setRouterAddress(address)": "41cb87fc",
@@ -6881,7 +6881,7 @@
                         "withdrawToUserBalance(address,uint256)": "d5d8136c"
                     }
                 },
-                "metadata": "{\"compiler\":{\"version\":\"0.8.27+commit.40a35a09\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"name\":\"AddressToRemoveNotFound\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FailedToDeposit\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InsufficientBalance\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInWhitelist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"TimeNotElapsed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAmount\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"timestamp\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"ClaimDailyReward\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"DecreaseBalancesOnBuy\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"DecreaseUserBalance\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Deposit\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"IncreaseBalancesOnSell\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"IncreaseUserBalance\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"addressUser\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Withdraw\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"addressUser\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"WithdrawToUserBalance\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"adminAddress\",\"type\":\"address\"}],\"name\":\"addToWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"claimDailyReward\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"conditionalTokens\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokensAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokenIndex\",\"type\":\"uint256\"}],\"name\":\"decreaseBalancesOnBuy\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"decreaseUserBalance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"deposit\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getUserMarketOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"marketBalances\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokensAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokenIndex\",\"type\":\"uint256\"}],\"name\":\"increaseBalancesOnSell\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"increaseUserBalance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"deleteUser\",\"type\":\"address\"}],\"name\":\"removeFromWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"router\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_baseReward\",\"type\":\"uint256\"}],\"name\":\"setBaseReward\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_conditionalTokens\",\"type\":\"address\"}],\"name\":\"setConditionalTokensAddress\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_dailyBonus\",\"type\":\"uint256\"}],\"name\":\"setDailyBonus\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_maxStreak\",\"type\":\"uint256\"}],\"name\":\"setMaxStreak\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_router\",\"type\":\"address\"}],\"name\":\"setRouterAddress\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"positionId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokensAmount\",\"type\":\"uint256\"}],\"name\":\"transferOutcomeTokens\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"withdraw\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"withdrawToUserBalance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IRewarder.sol\":\"IRewarder\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IRewarder.sol\":{\"keccak256\":\"0x228a835bf1f524ec4b07766804a820785c3a2a4f09c0b72a0be9179a146d8b70\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://5eb25b58fb0933b40004dc0c49bf0726b38b99ab4e626b4bc676de76ea369554\",\"dweb:/ipfs/QmVSx3oz7u4NNs3H8TTh8pd7dg1aEvJPgzvHnNyTpo5vFw\"]}},\"version\":1}",
+                "metadata": "{\"compiler\":{\"version\":\"0.8.27+commit.40a35a09\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"name\":\"AddressToRemoveNotFound\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FailedToDeposit\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InsufficientBalance\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInWhitelist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"TimeNotElapsed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ZeroAmount\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"timestamp\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"ClaimDailyReward\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"DecreaseBalancesOnBuy\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"DecreaseUserBalance\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Deposit\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"IncreaseBalancesOnSell\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"IncreaseUserBalance\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"addressUser\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Withdraw\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"addressUser\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"WithdrawToUserBalance\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"adminAddress\",\"type\":\"address\"}],\"name\":\"addToWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"claimDailyReward\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"conditionalTokens\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokensAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokenIndex\",\"type\":\"uint256\"}],\"name\":\"decreaseBalancesOnBuy\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"decreaseUserBalance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"deposit\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"}],\"name\":\"getUserMarketOutcomeTokens\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"marketBalances\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokensAmount\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"marketId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokenIndex\",\"type\":\"uint256\"}],\"name\":\"increaseBalancesOnSell\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"increaseUserBalance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"deleteUser\",\"type\":\"address\"}],\"name\":\"removeFromWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"router\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_baseReward\",\"type\":\"uint256\"}],\"name\":\"setBaseReward\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_conditionalTokens\",\"type\":\"address\"}],\"name\":\"setConditionalTokens\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_dailyBonus\",\"type\":\"uint256\"}],\"name\":\"setDailyBonus\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"_maxStreak\",\"type\":\"uint256\"}],\"name\":\"setMaxStreak\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_router\",\"type\":\"address\"}],\"name\":\"setRouterAddress\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"positionId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"outcomeTokensAmount\",\"type\":\"uint256\"}],\"name\":\"transferOutcomeTokens\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"withdraw\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"withdrawToUserBalance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IRewarder.sol\":\"IRewarder\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IRewarder.sol\":{\"keccak256\":\"0x228a835bf1f524ec4b07766804a820785c3a2a4f09c0b72a0be9179a146d8b70\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://5eb25b58fb0933b40004dc0c49bf0726b38b99ab4e626b4bc676de76ea369554\",\"dweb:/ipfs/QmVSx3oz7u4NNs3H8TTh8pd7dg1aEvJPgzvHnNyTpo5vFw\"]}},\"version\":1}",
                 "storageLayout": {
                     "storage": [],
                     "types": null
@@ -138760,9 +138760,9 @@
             },
             "id": 17
         },
-        "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol": {
+        "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol": {
             "ast": {
-                "absolutePath": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouter.sol",
+                "absolutePath": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/FPMMRouterV2.sol",
                 "exportedSymbols": {
                     "ContextUpgradeable": [
                         8806
@@ -138770,7 +138770,7 @@
                     "ERC1967Utils": [
                         9139
                     ],
-                    "FPMMRouter": [
+                    "FPMMRouterV2": [
                         11932
                     ],
                     "IConditionalTokens": [
@@ -138791,7 +138791,7 @@
                     "IERC20": [
                         9392
                     ],
-                    "IFPMMRouter": [
+                    "IFPMMRouterV2": [
                         12296
                     ],
                     "IFixedProductMarketMaker": [
@@ -138880,8 +138880,8 @@
                         "unitAlias": ""
                     },
                     {
-                        "absolutePath": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouter.sol",
-                        "file": "./interfaces/IFPMMRouter.sol",
+                        "absolutePath": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouterV2.sol",
+                        "file": "./interfaces/IFPMMRouterV2.sol",
                         "id": 9817,
                         "nameLocation": "-1:-1:-1",
                         "nodeType": "ImportDirective",
@@ -138969,7 +138969,7 @@
                             {
                                 "baseName": {
                                     "id": 9825,
-                                    "name": "IFPMMRouter",
+                                    "name": "IFPMMRouterV2",
                                     "nameLocations": [
                                         "1255:11:18"
                                     ],
@@ -139027,14 +139027,14 @@
                                 "src": "1308:16:18"
                             }
                         ],
-                        "canonicalName": "FPMMRouter",
+                        "canonicalName": "FPMMRouterV2",
                         "contractDependencies": [],
                         "contractKind": "contract",
                         "documentation": {
                             "id": 9824,
                             "nodeType": "StructuredDocumentation",
                             "src": "1119:107:18",
-                            "text": " @title FPMMRouter\n @dev A helper contract to simplify interaction with FixedProductMarketMaker"
+                            "text": " @title FPMMRouterV2\n @dev A helper contract to simplify interaction with FixedProductMarketMaker"
                         },
                         "fullyImplemented": true,
                         "id": 11932,
@@ -139052,7 +139052,7 @@
                             8578,
                             12296
                         ],
-                        "name": "FPMMRouter",
+                        "name": "FPMMRouterV2",
                         "nameLocation": "1240:10:18",
                         "nodeType": "ContractDefinition",
                         "nodes": [
@@ -139599,7 +139599,7 @@
                                 "storageLocation": "default",
                                 "typeDescriptions": {
                                     "typeIdentifier": "t_mapping$_t_uint256_$_t_struct$_Market_$12067_storage_$",
-                                    "typeString": "mapping(uint256 => struct IFPMMRouter.Market)"
+                                    "typeString": "mapping(uint256 => struct IFPMMRouterV2.Market)"
                                 },
                                 "typeName": {
                                     "id": 9874,
@@ -139619,7 +139619,7 @@
                                     "src": "2061:26:18",
                                     "typeDescriptions": {
                                         "typeIdentifier": "t_mapping$_t_uint256_$_t_struct$_Market_$12067_storage_$",
-                                        "typeString": "mapping(uint256 => struct IFPMMRouter.Market)"
+                                        "typeString": "mapping(uint256 => struct IFPMMRouterV2.Market)"
                                     },
                                     "valueName": "",
                                     "valueNameLocation": "-1:-1:-1",
@@ -139640,7 +139640,7 @@
                                         "src": "2080:6:18",
                                         "typeDescriptions": {
                                             "typeIdentifier": "t_struct$_Market_$12067_storage_ptr",
-                                            "typeString": "struct IFPMMRouter.Market"
+                                            "typeString": "struct IFPMMRouterV2.Market"
                                         }
                                     }
                                 },
@@ -140848,7 +140848,7 @@
                                                         "src": "3096:4:18",
                                                         "typeDescriptions": {
                                                             "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                            "typeString": "contract FPMMRouter"
+                                                            "typeString": "contract FPMMRouterV2"
                                                         }
                                                     },
                                                     "id": 9996,
@@ -141106,7 +141106,7 @@
                                                         "src": "3355:4:18",
                                                         "typeDescriptions": {
                                                             "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                            "typeString": "contract FPMMRouter"
+                                                            "typeString": "contract FPMMRouterV2"
                                                         }
                                                     },
                                                     "id": 10019,
@@ -142172,7 +142172,7 @@
                                                                 "src": "4499:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -142180,7 +142180,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10104,
@@ -142313,7 +142313,7 @@
                                                                 "src": "4574:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -142321,7 +142321,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10116,
@@ -142604,7 +142604,7 @@
                                                                 "src": "4734:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -142612,7 +142612,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10134,
@@ -143678,7 +143678,7 @@
                                                                 "src": "5469:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -143686,7 +143686,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10207,
@@ -143940,7 +143940,7 @@
                                                                 "src": "5606:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -143948,7 +143948,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10225,
@@ -144157,7 +144157,7 @@
                                                                 "src": "5726:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -144165,7 +144165,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10241,
@@ -145791,7 +145791,7 @@
                                                                 "src": "7360:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -145799,7 +145799,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10382,
@@ -146208,7 +146208,7 @@
                                                                 "src": "7575:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -146216,7 +146216,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10410,
@@ -147796,7 +147796,7 @@
                                                                 "src": "9229:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -147804,7 +147804,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10534,
@@ -148348,7 +148348,7 @@
                                                                 "src": "9784:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -148356,7 +148356,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10579,
@@ -148576,7 +148576,7 @@
                                                                 "src": "9872:13:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_mapping$_t_uint256_$_t_struct$_Market_$12067_storage_$",
-                                                                    "typeString": "mapping(uint256 => struct IFPMMRouter.Market storage ref)"
+                                                                    "typeString": "mapping(uint256 => struct IFPMMRouterV2.Market storage ref)"
                                                                 }
                                                             },
                                                             "id": 10592,
@@ -148600,7 +148600,7 @@
                                                             "src": "9872:23:18",
                                                             "typeDescriptions": {
                                                                 "typeIdentifier": "t_struct$_Market_$12067_storage",
-                                                                "typeString": "struct IFPMMRouter.Market storage ref"
+                                                                "typeString": "struct IFPMMRouterV2.Market storage ref"
                                                             }
                                                         },
                                                         "id": 10593,
@@ -149830,7 +149830,7 @@
                                                                 "src": "11412:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -149838,7 +149838,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10696,
@@ -150129,7 +150129,7 @@
                                                                 "src": "11630:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -150137,7 +150137,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10718,
@@ -150419,7 +150419,7 @@
                                                                 "src": "11902:4:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             }
                                                         ],
@@ -150427,7 +150427,7 @@
                                                             "argumentTypes": [
                                                                 {
                                                                     "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                    "typeString": "contract FPMMRouter"
+                                                                    "typeString": "contract FPMMRouterV2"
                                                                 }
                                                             ],
                                                             "id": 10739,
@@ -150885,7 +150885,7 @@
                                                                             "src": "12427:4:18",
                                                                             "typeDescriptions": {
                                                                                 "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                                "typeString": "contract FPMMRouter"
+                                                                                "typeString": "contract FPMMRouterV2"
                                                                             }
                                                                         }
                                                                     ],
@@ -150893,7 +150893,7 @@
                                                                         "argumentTypes": [
                                                                             {
                                                                                 "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                                "typeString": "contract FPMMRouter"
+                                                                                "typeString": "contract FPMMRouterV2"
                                                                             }
                                                                         ],
                                                                         "id": 10776,
@@ -156406,7 +156406,7 @@
                                                         "src": "16458:13:18",
                                                         "typeDescriptions": {
                                                             "typeIdentifier": "t_mapping$_t_uint256_$_t_struct$_Market_$12067_storage_$",
-                                                            "typeString": "mapping(uint256 => struct IFPMMRouter.Market storage ref)"
+                                                            "typeString": "mapping(uint256 => struct IFPMMRouterV2.Market storage ref)"
                                                         }
                                                     },
                                                     "id": 11213,
@@ -156430,7 +156430,7 @@
                                                     "src": "16458:23:18",
                                                     "typeDescriptions": {
                                                         "typeIdentifier": "t_struct$_Market_$12067_storage",
-                                                        "typeString": "struct IFPMMRouter.Market storage ref"
+                                                        "typeString": "struct IFPMMRouterV2.Market storage ref"
                                                     }
                                                 },
                                                 "nodeType": "Assignment",
@@ -156611,7 +156611,7 @@
                                                         "src": "16484:6:18",
                                                         "typeDescriptions": {
                                                             "typeIdentifier": "t_type$_t_struct$_Market_$12067_storage_ptr_$",
-                                                            "typeString": "type(struct IFPMMRouter.Market storage pointer)"
+                                                            "typeString": "type(struct IFPMMRouterV2.Market storage pointer)"
                                                         }
                                                     },
                                                     "id": 11225,
@@ -156627,13 +156627,13 @@
                                                     "tryCall": false,
                                                     "typeDescriptions": {
                                                         "typeIdentifier": "t_struct$_Market_$12067_memory_ptr",
-                                                        "typeString": "struct IFPMMRouter.Market memory"
+                                                        "typeString": "struct IFPMMRouterV2.Market memory"
                                                     }
                                                 },
                                                 "src": "16458:131:18",
                                                 "typeDescriptions": {
                                                     "typeIdentifier": "t_struct$_Market_$12067_storage",
-                                                    "typeString": "struct IFPMMRouter.Market storage ref"
+                                                    "typeString": "struct IFPMMRouterV2.Market storage ref"
                                                 }
                                             },
                                             "id": 11227,
@@ -159727,7 +159727,7 @@
                                                             "src": "18583:13:18",
                                                             "typeDescriptions": {
                                                                 "typeIdentifier": "t_mapping$_t_uint256_$_t_struct$_Market_$12067_storage_$",
-                                                                "typeString": "mapping(uint256 => struct IFPMMRouter.Market storage ref)"
+                                                                "typeString": "mapping(uint256 => struct IFPMMRouterV2.Market storage ref)"
                                                             }
                                                         },
                                                         "id": 11469,
@@ -159751,7 +159751,7 @@
                                                         "src": "18583:23:18",
                                                         "typeDescriptions": {
                                                             "typeIdentifier": "t_struct$_Market_$12067_storage",
-                                                            "typeString": "struct IFPMMRouter.Market storage ref"
+                                                            "typeString": "struct IFPMMRouterV2.Market storage ref"
                                                         }
                                                     },
                                                     "id": 11470,
@@ -159850,7 +159850,7 @@
                                                                         "src": "18714:13:18",
                                                                         "typeDescriptions": {
                                                                             "typeIdentifier": "t_mapping$_t_uint256_$_t_struct$_Market_$12067_storage_$",
-                                                                            "typeString": "mapping(uint256 => struct IFPMMRouter.Market storage ref)"
+                                                                            "typeString": "mapping(uint256 => struct IFPMMRouterV2.Market storage ref)"
                                                                         }
                                                                     },
                                                                     "id": 11492,
@@ -159874,7 +159874,7 @@
                                                                     "src": "18714:23:18",
                                                                     "typeDescriptions": {
                                                                         "typeIdentifier": "t_struct$_Market_$12067_storage",
-                                                                        "typeString": "struct IFPMMRouter.Market storage ref"
+                                                                        "typeString": "struct IFPMMRouterV2.Market storage ref"
                                                                     }
                                                                 },
                                                                 "id": 11493,
@@ -160059,7 +160059,7 @@
                                                                 "src": "18651:13:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_mapping$_t_uint256_$_t_struct$_Market_$12067_storage_$",
-                                                                    "typeString": "mapping(uint256 => struct IFPMMRouter.Market storage ref)"
+                                                                    "typeString": "mapping(uint256 => struct IFPMMRouterV2.Market storage ref)"
                                                                 }
                                                             },
                                                             "id": 11481,
@@ -160083,7 +160083,7 @@
                                                             "src": "18651:23:18",
                                                             "typeDescriptions": {
                                                                 "typeIdentifier": "t_struct$_Market_$12067_storage",
-                                                                "typeString": "struct IFPMMRouter.Market storage ref"
+                                                                "typeString": "struct IFPMMRouterV2.Market storage ref"
                                                             }
                                                         },
                                                         "id": 11482,
@@ -160769,7 +160769,7 @@
                                                                     "src": "19357:4:18",
                                                                     "typeDescriptions": {
                                                                         "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                        "typeString": "contract FPMMRouter"
+                                                                        "typeString": "contract FPMMRouterV2"
                                                                     }
                                                                 }
                                                             ],
@@ -160777,7 +160777,7 @@
                                                                 "argumentTypes": [
                                                                     {
                                                                         "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                        "typeString": "contract FPMMRouter"
+                                                                        "typeString": "contract FPMMRouterV2"
                                                                     }
                                                                 ],
                                                                 "id": 11550,
@@ -160945,7 +160945,7 @@
                                                                             "src": "19437:4:18",
                                                                             "typeDescriptions": {
                                                                                 "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                                "typeString": "contract FPMMRouter"
+                                                                                "typeString": "contract FPMMRouterV2"
                                                                             }
                                                                         }
                                                                     ],
@@ -160953,7 +160953,7 @@
                                                                         "argumentTypes": [
                                                                             {
                                                                                 "typeIdentifier": "t_contract$_FPMMRouter_$11932",
-                                                                                "typeString": "contract FPMMRouter"
+                                                                                "typeString": "contract FPMMRouterV2"
                                                                             }
                                                                         ],
                                                                         "id": 11563,
@@ -162806,7 +162806,7 @@
                                                                     "src": "20469:12:18",
                                                                     "typeDescriptions": {
                                                                         "typeIdentifier": "t_array$_t_struct$_MarketPrices_$12051_memory_ptr_$dyn_memory_ptr",
-                                                                        "typeString": "struct IFPMMRouter.MarketPrices memory[] memory"
+                                                                        "typeString": "struct IFPMMRouterV2.MarketPrices memory[] memory"
                                                                     }
                                                                 },
                                                                 "id": 11728,
@@ -162830,7 +162830,7 @@
                                                                 "src": "20469:15:18",
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_struct$_MarketPrices_$12051_memory_ptr",
-                                                                    "typeString": "struct IFPMMRouter.MarketPrices memory"
+                                                                    "typeString": "struct IFPMMRouterV2.MarketPrices memory"
                                                                 }
                                                             },
                                                             "nodeType": "Assignment",
@@ -162881,7 +162881,7 @@
                                                                     "src": "20487:12:18",
                                                                     "typeDescriptions": {
                                                                         "typeIdentifier": "t_type$_t_struct$_MarketPrices_$12051_storage_ptr_$",
-                                                                        "typeString": "type(struct IFPMMRouter.MarketPrices storage pointer)"
+                                                                        "typeString": "type(struct IFPMMRouterV2.MarketPrices storage pointer)"
                                                                     }
                                                                 },
                                                                 "id": 11732,
@@ -162897,13 +162897,13 @@
                                                                 "tryCall": false,
                                                                 "typeDescriptions": {
                                                                     "typeIdentifier": "t_struct$_MarketPrices_$12051_memory_ptr",
-                                                                    "typeString": "struct IFPMMRouter.MarketPrices memory"
+                                                                    "typeString": "struct IFPMMRouterV2.MarketPrices memory"
                                                                 }
                                                             },
                                                             "src": "20469:48:18",
                                                             "typeDescriptions": {
                                                                 "typeIdentifier": "t_struct$_MarketPrices_$12051_memory_ptr",
-                                                                "typeString": "struct IFPMMRouter.MarketPrices memory"
+                                                                "typeString": "struct IFPMMRouterV2.MarketPrices memory"
                                                             }
                                                         },
                                                         "id": 11734,
@@ -163129,7 +163129,7 @@
                                             "storageLocation": "memory",
                                             "typeDescriptions": {
                                                 "typeIdentifier": "t_array$_t_struct$_MarketPrices_$12051_memory_ptr_$dyn_memory_ptr",
-                                                "typeString": "struct IFPMMRouter.MarketPrices[]"
+                                                "typeString": "struct IFPMMRouterV2.MarketPrices[]"
                                             },
                                             "typeName": {
                                                 "baseType": {
@@ -163149,7 +163149,7 @@
                                                     "src": "20232:12:18",
                                                     "typeDescriptions": {
                                                         "typeIdentifier": "t_struct$_MarketPrices_$12051_storage_ptr",
-                                                        "typeString": "struct IFPMMRouter.MarketPrices"
+                                                        "typeString": "struct IFPMMRouterV2.MarketPrices"
                                                     }
                                                 },
                                                 "id": 11689,
@@ -163157,7 +163157,7 @@
                                                 "src": "20232:14:18",
                                                 "typeDescriptions": {
                                                     "typeIdentifier": "t_array$_t_struct$_MarketPrices_$12051_storage_$dyn_storage_ptr",
-                                                    "typeString": "struct IFPMMRouter.MarketPrices[]"
+                                                    "typeString": "struct IFPMMRouterV2.MarketPrices[]"
                                                 }
                                             },
                                             "visibility": "internal"
@@ -166860,11 +166860,11 @@
             },
             "id": 19
         },
-        "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouter.sol": {
+        "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouterV2.sol": {
             "ast": {
-                "absolutePath": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouter.sol",
+                "absolutePath": "/Users/illili/dev/nox-lumos/ape-market/smart-contract/router/src/interfaces/IFPMMRouterV2.sol",
                 "exportedSymbols": {
-                    "IFPMMRouter": [
+                    "IFPMMRouterV2": [
                         12296
                     ]
                 },
@@ -166886,7 +166886,7 @@
                     {
                         "abstract": false,
                         "baseContracts": [],
-                        "canonicalName": "IFPMMRouter",
+                        "canonicalName": "IFPMMRouterV2",
                         "contractDependencies": [],
                         "contractKind": "interface",
                         "fullyImplemented": false,
@@ -166894,12 +166894,12 @@
                         "linearizedBaseContracts": [
                             12296
                         ],
-                        "name": "IFPMMRouter",
+                        "name": "IFPMMRouterV2",
                         "nameLocation": "68:11:20",
                         "nodeType": "ContractDefinition",
                         "nodes": [
                             {
-                                "canonicalName": "IFPMMRouter.MarketPrices",
+                                "canonicalName": "IFPMMRouterV2.MarketPrices",
                                 "id": 12051,
                                 "members": [
                                     {
@@ -166974,7 +166974,7 @@
                                 "visibility": "public"
                             },
                             {
-                                "canonicalName": "IFPMMRouter.Market",
+                                "canonicalName": "IFPMMRouterV2.Market",
                                 "id": 12067,
                                 "members": [
                                     {
@@ -169162,7 +169162,7 @@
                                             "storageLocation": "memory",
                                             "typeDescriptions": {
                                                 "typeIdentifier": "t_array$_t_struct$_MarketPrices_$12051_memory_ptr_$dyn_memory_ptr",
-                                                "typeString": "struct IFPMMRouter.MarketPrices[]"
+                                                "typeString": "struct IFPMMRouterV2.MarketPrices[]"
                                             },
                                             "typeName": {
                                                 "baseType": {
@@ -169182,7 +169182,7 @@
                                                     "src": "2492:12:20",
                                                     "typeDescriptions": {
                                                         "typeIdentifier": "t_struct$_MarketPrices_$12051_storage_ptr",
-                                                        "typeString": "struct IFPMMRouter.MarketPrices"
+                                                        "typeString": "struct IFPMMRouterV2.MarketPrices"
                                                     }
                                                 },
                                                 "id": 12241,
@@ -169190,7 +169190,7 @@
                                                 "src": "2492:14:20",
                                                 "typeDescriptions": {
                                                     "typeIdentifier": "t_array$_t_struct$_MarketPrices_$12051_storage_$dyn_storage_ptr",
-                                                    "typeString": "struct IFPMMRouter.MarketPrices[]"
+                                                    "typeString": "struct IFPMMRouterV2.MarketPrices[]"
                                                 }
                                             },
                                             "visibility": "internal"
@@ -173700,7 +173700,7 @@
                                 "implemented": false,
                                 "kind": "function",
                                 "modifiers": [],
-                                "name": "setConditionalTokensAddress",
+                                "name": "setConditionalTokens",
                                 "nameLocation": "2404:27:23",
                                 "nodeType": "FunctionDefinition",
                                 "parameters": {

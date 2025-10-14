@@ -2,16 +2,24 @@
 
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
+import {Test} from "forge-std/Test.sol";
 
-import "../../src/FPMMRouter.sol";
-import "../../src/interfaces/IRewarder.sol";
+import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
+import {IRewarder} from "../../src/interfaces/external/IRewarder.sol";
 import {DevConfig} from "../../test/devConfig.sol";
-import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
 import {IERC1155} from "openzeppelin-contracts/contracts/token/ERC1155/IERC1155.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
+
+import {Whitelist} from "lib/helpers/src/Whitelist.sol";
+import {console} from "forge-std/console.sol";
 
 contract BuyOutcomeTokensTest is Test {
-	FPMMRouter fpmmRouter;
+	FPMMRouterV2 fpmmRouter;
+	Whitelist whitelist;
 	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
 
 	address owner = DevConfig.OWNER;
@@ -27,32 +35,53 @@ contract BuyOutcomeTokensTest is Test {
 	address buyer = address(0x1234567890123456789012345678901234567890);
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
-		FPMMRouter impl = new FPMMRouter();
+
+		Whitelist whitelistImpl = new Whitelist();
+		bytes memory whitelistData = abi.encodeWithSignature("initialize()");
+		ERC1967Proxy whitelistProxy = new ERC1967Proxy(
+			address(whitelistImpl),
+			whitelistData
+		);
+		whitelist = Whitelist(address(whitelistProxy));
+
+		FPMMRouterV2 impl = new FPMMRouterV2(
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
+		);
 
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
-			owner
+			owner,
+			address(whitelist),
+			address(rewarder)
 		);
 
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmRouter = FPMMRouter(address(proxy));
+
+		fpmmRouter = FPMMRouterV2(address(proxy));
+
+		fpmmRouter.setWhitelistContract(
+			0x0008496E2f6862e4fA69805BfC2a27D267dfeB23
+		);
+		fpmmRouter.setRewarder(address(rewarder));
 
 		rewarder.setRouterAddress(address(fpmmRouter));
-		rewarder.setConditionalTokensAddress(address(conditionalTokens));
+		rewarder.setConditionalTokens(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
 		rewarder.addToWhitelist(owner);
-		vm.stopPrank();
 
-		vm.prank(address(rewarder));
+		vm.stopPrank();
+		vm.startPrank(address(rewarder));
+
 		IConditionalTokens(conditionalTokens).setApprovalForAll(
 			address(fpmmRouter),
 			true
 		);
 
-		vm.prank(address(rewarder));
 		IConditionalTokens(conditionalTokens).setApprovalForAll(
 			address(conditionalTokens),
 			true
@@ -62,7 +91,8 @@ contract BuyOutcomeTokensTest is Test {
 			collateralToken,
 			address(fpmmRouter),
 			1000000000000000000 * 10 ** 6
-		); // 1,000,000
+		);
+		vm.stopPrank();
 	}
 
 	function test_buyOutcomeTokens() public {
@@ -79,7 +109,7 @@ contract BuyOutcomeTokensTest is Test {
 		rewarder.deposit(investmentAmount);
 		vm.stopPrank();
 
-		vm.prank(fpmmRouter.REWARDER());
+		vm.prank(address(rewarder));
 		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
 		vm.prank(owner);
@@ -100,17 +130,10 @@ contract BuyOutcomeTokensTest is Test {
 
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
 
-		// Verify outcome tokens were transferred to rewarder
-		uint256 positionId = fpmmRouter.marketPositionIds(
-			marketId,
-			outcomeIndex
-		);
-		uint256 rewarderBalance = IERC1155(conditionalTokens).balanceOf(
-			fpmmRouter.REWARDER(),
-			positionId
-		);
+		uint256[10] memory userBalanceOnRewarder = rewarder
+			.getUserMarketOutcomeTokens(buyer, marketId);
 		assertEq(
-			rewarderBalance,
+			userBalanceOnRewarder[outcomeIndex],
 			tokensBought,
 			"Rewarder should have received outcome tokens"
 		);
@@ -119,7 +142,9 @@ contract BuyOutcomeTokensTest is Test {
 	function test_revertIf_MarketDoesNotExist() public {
 		uint256 invalidMarketId = 12;
 
-		vm.expectRevert(IFPMMRouter.MarketDoesNotExist.selector);
+		vm.startPrank(owner);
+
+		vm.expectRevert(Errors.MarketDoesNotExist.selector);
 		fpmmRouter.buyOutcomeTokens(
 			invalidMarketId,
 			investmentAmount,
@@ -133,8 +158,9 @@ contract BuyOutcomeTokensTest is Test {
 		uint256 marketId = _createMarket("Will test testing test");
 
 		uint256 invalidInvestmentAmount = 0;
+		vm.startPrank(owner);
 
-		vm.expectRevert(IFPMMRouter.ZeroAmount.selector);
+		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.buyOutcomeTokens(
 			marketId,
 			invalidInvestmentAmount,
@@ -145,29 +171,18 @@ contract BuyOutcomeTokensTest is Test {
 	}
 
 	function test_revertIf_MarketClosed() public {
-		uint256 marketId = _createMarket("Will closed market test pass?");
+		string memory question = "Will closed market test pass?";
+		uint256 marketId = _createMarket(question);
 		_addLiquidity(marketId, owner);
+		vm.startPrank(owner);
 
-		// Resolve the market to close it
-		bytes32 questionId = keccak256(
-			abi.encodePacked(address(owner), "Will closed market test pass?")
-		);
-		uint256[] memory payouts = new uint256[](2);
-		payouts[0] = 1; // Outcome 0 wins
-		payouts[1] = 0; // Outcome 1 loses
-
-		vm.prank(address(fpmmRouter));
-		IConditionalTokens(conditionalTokens).reportPayouts(
-			questionId,
-			payouts
+		fpmmRouter.closeMarket(
+			keccak256(abi.encodePacked(address(owner), question)),
+			0,
+			marketId
 		);
 
-		// Try to buy tokens on closed market
-		deal(collateralToken, owner, investmentAmount);
-		vm.prank(owner);
-		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
-
-		vm.expectRevert(IFPMMRouter.MarketAlreadyClosed.selector);
+		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.buyOutcomeTokens(
 			marketId,
 			investmentAmount,
@@ -215,7 +230,7 @@ contract BuyOutcomeTokensTest is Test {
 		deal(collateralToken, provider, fundingAmount);
 
 		vm.startPrank(provider);
-		// Approve FPMMRouter to spend tokens
+		// Approve FPMMRouterV2 to spend tokens
 		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
 		sharesMinted = fpmmRouter.addLiquidity(

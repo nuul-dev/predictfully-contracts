@@ -1,29 +1,59 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
-import "../../src/FPMMRouter.sol";
-import "../../src/interfaces/IConditionalTokens.sol";
+import {Test} from "forge-std/Test.sol";
+import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
+import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
 import {DevConfig} from "../../test/devConfig.sol";
-import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Whitelist} from "../../lib/helpers/src/Whitelist.sol";
+import {console} from "forge-std/console.sol";
 
 contract RemoveLiquidityTest is Test {
-	FPMMRouter fpmmRouter;
+	FPMMRouterV2 fpmmRouter;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
 	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
-
+	Whitelist whitelist;
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
-		vm.prank(owner);
-		FPMMRouter impl = new FPMMRouter();
-		bytes memory data = abi.encodeWithSignature(
-			"initialize(address)",
-			owner
+		vm.createSelectFork(DevConfig.RPC_URL);
+
+		vm.startPrank(owner);
+
+		Whitelist whitelistImpl = new Whitelist();
+		bytes memory whitelistData = abi.encodeWithSignature("initialize()");
+		ERC1967Proxy whitelistProxy = new ERC1967Proxy(
+			address(whitelistImpl),
+			whitelistData
 		);
+		whitelist = Whitelist(address(whitelistProxy));
+
+		FPMMRouterV2 impl = new FPMMRouterV2(
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
+		);
+
+		bytes memory data = abi.encodeWithSignature(
+			"initialize(address,address,address)",
+			owner,
+			address(whitelist),
+			address(0)
+		);
+
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmRouter = FPMMRouter(address(proxy));
+
+		fpmmRouter = FPMMRouterV2(address(proxy));
+		vm.stopPrank();
+
+		deal(
+			collateralToken,
+			address(fpmmRouter),
+			1000000000000000000 * 10 ** 6
+		); // 1,000,000
 	}
 
 	function test_removeLiquidity() public {
@@ -94,7 +124,7 @@ contract RemoveLiquidityTest is Test {
 
 		uint256 marketId = createMarket("Will lalala lalale?");
 
-		vm.expectRevert(IFPMMRouter.ZeroAmount.selector);
+		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.removeLiquidity(marketId, invalidSharesToBurn);
 	}
 

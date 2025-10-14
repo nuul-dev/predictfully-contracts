@@ -1,19 +1,26 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
-import "../../src/FPMMRouter.sol";
-import "../../src/interfaces/IFPMMRouter.sol";
-import "../../src/interfaces/IRewarder.sol";
+import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
+import {IRewarder} from "../../src/interfaces/external/IRewarder.sol";
+import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
+import {Whitelist} from "../../lib/helpers/src/Whitelist.sol";
+import {IWhitelist} from "../../lib/helpers/src/interfaces/IWhitelist.sol";
 
 import {DevConfig} from "../../test/devConfig.sol";
-import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+
+import {Test} from "forge-std/Test.sol";
+import {console} from "forge-std/console.sol";
 
 contract CloseMarketTest is Test {
-	FPMMRouter fpmmRouter;
+	FPMMRouterV2 fpmmRouter;
 	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
 	IConditionalTokens conditionalTokens =
 		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
+	Whitelist whitelist;
 
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
@@ -26,23 +33,41 @@ contract CloseMarketTest is Test {
 	bytes32 questionId = keccak256("Will test testing test21231231");
 
 	function setUp() public {
-		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
+		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
-		FPMMRouter impl = new FPMMRouter();
+
+		Whitelist whitelistImpl = new Whitelist();
+		bytes memory whitelistData = abi.encodeWithSignature("initialize()");
+		ERC1967Proxy whitelistProxy = new ERC1967Proxy(
+			address(whitelistImpl),
+			whitelistData
+		);
+		whitelist = Whitelist(address(whitelistProxy));
+
+		FPMMRouterV2 impl = new FPMMRouterV2(
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
+		);
 
 		bytes memory data = abi.encodeWithSignature(
-			"initialize(address)",
-			owner
+			"initialize(address,address,address)",
+			owner,
+			address(whitelist),
+			address(rewarder)
 		);
 
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-		fpmmRouter = FPMMRouter(address(proxy));
+
+		fpmmRouter = FPMMRouterV2(address(proxy));
+		fpmmRouter.setRewarder(address(rewarder));
 
 		rewarder.setRouterAddress(address(fpmmRouter));
-		rewarder.setConditionalTokensAddress(address(conditionalTokens));
+		rewarder.setConditionalTokens(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
 		rewarder.addToWhitelist(owner);
+
 		vm.stopPrank();
 
 		vm.prank(address(rewarder));
@@ -89,7 +114,7 @@ contract CloseMarketTest is Test {
 		assertGt(user0BalanceAfter, user0BalanceBefore);
 		assertGt(user1BalanceAfter, user1BalanceBefore);
 
-		vm.expectRevert(IFPMMRouter.MarketAlreadyClosed.selector);
+		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.closeMarket(questionId, outcomeIndex, marketId);
 	}
 
@@ -118,7 +143,7 @@ contract CloseMarketTest is Test {
 	function test_closeMarket_reverts_if_not_in_whitelist() public {
 		uint256 marketId = _createMarket();
 		vm.prank(user0);
-		vm.expectRevert(IFPMMRouter.NotInWhitelist.selector);
+		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
 		fpmmRouter.closeMarket(questionId, outcomeIndex, marketId);
 	}
 
@@ -128,7 +153,7 @@ contract CloseMarketTest is Test {
 		fpmmRouter.closeMarket(questionId, outcomeIndex, marketId);
 
 		vm.prank(owner);
-		vm.expectRevert(IFPMMRouter.MarketAlreadyClosed.selector);
+		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.closeMarket(questionId, outcomeIndex, marketId);
 	}
 
@@ -148,12 +173,12 @@ contract CloseMarketTest is Test {
 
 		vm.stopPrank();
 
-		deal(collateralToken, fpmmRouter.REWARDER(), investmentAmount);
+		deal(collateralToken, address(rewarder), investmentAmount);
 
 		vm.prank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
-		vm.prank(fpmmRouter.REWARDER());
+		vm.prank(address(rewarder));
 		IConditionalTokens(conditionalTokens).setApprovalForAll(
 			address(fpmmRouter),
 			true
