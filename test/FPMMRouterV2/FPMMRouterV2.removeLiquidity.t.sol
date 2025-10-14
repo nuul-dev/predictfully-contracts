@@ -2,10 +2,13 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import "../../src/FPMMRouterV2.sol";
-import {IConditionalTokens} from "../../src/interfaces/IConditionalTokens.sol";
+import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
+import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
 import {DevConfig} from "../../test/devConfig.sol";
-import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Whitelist} from "../../lib/helpers/src/Whitelist.sol";
 import {console} from "forge-std/console.sol";
 
 contract RemoveLiquidityTest is Test {
@@ -14,16 +17,31 @@ contract RemoveLiquidityTest is Test {
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
 	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
-
+	Whitelist whitelist;
 	function setUp() public {
 		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
-		FPMMRouterV2 impl = new FPMMRouterV2();
+
+		Whitelist whitelistImpl = new Whitelist();
+		bytes memory whitelistData = abi.encodeWithSignature("initialize()");
+		ERC1967Proxy whitelistProxy = new ERC1967Proxy(
+			address(whitelistImpl),
+			whitelistData
+		);
+		whitelist = Whitelist(address(whitelistProxy));
+
+		FPMMRouterV2 impl = new FPMMRouterV2(
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
+		);
 
 		bytes memory data = abi.encodeWithSignature(
-			"initialize(address)",
-			owner
+			"initialize(address,address,address)",
+			owner,
+			address(whitelist),
+			address(0)
 		);
 
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
@@ -106,7 +124,7 @@ contract RemoveLiquidityTest is Test {
 
 		uint256 marketId = createMarket("Will lalala lalale?");
 
-		vm.expectRevert(IFPMMRouterV2.ZeroAmount.selector);
+		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.removeLiquidity(marketId, invalidSharesToBurn);
 	}
 

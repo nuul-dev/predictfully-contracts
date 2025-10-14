@@ -4,12 +4,17 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 
-import "../../src/FPMMRouterV2.sol";
-import {IRewarder} from "../../src/interfaces/IRewarder.sol";
-import "../../lib/helpers/src/interfaces/IWhitelist.sol";
+import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
+import {IFixedProductMarketMaker} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
+import {IRewarder} from "../../src/interfaces/external/IRewarder.sol";
+import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
+import {IWhitelist} from "../../lib/helpers/src/interfaces/IWhitelist.sol";
 
 import {DevConfig} from "../../test/devConfig.sol";
-import {ERC1967Proxy} from "openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Whitelist} from "../../lib/helpers/src/Whitelist.sol";
 import {console} from "forge-std/console.sol";
 
 contract SellOutcomeTokensTest is Test {
@@ -17,7 +22,7 @@ contract SellOutcomeTokensTest is Test {
 	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
 	IConditionalTokens conditionalTokens =
 		IConditionalTokens(0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE);
-
+	Whitelist whitelist;
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
 	address factory = DevConfig.FACTORY;
@@ -32,11 +37,18 @@ contract SellOutcomeTokensTest is Test {
 		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
-		FPMMRouterV2 impl = new FPMMRouterV2();
+		whitelist = new Whitelist();
+
+		FPMMRouterV2 impl = new FPMMRouterV2(
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
+		);
 
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
-			owner
+			owner,
+			0x0008496E2f6862e4fA69805BfC2a27D267dfeB23
 		);
 
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
@@ -130,7 +142,7 @@ contract SellOutcomeTokensTest is Test {
 	function test_sellOutcomeTokens_RevertIf_MarketDoesNotExist() public {
 		uint256 invalidMarketId = 999;
 		vm.startPrank(owner);
-		vm.expectRevert(IFPMMRouterV2.MarketDoesNotExist.selector);
+		vm.expectRevert(Errors.MarketDoesNotExist.selector);
 		fpmmRouter.sellOutcomeTokens(
 			invalidMarketId,
 			outcomeTokensToSell,
@@ -145,7 +157,7 @@ contract SellOutcomeTokensTest is Test {
 
 		uint256 invalidOutcomeTokensToSell = 0;
 		vm.startPrank(owner);
-		vm.expectRevert(IFPMMRouterV2.ZeroAmount.selector);
+		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.sellOutcomeTokens(
 			marketId,
 			invalidOutcomeTokensToSell,
@@ -166,7 +178,7 @@ contract SellOutcomeTokensTest is Test {
 		vm.startPrank(owner);
 		fpmmRouter.closeMarket(questionId, 0, marketId);
 
-		vm.expectRevert(IFPMMRouterV2.MarketAlreadyClosed.selector);
+		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.sellOutcomeTokens(
 			marketId,
 			outcomeTokensToSell,
@@ -254,13 +266,13 @@ contract SellOutcomeTokensTest is Test {
 
 		_addLiquidity(marketId, owner);
 
-		deal(collateralToken, fpmmRouter.REWARDER(), investmentAmount);
+		deal(collateralToken, address(rewarder), investmentAmount);
 
 		vm.prank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
 		// Give approval from REWARDER to fpmmRouter for selling tokens
-		vm.prank(fpmmRouter.REWARDER());
+		vm.prank(address(rewarder));
 		IConditionalTokens(conditionalTokens).setApprovalForAll(
 			address(fpmmRouter),
 			true

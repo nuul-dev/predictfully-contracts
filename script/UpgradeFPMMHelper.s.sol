@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import "forge-std/Script.sol";
 import "forge-std/console.sol";
-import "../src/FPMMRouter.sol";
+import "../src/FPMMRouterV2.sol";
 import "./deployConfig.sol";
 
 contract UpgradeFPMMRouter is Script {
@@ -17,13 +17,17 @@ contract UpgradeFPMMRouter is Script {
 		vm.createSelectFork(vm.envString("DEPLOY_RPC_URL"));
 		vm.startBroadcast(privateKey);
 
-		FPMMRouter newImplementation = new FPMMRouter();
+		FPMMRouterV2 newImplementation = new FPMMRouterV2(
+			DeployConfig.FACTORY,
+			DeployConfig.CONDITIONAL_TOKENS,
+			DeployConfig.POINTS_ADDRESS
+		);
 		console.log(
 			"New implementation deployed at:",
 			address(newImplementation)
 		);
 
-		FPMMRouter proxy = FPMMRouter(proxyAddress);
+		FPMMRouterV2 proxy = FPMMRouterV2(proxyAddress);
 
 		proxy.upgradeToAndCall(address(newImplementation), "");
 
