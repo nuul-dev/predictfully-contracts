@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
@@ -8,14 +8,14 @@ import {Errors} from "../../src/interfaces/Errors.sol";
 
 contract BuyOutcomeTokensTest is TestHelper {
 	function test_buyOutcomeTokens() public {
-		(uint256 marketId, ) = _createMarket(question, fundingAmount);
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 		deal(collateralToken, randomUser, fundingAmount * 2);
 		_depositInRewarder(randomUser, fundingAmount);
 
 		vm.prank(owner);
 		uint256 tokensBought = fpmmRouter.buyOutcomeTokens(
-			marketId,
+			marketID,
 			fundingAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy,
@@ -25,7 +25,7 @@ contract BuyOutcomeTokensTest is TestHelper {
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
 
 		uint256[10] memory userBalanceOnRewarder = rewarder
-			.getUserMarketOutcomeTokens(randomUser, marketId);
+			.getUserMarketOutcomeTokens(randomUser, marketID);
 		assertEq(
 			userBalanceOnRewarder[outcomeIndex],
 			tokensBought,
@@ -34,13 +34,13 @@ contract BuyOutcomeTokensTest is TestHelper {
 	}
 
 	function test_revertIf_MarketDoesNotExist() public {
-		uint256 invalidMarketId = 12;
+		uint256 invalidMarketID = 12;
 
 		vm.startPrank(owner);
 
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
 		fpmmRouter.buyOutcomeTokens(
-			invalidMarketId,
+			invalidMarketID,
 			fundingAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy,
@@ -49,14 +49,14 @@ contract BuyOutcomeTokensTest is TestHelper {
 	}
 
 	function test_revertIf_investmentZeroAmount() public {
-		(uint256 marketId, ) = _createMarket(question, fundingAmount);
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 		uint256 invalidfundingAmount = 0;
 		vm.startPrank(owner);
 
 		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.buyOutcomeTokens(
-			marketId,
+			marketID,
 			invalidfundingAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy,
@@ -65,18 +65,18 @@ contract BuyOutcomeTokensTest is TestHelper {
 	}
 
 	function test_revertIf_MarketClosed() public {
-		(uint256 marketId, ) = _createMarket(question, fundingAmount);
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 		vm.startPrank(owner);
 
 		fpmmRouter.closeMarket(
 			keccak256(abi.encodePacked(address(owner), question)),
 			0,
-			marketId
+			marketID
 		);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.buyOutcomeTokens(
-			marketId,
+			marketID,
 			fundingAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy,

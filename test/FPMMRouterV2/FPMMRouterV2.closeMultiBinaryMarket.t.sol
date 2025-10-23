@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
@@ -27,7 +27,7 @@ contract CloseMultiBinaryMarketTest is Test {
 	uint256 outComeSlots = 2;
 	uint256 fee = 500;
 
-	bytes32[] questionIds = [
+	bytes32[] questionIDs = [
 		keccak256(abi.encodePacked(address(0), "Will test testing test1")),
 		keccak256(abi.encodePacked(address(0), "Will test testing test2")),
 		keccak256(abi.encodePacked(address(0), "Will test testing test3"))
@@ -87,23 +87,23 @@ contract CloseMultiBinaryMarketTest is Test {
 	}
 
 	function test_closeMultiBinaryMarket() public {
-		uint256[] memory marketIds = _createMarketWithCollateral();
+		uint256[] memory marketIDs = _createMarketWithCollateral();
 
 		vm.startPrank(owner);
 		Structs.ClosingMarketData[]
 			memory marketsToClose = new Structs.ClosingMarketData[](
-				marketIds.length
+				marketIDs.length
 			);
-		for (uint256 i = 0; i < marketIds.length; i++) {
+		for (uint256 i = 0; i < marketIDs.length; i++) {
 			marketsToClose[i] = Structs.ClosingMarketData({
-				questionId: questionIds[i],
+				questionID: questionIDs[i],
 				outcomeIndexToPayout: 0,
-				marketId: marketIds[i]
+				marketID: marketIDs[i]
 			});
 		}
 
 		fpmmRouter.buyOutcomeTokens(
-			marketIds[0],
+			marketIDs[0],
 			1000000000000000000,
 			1,
 			1,
@@ -114,7 +114,7 @@ contract CloseMultiBinaryMarketTest is Test {
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.buyOutcomeTokens(
-			marketIds[0],
+			marketIDs[0],
 			1000000000000000000,
 			1,
 			1,
@@ -125,18 +125,18 @@ contract CloseMultiBinaryMarketTest is Test {
 
 	function _createMarketWithCollateral()
 		internal
-		returns (uint256[] memory marketIds)
+		returns (uint256[] memory marketIDs)
 	{
 		uint256 collateralAmount = 1000000000000000000;
 		deal(collateralToken, owner, collateralAmount);
 		vm.startPrank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), collateralAmount);
 
-		marketIds = fpmmRouter.createMultiBinaryMarket(
+		marketIDs = fpmmRouter.createMultiBinaryMarket(
 			collateralToken,
 			collateralAmount / 2,
 			fee,
-			questionIds
+			questionIDs
 		);
 		vm.stopPrank();
 	}

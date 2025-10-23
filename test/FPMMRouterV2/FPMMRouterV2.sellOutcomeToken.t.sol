@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 
 pragma solidity ^0.8.24;
 
@@ -96,20 +96,20 @@ contract SellOutcomeTokensTest is Test {
 
 		vm.stopPrank();
 
-		uint256 marketId = _createMarket();
-		_buyOutcomeTokens(marketId);
-		address marketAddress = fpmmRouter.getMarketAddress(marketId);
+		uint256 marketID = _createMarket();
+		_buyOutcomeTokens(marketID);
+		address marketAddress = fpmmRouter.getMarketAddress(marketID);
 
 		uint256[] memory poolBalances = IFixedProductMarketMaker(marketAddress)
 			.getPoolBalances();
 		uint256 balanceBefore = poolBalances[outcomeIndex];
 
 		uint256[10] memory usersOutcomeTokensAmount = rewarder
-			.getUserMarketOutcomeTokens(buyer, marketId);
+			.getUserMarketOutcomeTokens(buyer, marketID);
 
 		vm.prank(owner);
 		uint256 tokenSold = fpmmRouter.sellOutcomeTokens(
-			marketId,
+			marketID,
 			usersOutcomeTokensAmount[outcomeIndex],
 			outcomeIndex,
 			1,
@@ -117,7 +117,7 @@ contract SellOutcomeTokensTest is Test {
 		);
 
 		uint256[10] memory usersOutcomeTokensAmountAfter = rewarder
-			.getUserMarketOutcomeTokens(buyer, marketId);
+			.getUserMarketOutcomeTokens(buyer, marketID);
 
 		poolBalances = IFixedProductMarketMaker(marketAddress)
 			.getPoolBalances();
@@ -140,11 +140,11 @@ contract SellOutcomeTokensTest is Test {
 	}
 
 	function test_sellOutcomeTokens_RevertIf_MarketDoesNotExist() public {
-		uint256 invalidMarketId = 999;
+		uint256 invalidMarketID = 999;
 		vm.startPrank(owner);
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
 		fpmmRouter.sellOutcomeTokens(
-			invalidMarketId,
+			invalidMarketID,
 			outcomeTokensToSell,
 			outcomeIndex,
 			minReturnAmount,
@@ -153,13 +153,13 @@ contract SellOutcomeTokensTest is Test {
 	}
 
 	function test_sellOutcomeTokens_RevertIf_ZeroAmount() public {
-		uint256 marketId = _createMarket();
+		uint256 marketID = _createMarket();
 
 		uint256 invalidOutcomeTokensToSell = 0;
 		vm.startPrank(owner);
 		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.sellOutcomeTokens(
-			marketId,
+			marketID,
 			invalidOutcomeTokensToSell,
 			outcomeIndex,
 			minReturnAmount,
@@ -168,19 +168,19 @@ contract SellOutcomeTokensTest is Test {
 	}
 
 	function test_sellOutcomeTokens_RevertIf_MarketClosed() public {
-		uint256 marketId = _createMarket();
-		_buyOutcomeTokens(marketId);
+		uint256 marketID = _createMarket();
+		_buyOutcomeTokens(marketID);
 
 		// Resolve the market to close it
-		bytes32 questionId = keccak256(
+		bytes32 questionID = keccak256(
 			abi.encodePacked(address(0), "Will test testing test")
 		);
 		vm.startPrank(owner);
-		fpmmRouter.closeMarket(questionId, 0, marketId);
+		fpmmRouter.closeMarket(questionID, 0, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.sellOutcomeTokens(
-			marketId,
+			marketID,
 			outcomeTokensToSell,
 			outcomeIndex,
 			minReturnAmount,
@@ -189,12 +189,12 @@ contract SellOutcomeTokensTest is Test {
 	}
 
 	function test_sellOutcomeTokens_reverts_if_not_in_whitelist() public {
-		uint256 marketId = _createMarket();
-		_buyOutcomeTokens(marketId);
+		uint256 marketID = _createMarket();
+		_buyOutcomeTokens(marketID);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
 		fpmmRouter.sellOutcomeTokens(
-			marketId,
+			marketID,
 			outcomeTokensToSell,
 			outcomeIndex,
 			minReturnAmount,
@@ -202,10 +202,10 @@ contract SellOutcomeTokensTest is Test {
 		);
 	}
 
-	function _createMarket() internal returns (uint256 marketId) {
+	function _createMarket() internal returns (uint256 marketID) {
 		uint256 fee = 0;
 		uint256 investmentAmount = 1000000000000000000;
-		bytes32 questionId = keccak256(
+		bytes32 questionID = keccak256(
 			abi.encodePacked(address(0), "Will test testing test")
 		);
 		uint256 outComeSlots = 2;
@@ -213,19 +213,19 @@ contract SellOutcomeTokensTest is Test {
 		vm.startPrank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
-		marketId = fpmmRouter.createMarket(
+		marketID = fpmmRouter.createMarket(
 			collateralToken,
 			investmentAmount,
 			fee,
-			questionId,
+			questionID,
 			outComeSlots
 		);
 
-		return marketId;
+		return marketID;
 	}
 
 	function _addLiquidity(
-		uint256 marketId,
+		uint256 marketID,
 		address provider
 	) internal returns (uint256 sharesMinted) {
 		uint256 fundingAmount = 1000000000000000000;
@@ -240,7 +240,7 @@ contract SellOutcomeTokensTest is Test {
 		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
 		sharesMinted = fpmmRouter.addLiquidity(
-			marketId,
+			marketID,
 			fundingAmount,
 			distributionHint,
 			collateralToken
@@ -250,7 +250,7 @@ contract SellOutcomeTokensTest is Test {
 	}
 
 	function _buyOutcomeTokens(
-		uint256 marketId
+		uint256 marketID
 	) internal returns (uint256 tokensBought) {
 		uint256 investmentAmount = 100000000;
 		uint256 minOutcomeTokensToBuy = 1;
@@ -264,7 +264,7 @@ contract SellOutcomeTokensTest is Test {
 
 		vm.stopPrank();
 
-		_addLiquidity(marketId, owner);
+		_addLiquidity(marketID, owner);
 
 		deal(collateralToken, address(rewarder), investmentAmount);
 
@@ -280,7 +280,7 @@ contract SellOutcomeTokensTest is Test {
 
 		vm.prank(owner);
 		tokensBought = fpmmRouter.buyOutcomeTokens(
-			marketId,
+			marketID,
 			investmentAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy,

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-IDentifier: MIT
 pragma solidity ^0.8.24;
 
 interface Errors {
@@ -9,7 +9,7 @@ interface Errors {
 	error SlippageTooHigh();
 	error MarketDoesNotExist();
 
-	error InvalidQuestionId();
+	error InvalidQuestionID();
 	error InvalidOutcomeSlotCount();
 	error InvalidOutcomeIndex();
 	error InvalidDistributionHintSum();

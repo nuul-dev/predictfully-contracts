@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
@@ -39,10 +39,10 @@ contract WithdrawMarketFeesTest is Test {
 	}
 
 	function test_revertIf_MarketDoesNotExist() public {
-		uint256 invalidMarketId = 12;
+		uint256 invalidMarketID = 12;
 
 		vm.prank(owner);
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-		fpmmRouter.withdrawMarketFees(invalidMarketId);
+		fpmmRouter.withdrawMarketFees(invalidMarketID);
 	}
 }

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
@@ -98,21 +98,21 @@ contract GetMarketUsers is Test {
 		console.log(buyers[1]);
 
 		// vm.startPrank(owner);
-		uint256 marketId = _createMarket(question);
-		_buyOutcomeTokens(marketId, buyer1);
-		_buyOutcomeTokens(marketId, buyer2);
+		uint256 marketID = _createMarket(question);
+		_buyOutcomeTokens(marketID, buyer1);
+		_buyOutcomeTokens(marketID, buyer2);
 
-		address[] memory users = fpmmRouter.getMarketUsers(marketId);
+		address[] memory users = fpmmRouter.getMarketUsers(marketID);
 
 		assertEq(users, buyers);
 	}
 
 	function _createMarket(
 		string memory question
-	) public returns (uint256 marketId) {
+	) public returns (uint256 marketID) {
 		uint256 fee = 500;
 
-		bytes32 questionId = keccak256(
+		bytes32 questionID = keccak256(
 			abi.encodePacked(address(owner), question)
 		);
 		uint256 outComeSlots = 2;
@@ -120,20 +120,20 @@ contract GetMarketUsers is Test {
 		vm.startPrank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 
-		marketId = fpmmRouter.createMarket(
+		marketID = fpmmRouter.createMarket(
 			collateralToken,
 			investmentAmount,
 			fee,
-			questionId,
+			questionID,
 			outComeSlots
 		);
 		vm.stopPrank();
 
-		return marketId;
+		return marketID;
 	}
 
 	function _buyOutcomeTokens(
-		uint256 marketId,
+		uint256 marketID,
 		address buyer
 	) internal returns (uint256 tokensBought) {
 		investmentAmount = 100000000;
@@ -162,7 +162,7 @@ contract GetMarketUsers is Test {
 
 		vm.prank(owner);
 		tokensBought = fpmmRouter.buyOutcomeTokens(
-			marketId,
+			marketID,
 			investmentAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy,

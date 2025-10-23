@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-IDentifier: MIT
 pragma solidity ^0.8.27;
 
 interface IRewarder {
@@ -69,7 +69,7 @@ interface IRewarder {
 		address userAddress;
 		uint256 balance;
 		bool firstPointsOnVault;
-		uint256[] marketIds;
+		uint256[] marketIDs;
 		mapping(uint256 => uint256[10]) outcomeTokens;
 	}
 
@@ -81,30 +81,31 @@ interface IRewarder {
 	struct UserOnMarketData {
 		address userAddress;
 		uint256 balance;
-		uint256 marketId;
+		uint256 marketID;
 		uint256[] outcomeTokens;
 	}
 
 	/* ======== FUNCTIONS ======== */
 	function decreaseBalancesOnBuy(
 		address from,
-		address to,
+		address tokenAddress,
 		uint256 amount,
 		uint256 outcomeTokensAmount,
-		uint256 marketId,
+		uint256 marketID,
 		uint256 outcomeTokenIndex
 	) external returns (uint256);
 
 	function increaseBalancesOnSell(
 		address to,
+		address tokenAddress,
 		uint256 amount,
 		uint256 outcomeTokensAmount,
-		uint256 marketId,
+		uint256 marketID,
 		uint256 outcomeTokenIndex
 	) external returns (uint256);
 
 	function transferOutcomeTokens(
-		uint256 positionId,
+		uint256 positionID,
 		uint256 outcomeTokensAmount
 	) external;
 
@@ -136,6 +137,6 @@ interface IRewarder {
 
 	function getUserMarketOutcomeTokens(
 		address user,
-		uint256 marketId
+		uint256 marketID
 	) external view returns (uint256[10] memory outcomeTokens);
 }

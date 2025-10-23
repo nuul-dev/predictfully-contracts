@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
@@ -98,10 +98,10 @@ contract TestHelper is Test {
 	function _createMarket(
 		string memory createMarketQuestion,
 		uint256 funding
-	) public returns (uint256 marketId, IFixedProductMarketMaker fpmm) {
+	) public returns (uint256 marketID, IFixedProductMarketMaker fpmm) {
 		uint256 fee = 500;
 
-		bytes32 questionId = keccak256(
+		bytes32 questionID = keccak256(
 			abi.encodePacked(address(owner), createMarketQuestion)
 		);
 		uint256 outComeSlots = 2;
@@ -110,20 +110,20 @@ contract TestHelper is Test {
 		if (funding > 0)
 			IERC20(collateralToken).approve(address(fpmmRouter), funding);
 
-		marketId = fpmmRouter.createMarket(
+		marketID = fpmmRouter.createMarket(
 			collateralToken,
 			funding,
 			fee,
-			questionId,
+			questionID,
 			outComeSlots
 		);
-		address marketAddress = fpmmRouter.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketID);
 		fpmm = IFixedProductMarketMaker(marketAddress);
 		vm.stopPrank();
 	}
 
 	function _buyOutcomeTokens(
-		uint256 marketId,
+		uint256 marketID,
 		address buyer
 	) internal returns (uint256 tokensBought) {
 		fundingAmount = 100000000;
@@ -152,7 +152,7 @@ contract TestHelper is Test {
 
 		vm.prank(owner);
 		tokensBought = fpmmRouter.buyOutcomeTokens(
-			marketId,
+			marketID,
 			fundingAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy,
@@ -161,7 +161,7 @@ contract TestHelper is Test {
 	}
 
 	function _addLiquidity(
-		uint256 marketId,
+		uint256 marketID,
 		address provider
 	) internal returns (uint256 sharesMinted) {
 		uint256[] memory distributionHint = new uint256[](2);
@@ -175,7 +175,7 @@ contract TestHelper is Test {
 		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
 		sharesMinted = fpmmRouter.addLiquidity(
-			marketId,
+			marketID,
 			fundingAmount,
 			distributionHint,
 			collateralToken

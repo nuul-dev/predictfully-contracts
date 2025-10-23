@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
@@ -86,10 +86,10 @@ contract GetOutcomePrices is Test {
 	}
 
 	function test_ReturnsCorrectPricesForBalancedMarket() public {
-		uint256 marketId = _createMarket("Will test pass?");
-		addLiquidity(marketId, owner);
+		uint256 marketID = _createMarket("Will test pass?");
+		addLiquidity(marketID, owner);
 
-		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketId);
+		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketID);
 
 		assertEq(prices.length, 2, "Should return 2 prices for binary market");
 
@@ -117,8 +117,8 @@ contract GetOutcomePrices is Test {
 	}
 
 	function test_ReturnsCorrectPricesAfterTrade() public {
-		uint256 marketId = _createMarket("Will trade affect prices?");
-		addLiquidity(marketId, owner);
+		uint256 marketID = _createMarket("Will trade affect prices?");
+		addLiquidity(marketID, owner);
 
 		// Buy outcome 0 tokens to shift prices
 		investmentAmount = 1e18;
@@ -135,7 +135,7 @@ contract GetOutcomePrices is Test {
 		vm.startPrank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), investmentAmount);
 		fpmmRouter.buyOutcomeTokens(
-			marketId,
+			marketID,
 			investmentAmount,
 			0,
 			1,
@@ -143,7 +143,7 @@ contract GetOutcomePrices is Test {
 		);
 		vm.stopPrank();
 
-		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketId);
+		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketID);
 
 		console.log("new prices", prices[0], prices[1]);
 
@@ -169,36 +169,36 @@ contract GetOutcomePrices is Test {
 	}
 
 	function test_RevertWhen_MarketDoesNotExist() public {
-		uint256 invalidMarketId = 999;
+		uint256 invalidMarketID = 999;
 
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-		fpmmRouter.getOutcomePrices(invalidMarketId);
+		fpmmRouter.getOutcomePrices(invalidMarketID);
 	}
 
 	function _createMarket(
 		string memory question
-	) public returns (uint256 marketId) {
+	) public returns (uint256 marketID) {
 		uint256 fee = 500;
 
-		bytes32 questionId = keccak256(
+		bytes32 questionID = keccak256(
 			abi.encodePacked(address(owner), question)
 		);
 		uint256 outComeSlots = 2;
 
 		vm.prank(owner);
-		marketId = fpmmRouter.createMarket(
+		marketID = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			questionId,
+			questionID,
 			outComeSlots
 		);
 
-		return marketId;
+		return marketID;
 	}
 
 	function addLiquidity(
-		uint256 marketId,
+		uint256 marketID,
 		address provider
 	) public returns (uint256 sharesMinted) {
 		uint256 fundingAmount = 1e18;
@@ -213,7 +213,7 @@ contract GetOutcomePrices is Test {
 		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
 		sharesMinted = fpmmRouter.addLiquidity(
-			marketId,
+			marketID,
 			fundingAmount,
 			distributionHint,
 			collateralToken

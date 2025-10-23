@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-IDentifier: MIT
 pragma solidity ^0.8.24;
 
 import {Events} from "./Events.sol";
@@ -7,22 +7,22 @@ import {Errors} from "./Errors.sol";
 
 interface IFPMMRouterV2 is Events, Structs, Errors {
 	function addLiquidity(
-		uint256 marketId,
+		uint256 marketID,
 		uint256 fundingAmount,
 		uint256[] calldata distributionHint,
 		address collateralToken
 	) external returns (uint256 sharesMinted);
 
-	function removeLiquidity(uint256 marketId, uint256 sharesToBurn) external;
+	function removeLiquidity(uint256 marketID, uint256 sharesToBurn) external;
 
 	function claimRewards(
-		uint256 marketId,
+		uint256 marketID,
 		uint256 outcomeIndex,
 		address user
 	) external;
 
 	function buyOutcomeTokens(
-		uint256 marketId,
+		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
 		uint256 minOutcomeTokensToBuy,
@@ -30,7 +30,7 @@ interface IFPMMRouterV2 is Events, Structs, Errors {
 	) external returns (uint256 outcomeTokensBought);
 
 	function sellOutcomeTokens(
-		uint256 marketId,
+		uint256 marketID,
 		uint256 returnAmount,
 		uint256 outcomeIndex,
 		uint256 maxOutcomeTokensToSell,
@@ -41,33 +41,33 @@ interface IFPMMRouterV2 is Events, Structs, Errors {
 	function setRewarder(address newRewarder) external;
 
 	function getOutcomePrices(
-		uint256 marketId
+		uint256 marketID
 	) external view returns (uint256[] memory);
 
 	function getMarketAddress(
-		uint256 marketId
+		uint256 marketID
 	) external view returns (address marketAddress);
 
 	function createMarket(
 		address collateralToken,
 		uint256 collateralAmount,
 		uint256 fee,
-		bytes32 questionId,
+		bytes32 questionID,
 		uint256 outcomeSlotCount
-	) external returns (uint256 marketId);
+	) external returns (uint256 marketID);
 
 	function closeMarket(
-		bytes32 questionId,
+		bytes32 questionID,
 		uint256 outcomeIndex,
-		uint256 marketId
+		uint256 marketID
 	) external;
 
 	function withdrawMarketFees(
-		uint256 marketId
+		uint256 marketID
 	) external returns (uint256 feeAmount);
 
 	function calculateSharesBuyAmount(
-		uint256 marketId,
+		uint256 marketID,
 		uint256 outcomeIndex,
 		uint256 amount
 	) external view returns (uint256);

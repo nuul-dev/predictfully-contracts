@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
@@ -26,7 +26,7 @@ contract CreateMultiBinaryMarketTest is Test {
 	uint256 outComeSlots = 2;
 	uint256 fee = 500;
 
-	bytes32[] questionIds = [
+	bytes32[] questionIDs = [
 		keccak256(abi.encodePacked(address(0), "Will test testing test1")),
 		keccak256(abi.encodePacked(address(0), "Will test testing test2")),
 		keccak256(abi.encodePacked(address(0), "Will test testing test3"))
@@ -87,14 +87,14 @@ contract CreateMultiBinaryMarketTest is Test {
 
 	function test_createMarketWithZeroCollateral() public {
 		vm.prank(owner);
-		uint256[] memory marketIds = fpmmRouter.createMultiBinaryMarket(
+		uint256[] memory marketIDs = fpmmRouter.createMultiBinaryMarket(
 			collateralToken,
 			0,
 			fee,
-			questionIds
+			questionIDs
 		);
 
-		assertEq(marketIds.length, questionIds.length);
+		assertEq(marketIDs.length, questionIDs.length);
 	}
 
 	function test_createMarketWithCollateral() public {
@@ -103,14 +103,14 @@ contract CreateMultiBinaryMarketTest is Test {
 		vm.startPrank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), collateralAmount);
 
-		uint256[] memory marketIds = fpmmRouter.createMultiBinaryMarket(
+		uint256[] memory marketIDs = fpmmRouter.createMultiBinaryMarket(
 			collateralToken,
 			collateralAmount / 2,
 			fee,
-			questionIds
+			questionIDs
 		);
 
-		assertEq(marketIds.length, questionIds.length);
+		assertEq(marketIDs.length, questionIDs.length);
 		vm.stopPrank();
 	}
 }

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
@@ -8,7 +8,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 contract AddLiquidityTest is TestHelper {
 	function test_addLiquidity_LPTokensGoToProvider() public {
-		(uint256 marketId, IFixedProductMarketMaker fpmm) = _createMarket(
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(
 			"addLiquidityTest",
 			0
 		);
@@ -21,7 +21,7 @@ contract AddLiquidityTest is TestHelper {
 		uint256 providerLPBalanceBefore = fpmm.balanceOf(provider);
 		uint256 contractLPBalanceBefore = fpmm.balanceOf(address(fpmmRouter));
 
-		uint256 sharesMinted = _addLiquidity(marketId, provider);
+		uint256 sharesMinted = _addLiquidity(marketID, provider);
 
 		uint256 providerLPBalanceAfter = fpmm.balanceOf(provider);
 		uint256 contractLPBalanceAfter = fpmm.balanceOf(address(fpmmRouter));
@@ -45,7 +45,7 @@ contract AddLiquidityTest is TestHelper {
 	}
 
 	function test_revertIf_fundingZeroAmount() public {
-		(uint256 marketId, ) = _createMarket("addLiquidityTest", 0);
+		(uint256 marketID, ) = _createMarket("addLiquidityTest", 0);
 
 		uint256[] memory distributionHint = new uint256[](2);
 		distributionHint[0] = 50;
@@ -56,7 +56,7 @@ contract AddLiquidityTest is TestHelper {
 		vm.prank(owner);
 		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.addLiquidity(
-			marketId,
+			marketID,
 			invalidFundingAmount,
 			distributionHint,
 			collateralToken
@@ -64,7 +64,7 @@ contract AddLiquidityTest is TestHelper {
 	}
 
 	function test_revertIf_InvalidDistributionHintLength() public {
-		(uint256 marketId, ) = _createMarket("addLiquidityTest", 0);
+		(uint256 marketID, ) = _createMarket("addLiquidityTest", 0);
 
 		uint256[] memory distributionHint = new uint256[](3);
 		distributionHint[0] = 50;
@@ -73,7 +73,7 @@ contract AddLiquidityTest is TestHelper {
 
 		vm.expectRevert(Errors.InvalidDistributionHintLength.selector);
 		fpmmRouter.addLiquidity(
-			marketId,
+			marketID,
 			fundingAmount,
 			distributionHint,
 			collateralToken

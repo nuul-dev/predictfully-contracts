@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
@@ -29,7 +29,7 @@ contract CreateMarketTest is Test {
 	uint256 outComeSlots = 2;
 	uint256 fee = 500;
 
-	bytes32 questionId =
+	bytes32 questionID =
 		keccak256(abi.encodePacked(address(0), "Will test testing test"));
 
 	function setUp() public {
@@ -91,15 +91,15 @@ contract CreateMarketTest is Test {
 
 	function test_createMarketWithZeroCollateral() public {
 		vm.prank(owner);
-		uint256 marketId = fpmmRouter.createMarket(
+		uint256 marketID = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			questionId,
+			questionID,
 			outComeSlots
 		);
 
-		assertEq(marketId, 0);
+		assertEq(marketID, 0);
 	}
 
 	function test_createMarketWithCollateral() public {
@@ -108,25 +108,25 @@ contract CreateMarketTest is Test {
 		vm.startPrank(owner);
 		IERC20(collateralToken).approve(address(fpmmRouter), collateralAmount);
 
-		uint256 marketId = fpmmRouter.createMarket(
+		uint256 marketID = fpmmRouter.createMarket(
 			collateralToken,
 			collateralAmount,
 			fee,
-			questionId,
+			questionID,
 			outComeSlots
 		);
 
-		address marketAddress = fpmmRouter.getMarketAddress(marketId);
+		address marketAddress = fpmmRouter.getMarketAddress(marketID);
 
-		// Get the first (and only) conditionId using the array getter
-		bytes32 conditionId = IFixedProductMarketMaker(marketAddress)
+		// Get the first (and only) conditionID using the array getter
+		bytes32 conditionID = IFixedProductMarketMaker(marketAddress)
 			.conditionIds(0);
-		console.log("First conditionId:");
-		console.logBytes32(conditionId);
+		console.log("First conditionID:");
+		console.logBytes32(conditionID);
 
 		IERC20(collateralToken).approve(address(fpmmRouter), collateralAmount);
 
-		uint256 marketId2 = fpmmRouter.createMarket(
+		uint256 marketID2 = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
@@ -136,26 +136,26 @@ contract CreateMarketTest is Test {
 			outComeSlots
 		);
 
-		address marketAddress2 = fpmmRouter.getMarketAddress(marketId2);
+		address marketAddress2 = fpmmRouter.getMarketAddress(marketID2);
 
-		// Get the first (and only) conditionId for second market
-		bytes32 conditionId2 = IFixedProductMarketMaker(marketAddress2)
+		// Get the first (and only) conditionID for second market
+		bytes32 conditionID2 = IFixedProductMarketMaker(marketAddress2)
 			.conditionIds(0);
-		console.log("Second conditionId:");
-		console.logBytes32(conditionId2);
+		console.log("Second conditionID:");
+		console.logBytes32(conditionID2);
 	}
 
-	function test_revertIf_invalidQuestionId() public {
-		bytes32 invalidQuestionId = 0;
+	function test_revertIf_invalidQuestionID() public {
+		bytes32 invalidQuestionID = 0;
 
 		vm.startPrank(owner);
 
-		vm.expectRevert(Errors.InvalidQuestionId.selector);
+		vm.expectRevert(Errors.InvalidQuestionID.selector);
 		fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,
-			invalidQuestionId,
+			invalidQuestionID,
 			outComeSlots
 		);
 
@@ -172,7 +172,7 @@ contract CreateMarketTest is Test {
 			collateralToken,
 			0,
 			fee,
-			questionId,
+			questionID,
 			invalidOutcomeSlotCount
 		);
 
@@ -185,7 +185,7 @@ contract CreateMarketTest is Test {
 			collateralToken,
 			0,
 			fee,
-			questionId,
+			questionID,
 			outComeSlots
 		);
 	}
