@@ -6,7 +6,6 @@ import "forge-std/console.sol";
 import "../src/FPMMRouterV2.sol";
 import "./deployConfig.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-
 contract DeployFPMMRouterV2 is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");

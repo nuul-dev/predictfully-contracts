@@ -737,6 +737,12 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		positionIds = markets[marketId].positionIds;
 	}
 
+	function getMarketUsers(
+		uint256 marketId
+	) view external returns (address[] memory) {
+		return markets[marketId].users;
+	}
+
 	function calculateSharesBuyAmount(
 		uint256 marketId,
 		uint256 outcomeIndex,
