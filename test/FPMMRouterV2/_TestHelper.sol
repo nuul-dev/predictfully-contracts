@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {console} from "forge-std/console.sol";
 
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
@@ -14,6 +15,7 @@ import {IRewarder} from "../../src/interfaces/external/IRewarder.sol";
 import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
 import {IFixedProductMarketMaker} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
 
+// TODO: getter for questionID
 contract TestHelper is Test {
 	FPMMRouterV2 fpmmRouter;
 	Whitelist whitelist;
@@ -24,15 +26,23 @@ contract TestHelper is Test {
 	address factory = DevConfig.FACTORY;
 	address conditionalTokens = DevConfig.CONDITIONAL_TOKENS;
 	address randomUser = DevConfig.RANDOM_USER;
+	address randomUser1 = makeAddr("randomUser1");
 
-	uint256 fundingAmount = 10000000000000000000000000000;
+	uint256 fundingAmount = 1000000000000000000e6;
 	uint256 outcomeIndex = 1;
 	uint256 minOutcomeTokensToBuy = 1;
-
-	address randomUser1 = makeAddr("randomUser1");
-	address randomUser2 = makeAddr("randomUser2");
+	uint256 invalidMarketID = 9999;
+	uint256 zeroAmount = 0;
+	uint256 outcomeTokensToSell = 1e18;
+	uint256 fee = 500;
 
 	string question = "question for createMarket";
+
+	bytes32[] questionIDs = [
+		keccak256(abi.encodePacked(address(0), "Will test testing test1")),
+		keccak256(abi.encodePacked(address(0), "Will test testing test2")),
+		keccak256(abi.encodePacked(address(0), "Will test testing test3"))
+	];
 
 	function setUp() public {
 		vm.createSelectFork(DevConfig.RPC_URL);
@@ -52,30 +62,38 @@ contract TestHelper is Test {
 			DevConfig.CONDITIONAL_TOKENS,
 			DevConfig.POINTS_ADDRESS
 		);
-
 		bytes memory data = abi.encodeWithSignature(
 			"initialize(address)",
 			owner,
 			address(whitelist),
 			address(rewarder)
 		);
-
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
-
 		fpmmRouter = FPMMRouterV2(address(proxy));
 
-		fpmmRouter.setWhitelistContract(
-			0x0008496E2f6862e4fA69805BfC2a27D267dfeB23
-		);
+		_configureRewarder();
+		_configurePermissions();
+
+		deal(collateralToken, address(fpmmRouter), fundingAmount);
+
+		vm.stopPrank();
+
+		_setLabels();
+	}
+
+	function _configureRewarder() internal {
 		fpmmRouter.setRewarder(address(rewarder));
 
 		rewarder.setRouterAddress(address(fpmmRouter));
 		rewarder.setConditionalTokens(address(conditionalTokens));
 		rewarder.addToWhitelist(address(fpmmRouter));
 		rewarder.addToWhitelist(owner);
+	}
 
-		vm.stopPrank();
-		vm.startPrank(address(rewarder));
+	function _configurePermissions() internal {
+		fpmmRouter.setWhitelistContract(
+			0x0008496E2f6862e4fA69805BfC2a27D267dfeB23
+		);
 
 		IConditionalTokens(conditionalTokens).setApprovalForAll(
 			address(fpmmRouter),
@@ -86,21 +104,12 @@ contract TestHelper is Test {
 			address(conditionalTokens),
 			true
 		);
-
-		deal(
-			collateralToken,
-			address(fpmmRouter),
-			1000000000000000000 * 10 ** 6
-		);
-		vm.stopPrank();
 	}
 
 	function _createMarket(
 		string memory createMarketQuestion,
 		uint256 funding
 	) public returns (uint256 marketID, IFixedProductMarketMaker fpmm) {
-		uint256 fee = 500;
-
 		bytes32 questionID = keccak256(
 			abi.encodePacked(address(owner), createMarketQuestion)
 		);
@@ -112,7 +121,7 @@ contract TestHelper is Test {
 
 		marketID = fpmmRouter.createMarket(
 			collateralToken,
-			funding,
+			funding / 5,
 			fee,
 			questionID,
 			outComeSlots
@@ -126,29 +135,12 @@ contract TestHelper is Test {
 		uint256 marketID,
 		address buyer
 	) internal returns (uint256 tokensBought) {
-		fundingAmount = 100000000;
-		minOutcomeTokensToBuy = 1;
+		_depositInRewarder(buyer, fundingAmount);
 
-		deal(collateralToken, buyer, fundingAmount);
+		uint256 userBalanceBefore = rewarder.balanceOf(buyer);
 
-		vm.startPrank(buyer);
-
-		IERC20(collateralToken).approve(address(rewarder), fundingAmount);
-		rewarder.deposit(fundingAmount);
-
-		vm.stopPrank();
-
-		deal(collateralToken, address(rewarder), fundingAmount);
-		vm.prank(owner);
-
-		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
-
-		// Give approval from REWARDER to fpmmRouter for selling tokens
-		vm.prank(address(rewarder));
-		IConditionalTokens(conditionalTokens).setApprovalForAll(
-			address(fpmmRouter),
-			true
-		);
+		console.log("Buying outcome tokens for marketID:", marketID);
+		console.log("Buyer balance:", userBalanceBefore);
 
 		vm.prank(owner);
 		tokensBought = fpmmRouter.buyOutcomeTokens(
@@ -158,16 +150,14 @@ contract TestHelper is Test {
 			minOutcomeTokensToBuy,
 			buyer
 		);
+		console.log("Buyer balance:", userBalanceBefore);
 	}
 
 	function _addLiquidity(
 		uint256 marketID,
 		address provider
 	) internal returns (uint256 sharesMinted) {
-		uint256[] memory distributionHint = new uint256[](2);
-
-		distributionHint[0] = 50;
-		distributionHint[1] = 50;
+		uint256[] memory distributionHint = _getDistributionHint(false);
 
 		deal(collateralToken, provider, fundingAmount);
 
@@ -184,12 +174,46 @@ contract TestHelper is Test {
 	}
 
 	function _depositInRewarder(address depositer, uint256 amount) internal {
+		deal(collateralToken, depositer, amount);
+
 		vm.startPrank(depositer);
-		IERC20(collateralToken).approve(address(rewarder), amount * 2);
+
+		IERC20(collateralToken).approve(address(rewarder), type(uint256).max);
 		rewarder.deposit(amount);
+
 		vm.stopPrank();
 
 		vm.prank(address(rewarder));
-		IERC20(collateralToken).approve(address(fpmmRouter), amount);
+		IConditionalTokens(conditionalTokens).setApprovalForAll(
+			address(fpmmRouter),
+			true
+		);
+	}
+
+	function _getDistributionHint(
+		bool invalidLength
+	) internal pure returns (uint256[] memory distributionHint) {
+		if (invalidLength) {
+			distributionHint = new uint256[](3);
+
+			distributionHint[0] = 50;
+			distributionHint[1] = 50;
+			distributionHint[2] = 0;
+
+			return distributionHint;
+		}
+		distributionHint = new uint256[](2);
+
+		distributionHint[0] = 50;
+		distributionHint[1] = 50;
+
+		return distributionHint;
+	}
+
+	function _setLabels() internal {
+		vm.label(address(fpmmRouter), "FPMMRouterV2");
+		vm.label(address(whitelist), "Whitelist");
+		vm.label(address(rewarder), "Rewarder");
+		vm.label(collateralToken, "CollateralToken");
 	}
 }

@@ -746,6 +746,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		return markets[marketID].users;
 	}
 
+	// TODO: require on zero amount??
 	function calculateSharesBuyAmount(
 		uint256 marketID,
 		uint256 outcomeIndex,
@@ -758,6 +759,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		return fpmm.calcBuyAmount(amount, outcomeIndex);
 	}
 
+	// TODO: require  outcomeTokensToSell
 	function calcReturnAmountForTokens(
 		uint256 marketID,
 		uint256 outcomeTokensToSell,

@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
 
 contract CalcReturnAmountForTokensTest is TestHelper {
 	function test_calcReturnAmountForTokens() public {
@@ -15,5 +16,14 @@ contract CalcReturnAmountForTokensTest is TestHelper {
 		);
 
 		assertTrue(returnAmount > 0);
+	}
+
+	function test_RevertIf_marketDoesNotExist() public {
+		vm.expectRevert(Errors.MarketDoesNotExist.selector);
+		fpmmRouter.calcReturnAmountForTokens(
+			invalidMarketID,
+			outcomeTokensToSell,
+			outcomeIndex
+		);
 	}
 }

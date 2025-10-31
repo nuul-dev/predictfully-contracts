@@ -1,29 +1,39 @@
-// // SPDX-License-IDentifier: UNLICENSED
-// pragma solidity ^0.8.24;
+// SPDX-License-IDentifier: UNLICENSED
+pragma solidity ^0.8.24;
 
-// import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
+import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
+import {Errors} from "../../src/interfaces/Errors.sol";
 
-// contract CalculateBuyAmountTest is TestHelper {
-// 	function test_calculateSharesBuyAmount() public {
-// 		(uint256 marketID, ) = _createMarket(fundingAmount);
+contract CalculateBuyAmountTest is TestHelper {
+	function test_calculateSharesBuyAmount() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-// 		uint256 sharesAmount = fpmmRouter.calculateSharesBuyAmount(
-// 			marketID,
-// 			outcomeIndex,
-// 			fundingAmount
-// 		);
+		uint256 sharesAmount = fpmmRouter.calculateSharesBuyAmount(
+			marketID,
+			outcomeIndex,
+			fundingAmount
+		);
 
-// 		assertTrue(sharesAmount > 0);
-// 	}
+		assertTrue(sharesAmount > 0);
+	}
 
-// 	function test_calculateSharesBuyAmount_with_zero_liquidity() public {
-// 		(uint256 marketID, ) = _createMarket(0);
-// 		_buyOutcomeTokens(marketID);
+	// function test_calculateSharesBuyAmount_with_zero_liquidity() public {
+	// 	(uint256 marketID, ) = _createMarket(question, 0);
+	// 	_buyOutcomeTokens(marketID, randomUser);
 
-// 		uint256[10] memory sharesAmount = rewarder.getUserMarketOutcomeTokens(
-// 			randomUser,
-// 			marketID
-// 		);
-// 		assertTrue(sharesAmount[outcomeIndex] > 0);
-// 	}
-// }
+	// 	uint256[10] memory sharesAmount = rewarder.getUserMarketOutcomeTokens(
+	// 		randomUser,
+	// 		marketID
+	// 	);
+	// 	assertTrue(sharesAmount[outcomeIndex] > 0);
+	// }
+
+	function test_RevertIf_marketDoesNotExist() public {
+		vm.expectRevert(Errors.MarketDoesNotExist.selector);
+		fpmmRouter.calculateSharesBuyAmount(
+			invalidMarketID,
+			outcomeIndex,
+			fundingAmount
+		);
+	}
+}

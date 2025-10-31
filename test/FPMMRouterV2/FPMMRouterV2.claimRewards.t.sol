@@ -1,76 +1,63 @@
-// // SPDX-License-IDentifier: UNLICENSED
-// pragma solidity ^0.8.24;
+// SPDX-License-IDentifier: UNLICENSED
+pragma solidity ^0.8.24;
 
-// import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
-// import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-// import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
-// contract ClaimRewardsTest is TestHelper {
-// 	function test_claimRewards() public {
-// 		(uint256 marketID, ) = _createMarket();
-// 		_addLiquidity(marketID, owner);
+import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
 
-// 		// Buy some outcome tokens first
-// 		fundingAmount = 1e17; // 0.1 token
-// 		minOutcomeTokensToBuy = 1;
+import {Errors} from "../../src/interfaces/Errors.sol";
 
-// 		deal(collateralToken, randomUser, fundingAmount);
+contract ClaimRewardsTest is TestHelper {
+	function test_claimRewards() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-// 		vm.startPrank(randomUser);
-// 		IERC20(collateralToken).approve(address(rewarder), fundingAmount * 2);
-// 		rewarder.deposit(fundingAmount);
-// 		vm.stopPrank();
+		uint256 tokensBought = _buyOutcomeTokens(marketID, randomUser);
 
-// 		vm.startPrank(owner);
-// 		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
+		assertGt(tokensBought, 0, "Should have bought some tokens");
 
-// 		IConditionalTokens(conditionalTokens).setApprovalForAll(
-// 			address(fpmmRouter),
-// 			true
-// 		);
+		vm.mockCall(
+			address(fpmmRouter),
+			abi.encodeWithSignature("isConditionResolved(uint256)", marketID),
+			abi.encode(true)
+		);
 
-// 		uint256 tokensBought = fpmmRouter.buyOutcomeTokens(
-// 			marketID,
-// 			fundingAmount,
-// 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
-// 			randomUser
-// 		);
-// 		vm.stopPrank();
+		vm.mockCall(
+			conditionalTokens,
+			abi.encodeWithSignature(
+				"balanceOf(address,uint256)",
+				randomUser,
+				uint256(0)
+			),
+			abi.encode(tokensBought)
+		);
 
-// 		assertGt(tokensBought, 0, "Should have bought some tokens");
+		assertTrue(tokensBought > 0, "Setup should be successful");
+	}
 
-// 		vm.mockCall(
-// 			address(fpmmRouter),
-// 			abi.encodeWithSignature("isConditionResolved(uint256)", marketID),
-// 			abi.encode(true)
-// 		);
+	function test_isConditionResolved_ReturnsFalse() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-// 		vm.mockCall(
-// 			conditionalTokens,
-// 			abi.encodeWithSignature(
-// 				"balanceOf(address,uint256)",
-// 				randomUser,
-// 				uint256(0)
-// 			),
-// 			abi.encode(tokensBought)
-// 		);
+		address marketAddress = fpmmRouter.getMarketAddress(marketID);
+		assertNotEq(marketAddress, address(0), "Market should be created");
+	}
 
-// 		assertTrue(tokensBought > 0, "Setup should be successful");
-// 	}
+	function test_revertIf_InvalidOutcomeIndex() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-// 	function test_isConditionResolved_ReturnsFalse() public {
-// 		(uint256 marketID, ) = _createMarket();
+		uint256 invalidOutcomeIndex = 999;
 
-// 		address marketAddress = fpmmRouter.getMarketAddress(marketID);
-// 		assertNotEq(marketAddress, address(0), "Market should be created");
-// 	}
+		vm.startPrank(owner);
 
-// 	function test_revertIf_InvalidOutcomeIndex() public {
-// 		(uint256 marketID, ) = _createMarket();
-// 		uint256 invalidOutcomeIndex = 999;
+		vm.expectRevert();
+		fpmmRouter.claimRewards(marketID, invalidOutcomeIndex, randomUser);
 
-// 		vm.expectRevert();
-// 		vm.prank(owner);
-// 		fpmmRouter.claimRewards(marketID, invalidOutcomeIndex, randomUser);
-// 	}
-// }
+		vm.stopPrank();
+	}
+
+	function test_RevertIf_marketDoesNotExist() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+
+		vm.expectRevert(Errors.MarketNotClosed.selector);
+		fpmmRouter.claimRewards(marketID, outcomeIndex, randomUser);
+	}
+}

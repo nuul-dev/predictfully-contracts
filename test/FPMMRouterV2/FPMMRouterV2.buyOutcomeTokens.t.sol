@@ -10,7 +10,6 @@ contract BuyOutcomeTokensTest is TestHelper {
 	function test_buyOutcomeTokens() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-		deal(collateralToken, randomUser, fundingAmount * 2);
 		_depositInRewarder(randomUser, fundingAmount);
 
 		vm.prank(owner);
@@ -22,10 +21,10 @@ contract BuyOutcomeTokensTest is TestHelper {
 			randomUser
 		);
 
-		assertGt(tokensBought, 0, "Should receive outcome tokens");
-
 		uint256[10] memory userBalanceOnRewarder = rewarder
 			.getUserMarketOutcomeTokens(randomUser, marketID);
+
+		assertGt(tokensBought, 0, "Should receive outcome tokens");
 		assertEq(
 			userBalanceOnRewarder[outcomeIndex],
 			tokensBought,
@@ -33,9 +32,7 @@ contract BuyOutcomeTokensTest is TestHelper {
 		);
 	}
 
-	function test_revertIf_MarketDoesNotExist() public {
-		uint256 invalidMarketID = 12;
-
+	function test_RevertIf_marketDoesNotExist() public {
 		vm.startPrank(owner);
 
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
@@ -48,26 +45,25 @@ contract BuyOutcomeTokensTest is TestHelper {
 		);
 	}
 
-	function test_revertIf_investmentZeroAmount() public {
+	function test_RevertIf_investmentZeroAmount() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-		uint256 invalidfundingAmount = 0;
 		vm.startPrank(owner);
 
 		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.buyOutcomeTokens(
 			marketID,
-			invalidfundingAmount,
+			zeroAmount,
 			outcomeIndex,
 			minOutcomeTokensToBuy,
 			randomUser
 		);
 	}
 
-	function test_revertIf_MarketClosed() public {
+	function test_RevertIf_marketClosed() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
-		vm.startPrank(owner);
 
+		vm.prank(owner);
 		fpmmRouter.closeMarket(
 			keccak256(abi.encodePacked(address(owner), question)),
 			0,
@@ -79,6 +75,22 @@ contract BuyOutcomeTokensTest is TestHelper {
 			marketID,
 			fundingAmount,
 			outcomeIndex,
+			minOutcomeTokensToBuy,
+			randomUser
+		);
+	}
+
+	function test_RevertIf_invalidOutcomeIndex() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+
+		uint256 invalidOutcomeIndex = 999;
+
+		vm.startPrank(owner);
+		vm.expectRevert(Errors.InvalidOutcomeIndex.selector);
+		fpmmRouter.buyOutcomeTokens(
+			marketID,
+			fundingAmount,
+			invalidOutcomeIndex,
 			minOutcomeTokensToBuy,
 			randomUser
 		);
