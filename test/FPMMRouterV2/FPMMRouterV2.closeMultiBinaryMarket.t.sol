@@ -1,25 +1,19 @@
 // SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-import "forge-std/Test.sol";
-import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
 import {Errors} from "../../src/interfaces/Errors.sol";
 import {Structs} from "../../src/interfaces/Structs.sol";
-import {IRewarder} from "../../src/interfaces/external/IRewarder.sol";
-import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {DevConfig} from "../../test/devConfig.sol";
-import {Whitelist} from "../../lib/helpers/src/Whitelist.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
-
-import {console} from "forge-std/console.sol";
 
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
 
 contract CloseMultiBinaryMarketTest is TestHelper {
 	function test_closeMultiBinaryMarket() public {
 		uint256[] memory marketIDs = _createMarkets();
+		outcomeIndex = 1;
+
+		_depositInVault(randomUser, fundingAmount);
 
 		vm.startPrank(owner);
 		Structs.ClosingMarketData[]
@@ -36,10 +30,10 @@ contract CloseMultiBinaryMarketTest is TestHelper {
 
 		fpmmRouter.buyOutcomeTokens(
 			marketIDs[0],
-			1000000000000000000,
-			1,
-			1,
-			owner
+			fundingAmount,
+			outcomeIndex,
+			minOutcomeTokensToBuy,
+			randomUser
 		);
 
 		fpmmRouter.closeMultiBinaryMarket(marketsToClose);
@@ -47,23 +41,23 @@ contract CloseMultiBinaryMarketTest is TestHelper {
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.buyOutcomeTokens(
 			marketIDs[0],
-			1000000000000000000,
-			1,
-			1,
-			owner
+			fundingAmount,
+			outcomeIndex,
+			minOutcomeTokensToBuy,
+			randomUser
 		);
+
 		vm.stopPrank();
 	}
 
 	function _createMarkets() internal returns (uint256[] memory marketIDs) {
-		uint256 collateralAmount = 1000000000000000000;
-		deal(collateralToken, owner, collateralAmount);
+		deal(collateralToken, owner, fundingAmount);
 		vm.startPrank(owner);
-		IERC20(collateralToken).approve(address(fpmmRouter), collateralAmount);
+		IERC20(collateralToken).approve(address(fpmmRouter), type(uint256).max);
 
 		marketIDs = fpmmRouter.createMultiBinaryMarket(
 			collateralToken,
-			collateralAmount / 2,
+			fundingAmount / 2,
 			fee,
 			questionIDs
 		);

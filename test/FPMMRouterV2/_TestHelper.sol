@@ -2,7 +2,6 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {console} from "forge-std/console.sol";
 
 import {DevConfig} from "../../test/devConfig.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
@@ -11,15 +10,17 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
 import {Whitelist} from "lib/helpers/src/Whitelist.sol";
-import {IRewarder} from "../../src/interfaces/external/IRewarder.sol";
+import {IVault} from "../../src/interfaces/external/IVault.sol";
 import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
 import {IFixedProductMarketMaker} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
 
-// TODO: getter for questionID
+import {IWhitelist} from "lib/helpers/src/interfaces/IWhitelist.sol";
+import {RouterHarness} from "test/Mocks/RouterHarness.sol";
 contract TestHelper is Test {
 	FPMMRouterV2 fpmmRouter;
-	Whitelist whitelist;
-	IRewarder rewarder = IRewarder(0x672f1f28f32fE78b4E797CEe4b71eEFaE4259716);
+	RouterHarness routerHarness;
+	IWhitelist whitelist = IWhitelist(DevConfig.WHITELIST_ADDRESS);
+	IVault vault = IVault(DevConfig.VAULT_ADDRESS);
 
 	address owner = DevConfig.OWNER;
 	address collateralToken = DevConfig.COLLATERAL_TOKEN;
@@ -28,13 +29,16 @@ contract TestHelper is Test {
 	address randomUser = DevConfig.RANDOM_USER;
 	address randomUser1 = makeAddr("randomUser1");
 
-	uint256 fundingAmount = 1000000000000000000e6;
-	uint256 outcomeIndex = 1;
-	uint256 minOutcomeTokensToBuy = 1;
-	uint256 invalidMarketID = 9999;
-	uint256 zeroAmount = 0;
-	uint256 outcomeTokensToSell = 1e18;
 	uint256 fee = 500;
+	uint256 outcomeIndex = 0;
+	uint256 outComeSlots = 2;
+	uint256 fundingAmount = 1e18;
+	uint256 minOutcomeTokensToBuy = 1;
+	uint256 outcomeTokensToSell = 1e18;
+
+	uint256 invalidMarketID = 9999;
+	uint256 invalidOutcomeIndex = 999;
+	uint256 zeroAmount = 0;
 
 	string question = "question for createMarket";
 
@@ -49,14 +53,6 @@ contract TestHelper is Test {
 
 		vm.startPrank(owner);
 
-		Whitelist whitelistImpl = new Whitelist();
-		bytes memory whitelistData = abi.encodeWithSignature("initialize()");
-		ERC1967Proxy whitelistProxy = new ERC1967Proxy(
-			address(whitelistImpl),
-			whitelistData
-		);
-		whitelist = Whitelist(address(whitelistProxy));
-
 		FPMMRouterV2 impl = new FPMMRouterV2(
 			DevConfig.FACTORY,
 			DevConfig.CONDITIONAL_TOKENS,
@@ -66,28 +62,48 @@ contract TestHelper is Test {
 			"initialize(address)",
 			owner,
 			address(whitelist),
-			address(rewarder)
+			address(vault)
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouterV2(address(proxy));
 
-		_configureRewarder();
+		RouterHarness implHarness = new RouterHarness(
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
+		);
+		bytes memory dataHarness = abi.encodeWithSignature(
+			"initialize(address)",
+			owner,
+			address(whitelist),
+			address(vault)
+		);
+		ERC1967Proxy proxyHarness = new ERC1967Proxy(
+			address(implHarness),
+			dataHarness
+		);
+		routerHarness = RouterHarness(address(proxyHarness));
+
+		_configureVault();
 		_configurePermissions();
 
 		deal(collateralToken, address(fpmmRouter), fundingAmount);
 
+		whitelist.addToWhitelist(address(fpmmRouter));
+
 		vm.stopPrank();
+
+		deal(
+			collateralToken,
+			address(fpmmRouter),
+			1000000000000000000 * 10 ** 6
+		);
 
 		_setLabels();
 	}
 
-	function _configureRewarder() internal {
-		fpmmRouter.setRewarder(address(rewarder));
-
-		rewarder.setRouterAddress(address(fpmmRouter));
-		rewarder.setConditionalTokens(address(conditionalTokens));
-		rewarder.addToWhitelist(address(fpmmRouter));
-		rewarder.addToWhitelist(owner);
+	function _configureVault() internal {
+		fpmmRouter.setVault(address(vault));
 	}
 
 	function _configurePermissions() internal {
@@ -113,7 +129,6 @@ contract TestHelper is Test {
 		bytes32 questionID = keccak256(
 			abi.encodePacked(address(owner), createMarketQuestion)
 		);
-		uint256 outComeSlots = 2;
 
 		vm.startPrank(owner);
 		if (funding > 0)
@@ -121,7 +136,7 @@ contract TestHelper is Test {
 
 		marketID = fpmmRouter.createMarket(
 			collateralToken,
-			funding / 5,
+			funding,
 			fee,
 			questionID,
 			outComeSlots
@@ -135,22 +150,16 @@ contract TestHelper is Test {
 		uint256 marketID,
 		address buyer
 	) internal returns (uint256 tokensBought) {
-		_depositInRewarder(buyer, fundingAmount);
-
-		uint256 userBalanceBefore = rewarder.balanceOf(buyer);
-
-		console.log("Buying outcome tokens for marketID:", marketID);
-		console.log("Buyer balance:", userBalanceBefore);
+		_depositInVault(buyer, fundingAmount);
 
 		vm.prank(owner);
 		tokensBought = fpmmRouter.buyOutcomeTokens(
 			marketID,
-			fundingAmount,
+			fundingAmount / 2,
 			outcomeIndex,
 			minOutcomeTokensToBuy,
 			buyer
 		);
-		console.log("Buyer balance:", userBalanceBefore);
 	}
 
 	function _addLiquidity(
@@ -173,17 +182,17 @@ contract TestHelper is Test {
 		vm.stopPrank();
 	}
 
-	function _depositInRewarder(address depositer, uint256 amount) internal {
+	function _depositInVault(address depositer, uint256 amount) internal {
 		deal(collateralToken, depositer, amount);
 
 		vm.startPrank(depositer);
 
-		IERC20(collateralToken).approve(address(rewarder), type(uint256).max);
-		rewarder.deposit(amount);
+		IERC20(collateralToken).approve(address(vault), type(uint256).max);
+		vault.deposit(amount, collateralToken);
 
 		vm.stopPrank();
 
-		vm.prank(address(rewarder));
+		vm.prank(address(vault));
 		IConditionalTokens(conditionalTokens).setApprovalForAll(
 			address(fpmmRouter),
 			true
@@ -213,7 +222,10 @@ contract TestHelper is Test {
 	function _setLabels() internal {
 		vm.label(address(fpmmRouter), "FPMMRouterV2");
 		vm.label(address(whitelist), "Whitelist");
-		vm.label(address(rewarder), "Rewarder");
+		vm.label(address(vault), "Rewarder");
 		vm.label(collateralToken, "CollateralToken");
+		vm.label(randomUser, "randomUser");
+		vm.label(randomUser1, "randomUser1");
+		vm.label(owner, "owner");
 	}
 }

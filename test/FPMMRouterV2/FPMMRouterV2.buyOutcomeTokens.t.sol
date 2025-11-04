@@ -3,14 +3,13 @@ pragma solidity ^0.8.24;
 
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
 
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {Errors} from "../../src/interfaces/Errors.sol";
 
 contract BuyOutcomeTokensTest is TestHelper {
 	function test_buyOutcomeTokens() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-		_depositInRewarder(randomUser, fundingAmount);
+		_depositInVault(randomUser, fundingAmount);
 
 		vm.prank(owner);
 		uint256 tokensBought = fpmmRouter.buyOutcomeTokens(
@@ -21,7 +20,7 @@ contract BuyOutcomeTokensTest is TestHelper {
 			randomUser
 		);
 
-		uint256[10] memory userBalanceOnRewarder = rewarder
+		uint256[10] memory userBalanceOnRewarder = vault
 			.getUserMarketOutcomeTokens(randomUser, marketID);
 
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
@@ -82,8 +81,6 @@ contract BuyOutcomeTokensTest is TestHelper {
 
 	function test_RevertIf_invalidOutcomeIndex() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
-
-		uint256 invalidOutcomeIndex = 999;
 
 		vm.startPrank(owner);
 		vm.expectRevert(Errors.InvalidOutcomeIndex.selector);

@@ -2,8 +2,6 @@
 pragma solidity ^0.8.24;
 
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
 
 import {Errors} from "../../src/interfaces/Errors.sol";
 
@@ -34,17 +32,15 @@ contract ClaimRewardsTest is TestHelper {
 		assertTrue(tokensBought > 0, "Setup should be successful");
 	}
 
-	function test_isConditionResolved_ReturnsFalse() public {
+	function test_isConditionResolved_returnsFalse() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 		address marketAddress = fpmmRouter.getMarketAddress(marketID);
 		assertNotEq(marketAddress, address(0), "Market should be created");
 	}
 
-	function test_revertIf_InvalidOutcomeIndex() public {
+	function test_RevertIf_invalidOutcomeIndex() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
-
-		uint256 invalidOutcomeIndex = 999;
 
 		vm.startPrank(owner);
 

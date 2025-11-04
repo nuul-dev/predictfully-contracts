@@ -19,9 +19,10 @@ contract CalculateBuyAmountTest is TestHelper {
 
 	// function test_calculateSharesBuyAmount_with_zero_liquidity() public {
 	// 	(uint256 marketID, ) = _createMarket(question, 0);
+
 	// 	_buyOutcomeTokens(marketID, randomUser);
 
-	// 	uint256[10] memory sharesAmount = rewarder.getUserMarketOutcomeTokens(
+	// 	uint256[10] memory sharesAmount = vault.getUserMarketOutcomeTokens(
 	// 		randomUser,
 	// 		marketID
 	// 	);

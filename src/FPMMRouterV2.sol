@@ -6,7 +6,7 @@ import {IConditionalTokens} from "./interfaces/external/IConditionalTokens.sol";
 import {IFixedProductMarketMakerFactory} from "./interfaces/external/IFixedProductMarketMakerFactory.sol";
 import {IFixedProductMarketMaker} from "./interfaces/external/IFixedProductMarketMaker.sol";
 import {IFPMMRouterV2} from "./interfaces/IFPMMRouterV2.sol";
-import {IRewarder} from "./interfaces/external/IRewarder.sol";
+import {IVault} from "./interfaces/external/IVault.sol";
 import {IWhitelist} from "lib/helpers/src/interfaces/IWhitelist.sol";
 import {ERC1155ReceiverSupporter} from "lib/helpers/src/ERC1155ReceiverSupporter.sol";
 
@@ -20,9 +20,8 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 
 	IWhitelist public whitelist;
 
-	IRewarder public REWARDER_CONTRACT;
+	IVault public VAULT_CONTRACT;
 
-	// mapping(uint256 => address) public marketIDs;
 	mapping(uint256 => Market) public markets;
 	uint256 public marketCount;
 
@@ -72,11 +71,11 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 	function initialize(
 		address _owner,
 		address _whitelistAddress,
-		address _rewarderAddress
+		address _vaultAddress
 	) public initializer {
 		super.initialize(_owner);
 		whitelist = IWhitelist(_whitelistAddress);
-		REWARDER_CONTRACT = IRewarder(_rewarderAddress);
+		VAULT_CONTRACT = IVault(_vaultAddress);
 	}
 
 	/**
@@ -135,6 +134,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 	) external notZeroAmount(sharesToBurn) {
 		address market = markets[marketID].marketAddress;
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
+		address collateralToken = markets[marketID].collateralToken;
 
 		require(
 			fpmm.balanceOf(msg.sender) >= sharesToBurn,
@@ -143,19 +143,19 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 
 		fpmm.transferFrom(msg.sender, address(this), sharesToBurn);
 
-		uint256 collateralBefore = IERC20(POINTS_ADDRESS).balanceOf(
+		uint256 collateralBefore = IERC20(collateralToken).balanceOf(
 			address(this)
 		);
 
 		fpmm.removeFundingToCollateral(sharesToBurn);
 
-		uint256 collateralAfter = IERC20(POINTS_ADDRESS).balanceOf(
+		uint256 collateralAfter = IERC20(collateralToken).balanceOf(
 			address(this)
 		);
 		uint256 collateralReceived = collateralAfter - collateralBefore;
 
 		require(
-			IERC20(POINTS_ADDRESS).transfer(msg.sender, collateralReceived),
+			IERC20(collateralToken).transfer(msg.sender, collateralReceived),
 			TransferFailed()
 		);
 
@@ -179,12 +179,13 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 	{
 		bytes32[] memory conditionIDs = markets[marketID].conditionIDs;
 		uint256[] memory positionIDs = markets[marketID].positionIDs;
+		address collateralToken = markets[marketID].collateralToken;
 
-		uint256[10] memory userBalance = REWARDER_CONTRACT
+		uint256[10] memory userBalance = VAULT_CONTRACT
 			.getUserMarketOutcomeTokens(user, marketID);
 		if (userBalance[outcomeIndex] == 0) return;
 
-		REWARDER_CONTRACT.transferOutcomeTokens(
+		VAULT_CONTRACT.transferOutcomeTokens(
 			positionIDs[outcomeIndex],
 			userBalance[outcomeIndex]
 		);
@@ -192,30 +193,29 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		uint256[] memory indexSets = new uint256[](1);
 		indexSets[0] = 1 << outcomeIndex;
 
-		uint256 collateralAmountBeforeRedeem = IERC20(POINTS_ADDRESS).balanceOf(
-			address(this)
-		);
+		uint256 collateralAmountBeforeRedeem = IERC20(collateralToken)
+			.balanceOf(address(this));
 
-		IERC20(POINTS_ADDRESS).approve(
-			address(REWARDER_CONTRACT),
+		IERC20(collateralToken).approve(
+			address(VAULT_CONTRACT),
 			type(uint256).max
 		);
 
 		CONDITIONAL_TOKENS.redeemPositions(
-			IERC20(POINTS_ADDRESS),
+			IERC20(collateralToken),
 			bytes32(0),
 			conditionIDs[0],
 			indexSets
 		);
 
-		uint256 collateralAmountAfterRedeem = IERC20(POINTS_ADDRESS).balanceOf(
+		uint256 collateralAmountAfterRedeem = IERC20(collateralToken).balanceOf(
 			address(this)
 		);
 
 		uint256 collateralAmount = collateralAmountAfterRedeem -
 			collateralAmountBeforeRedeem;
 
-		REWARDER_CONTRACT.increaseBalancesOnSell(
+		VAULT_CONTRACT.increaseBalancesOnSell(
 			user,
 			markets[marketID].collateralToken,
 			collateralAmount,
@@ -260,6 +260,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		);
 
 		emit TokensBought(
+			buyer,
 			marketID,
 			outcomeIndex,
 			investmentAmount,
@@ -303,9 +304,9 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		markets[marketID].users.push(buyer);
 
 		IERC20 collateralToken = fpmm.collateralToken();
-		collateralToken.approve(address(REWARDER_CONTRACT), investmentAmount);
+		collateralToken.approve(address(VAULT_CONTRACT), investmentAmount);
 
-		REWARDER_CONTRACT.decreaseBalancesOnBuy(
+		VAULT_CONTRACT.decreaseBalancesOnBuy(
 			buyer,
 			markets[marketID].collateralToken,
 			investmentAmount,
@@ -319,7 +320,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 
 		CONDITIONAL_TOKENS.safeTransferFrom(
 			address(this),
-			address(REWARDER_CONTRACT),
+			address(VAULT_CONTRACT),
 			markets[marketID].positionIDs[outcomeIndex],
 			outcomeTokensBought,
 			""
@@ -366,6 +367,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		);
 
 		emit TokensSold(
+			seller,
 			marketID,
 			outcomeIndex,
 			outcomeTokensSold,
@@ -396,13 +398,14 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(
 			markets[marketID].marketAddress
 		);
+		address collateralToken = markets[marketID].collateralToken;
 
 		uint256 routerBalanceBefore = CONDITIONAL_TOKENS.balanceOf(
 			address(this),
 			positionIDs[outcomeIndex]
 		);
 
-		REWARDER_CONTRACT.transferOutcomeTokens(
+		VAULT_CONTRACT.transferOutcomeTokens(
 			positionIDs[outcomeIndex],
 			outcomeTokensToSell
 		);
@@ -426,18 +429,15 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		if (routerBalanceFinal > routerBalanceBefore) {
 			CONDITIONAL_TOKENS.safeTransferFrom(
 				address(this),
-				address(REWARDER_CONTRACT),
+				address(VAULT_CONTRACT),
 				positionIDs[outcomeIndex],
 				routerBalanceFinal - routerBalanceBefore,
 				""
 			);
 		}
 
-		IERC20(POINTS_ADDRESS).approve(
-			address(REWARDER_CONTRACT),
-			returnAmount
-		);
-		REWARDER_CONTRACT.increaseBalancesOnSell(
+		IERC20(collateralToken).approve(address(VAULT_CONTRACT), returnAmount);
+		VAULT_CONTRACT.increaseBalancesOnSell(
 			seller,
 			markets[marketID].collateralToken,
 			returnAmount,
@@ -680,12 +680,12 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		return feeAmount;
 	}
 
-	function setRewarder(address newRewarder) external onlyOwner {
-		REWARDER_CONTRACT = IRewarder(newRewarder);
+	function setVault(address newVault) external onlyOwner {
+		VAULT_CONTRACT = IVault(newVault);
 
-		// Set approvals after address(REWARDER_CONTRACT) is configured
-		CONDITIONAL_TOKENS.setApprovalForAll(newRewarder, true);
-		IERC20(POINTS_ADDRESS).approve(newRewarder, type(uint256).max);
+		// Set approvals after address(VAULT_CONTRACT) is configured
+		CONDITIONAL_TOKENS.setApprovalForAll(newVault, true);
+		IERC20(collateralToken).approve(newVault, type(uint256).max);
 	}
 
 	function setWhitelistContract(

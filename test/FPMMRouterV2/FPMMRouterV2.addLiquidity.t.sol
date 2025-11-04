@@ -5,7 +5,6 @@ pragma solidity ^0.8.24;
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
 import {IFixedProductMarketMaker} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
 import {Errors} from "../../src/interfaces/Errors.sol";
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 contract AddLiquidityTest is TestHelper {
 	function test_addLiquidity_LPTokensGoToProvider() public {
@@ -56,7 +55,7 @@ contract AddLiquidityTest is TestHelper {
 		);
 	}
 
-	function test_RevertIf_InvalidDistributionHintLength() public {
+	function test_RevertIf_invalidDistributionHintLength() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 		uint256[] memory distributionHint = _getDistributionHint(true);

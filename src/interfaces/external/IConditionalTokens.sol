@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "@openzeppelin/contracts/interfaces/IERC20.sol";
-import "@openzeppelin/contracts/interfaces/IERC1155.sol";
+import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
+import {IERC1155} from "@openzeppelin/contracts/interfaces/IERC1155.sol";
 interface IConditionalTokens is IERC1155 {
 	function getOutcomeSlotCount(
 		bytes32 conditionId

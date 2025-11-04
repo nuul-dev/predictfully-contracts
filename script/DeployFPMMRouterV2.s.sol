@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "forge-std/Script.sol";
-import "forge-std/console.sol";
-import "../src/FPMMRouterV2.sol";
-import "./deployConfig.sol";
-import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {Script} from "forge-std/Script.sol";
+import {console} from "forge-std/console.sol";
+import {FPMMRouterV2} from "../src/FPMMRouterV2.sol";
+import {DeployConfig} from "./deployConfig.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 contract DeployFPMMRouterV2 is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");

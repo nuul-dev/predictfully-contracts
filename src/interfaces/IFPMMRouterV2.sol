@@ -38,7 +38,7 @@ interface IFPMMRouterV2 is Events, Structs, Errors {
 	) external returns (uint256 outcomeTokensSold);
 
 	function setWhitelistContract(address _whitelistAddress) external;
-	function setRewarder(address newRewarder) external;
+	function setVault(address newRewarder) external;
 
 	function getOutcomePrices(
 		uint256 marketID

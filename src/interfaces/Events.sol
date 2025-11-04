@@ -14,12 +14,14 @@ interface Events {
 	);
 	event LiquidityRemoved(uint256 indexed marketID, uint256 sharesRemoved);
 	event TokensBought(
+		address buyer,
 		uint256 indexed marketID,
 		uint256 outcomeIndex,
 		uint256 investment,
 		uint256 tokensBought
 	);
 	event TokensSold(
+		address seller,
 		uint256 indexed marketID,
 		uint256 outcomeIndex,
 		uint256 tokensSold,
