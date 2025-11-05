@@ -685,7 +685,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 
 		// Set approvals after address(VAULT_CONTRACT) is configured
 		CONDITIONAL_TOKENS.setApprovalForAll(newVault, true);
-		IERC20(collateralToken).approve(newVault, type(uint256).max);
+		IERC20(POINTS_ADDRESS).approve(newVault, type(uint256).max);
 	}
 
 	function setWhitelistContract(

@@ -9,15 +9,19 @@ import {IFixedProductMarketMakerFactory} from "src/interfaces/external/IFixedPro
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 
 contract RouterHarness is FPMMRouterV2 {
-	IFixedProductMarketMakerFactory private immutable FACTORY;
-	IConditionalTokens private immutable CONDITIONAL_TOKENS;
-	address private immutable POINTS_ADDRESS;
+	IFixedProductMarketMakerFactory private immutable FACTORY_MOCK;
+	IConditionalTokens private immutable CONDITIONAL_TOKENS_MOCK;
+	address private immutable POINTS_ADDRESS_MOCK;
 
 	constructor(
 		address _factory,
 		address _conditionalTokens,
 		address _points
-	) FPMMRouterV2(_factory, _conditionalTokens, _points) {}
+	) FPMMRouterV2(_factory, _conditionalTokens, _points) {
+		FACTORY_MOCK = IFixedProductMarketMakerFactory(_factory);
+		CONDITIONAL_TOKENS_MOCK = IConditionalTokens(_conditionalTokens);
+		POINTS_ADDRESS_MOCK = _points;
+	}
 
 	function validateBuyParams(
 		uint256 marketID,
@@ -79,7 +83,7 @@ contract RouterHarness is FPMMRouterV2 {
 		collateralToken.approve(market, investmentAmount);
 		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
 
-		CONDITIONAL_TOKENS.safeTransferFrom(
+		CONDITIONAL_TOKENS_MOCK.safeTransferFrom(
 			address(this),
 			address(VAULT_CONTRACT),
 			markets[marketID].positionIDs[outcomeIndex],
@@ -100,7 +104,7 @@ contract RouterHarness is FPMMRouterV2 {
 			markets[marketID].marketAddress
 		);
 
-		uint256 routerBalanceBefore = CONDITIONAL_TOKENS.balanceOf(
+		uint256 routerBalanceBefore = CONDITIONAL_TOKENS_MOCK.balanceOf(
 			address(this),
 			positionIDs[outcomeIndex]
 		);
@@ -110,14 +114,14 @@ contract RouterHarness is FPMMRouterV2 {
 			outcomeTokensToSell
 		);
 
-		uint256 routerBalanceAfter = CONDITIONAL_TOKENS.balanceOf(
+		uint256 routerBalanceAfter = CONDITIONAL_TOKENS_MOCK.balanceOf(
 			address(this),
 			positionIDs[outcomeIndex]
 		);
 
 		fpmm.sell(returnAmount, outcomeIndex, outcomeTokensToSell);
 
-		uint256 routerBalanceFinal = CONDITIONAL_TOKENS.balanceOf(
+		uint256 routerBalanceFinal = CONDITIONAL_TOKENS_MOCK.balanceOf(
 			address(this),
 			positionIDs[outcomeIndex]
 		);
@@ -127,7 +131,7 @@ contract RouterHarness is FPMMRouterV2 {
 			: 0;
 
 		if (routerBalanceFinal > routerBalanceBefore) {
-			CONDITIONAL_TOKENS.safeTransferFrom(
+			CONDITIONAL_TOKENS_MOCK.safeTransferFrom(
 				address(this),
 				address(VAULT_CONTRACT),
 				positionIDs[outcomeIndex],
@@ -136,7 +140,10 @@ contract RouterHarness is FPMMRouterV2 {
 			);
 		}
 
-		IERC20(POINTS_ADDRESS).approve(address(VAULT_CONTRACT), returnAmount);
+		IERC20(POINTS_ADDRESS_MOCK).approve(
+			address(VAULT_CONTRACT),
+			returnAmount
+		);
 		VAULT_CONTRACT.increaseBalancesOnSell(
 			seller,
 			markets[marketID].collateralToken,
@@ -155,8 +162,8 @@ contract RouterHarness is FPMMRouterV2 {
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
 		return
-			FACTORY.createFixedProductMarketMaker(
-				address(CONDITIONAL_TOKENS),
+			FACTORY_MOCK.createFixedProductMarketMaker(
+				address(CONDITIONAL_TOKENS_MOCK),
 				collateralToken,
 				conditionIDs,
 				fee
@@ -190,7 +197,7 @@ contract RouterHarness is FPMMRouterV2 {
 		);
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
-		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
+		CONDITIONAL_TOKENS_MOCK.setApprovalForAll(marketAddress, true);
 	}
 
 	function addInitialLiquidity(
