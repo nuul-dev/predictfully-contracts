@@ -7,7 +7,10 @@ import {Errors} from "../../src/interfaces/Errors.sol";
 contract CalcReturnAmountForTokensTest is TestHelper {
 	function test_calcReturnAmountForTokens() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
-		uint256 tokensBought = _buyOutcomeTokens(marketID, msg.sender);
+
+		_depositInVault(randomUser, fundingAmount);
+
+		uint256 tokensBought = _buyOutcomeTokens(marketID, randomUser);
 
 		uint256 returnAmount = fpmmRouter.calcReturnAmountForTokens(
 			marketID,

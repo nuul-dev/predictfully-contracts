@@ -105,6 +105,8 @@ contract SellOutcomeTokensTest is TestHelper {
 
 	function test_RevertIf_notWhitelisted() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+
+		_depositInVault(randomUser, fundingAmount);
 		_buyOutcomeTokens(marketID, randomUser);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);

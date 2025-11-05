@@ -18,7 +18,6 @@ import {IWhitelist} from "lib/helpers/src/interfaces/IWhitelist.sol";
 import {RouterHarness} from "test/Mocks/RouterHarness.sol";
 contract TestHelper is Test {
 	FPMMRouterV2 fpmmRouter;
-	RouterHarness routerHarness;
 	IWhitelist whitelist = IWhitelist(DevConfig.WHITELIST_ADDRESS);
 	IVault vault = IVault(DevConfig.VAULT_ADDRESS);
 
@@ -48,7 +47,7 @@ contract TestHelper is Test {
 		keccak256(abi.encodePacked(address(0), "Will test testing test3"))
 	];
 
-	function setUp() public {
+	function setUp() public virtual {
 		vm.createSelectFork(DevConfig.RPC_URL);
 
 		vm.startPrank(owner);
@@ -66,23 +65,6 @@ contract TestHelper is Test {
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouterV2(address(proxy));
-
-		RouterHarness implHarness = new RouterHarness(
-			DevConfig.FACTORY,
-			DevConfig.CONDITIONAL_TOKENS,
-			DevConfig.POINTS_ADDRESS
-		);
-		bytes memory dataHarness = abi.encodeWithSignature(
-			"initialize(address)",
-			owner,
-			address(whitelist),
-			address(vault)
-		);
-		ERC1967Proxy proxyHarness = new ERC1967Proxy(
-			address(implHarness),
-			dataHarness
-		);
-		routerHarness = RouterHarness(address(proxyHarness));
 
 		_configureVault();
 		_configurePermissions();
@@ -102,11 +84,11 @@ contract TestHelper is Test {
 		_setLabels();
 	}
 
-	function _configureVault() internal {
+	function _configureVault() internal virtual {
 		fpmmRouter.setVault(address(vault));
 	}
 
-	function _configurePermissions() internal {
+	function _configurePermissions() internal virtual {
 		fpmmRouter.setWhitelistContract(
 			0x0008496E2f6862e4fA69805BfC2a27D267dfeB23
 		);
@@ -125,7 +107,7 @@ contract TestHelper is Test {
 	function _createMarket(
 		string memory createMarketQuestion,
 		uint256 funding
-	) public returns (uint256 marketID, IFixedProductMarketMaker fpmm) {
+	) public virtual returns (uint256 marketID, IFixedProductMarketMaker fpmm) {
 		bytes32 questionID = keccak256(
 			abi.encodePacked(address(owner), createMarketQuestion)
 		);
@@ -149,11 +131,9 @@ contract TestHelper is Test {
 	function _buyOutcomeTokens(
 		uint256 marketID,
 		address buyer
-	) internal returns (uint256 tokensBought) {
-		_depositInVault(buyer, fundingAmount);
-
+	) internal virtual returns (uint256 outcomeTokensBought) {
 		vm.prank(owner);
-		tokensBought = fpmmRouter.buyOutcomeTokens(
+		outcomeTokensBought = fpmmRouter.buyOutcomeTokens(
 			marketID,
 			fundingAmount / 2,
 			outcomeIndex,
@@ -165,7 +145,7 @@ contract TestHelper is Test {
 	function _addLiquidity(
 		uint256 marketID,
 		address provider
-	) internal returns (uint256 sharesMinted) {
+	) internal virtual returns (uint256 sharesMinted) {
 		uint256[] memory distributionHint = _getDistributionHint(false);
 
 		deal(collateralToken, provider, fundingAmount);
@@ -182,7 +162,10 @@ contract TestHelper is Test {
 		vm.stopPrank();
 	}
 
-	function _depositInVault(address depositer, uint256 amount) internal {
+	function _depositInVault(
+		address depositer,
+		uint256 amount
+	) internal virtual {
 		deal(collateralToken, depositer, amount);
 
 		vm.startPrank(depositer);
@@ -201,7 +184,7 @@ contract TestHelper is Test {
 
 	function _getDistributionHint(
 		bool invalidLength
-	) internal pure returns (uint256[] memory distributionHint) {
+	) internal pure virtual returns (uint256[] memory distributionHint) {
 		if (invalidLength) {
 			distributionHint = new uint256[](3);
 
@@ -219,13 +202,15 @@ contract TestHelper is Test {
 		return distributionHint;
 	}
 
-	function _setLabels() internal {
-		vm.label(address(fpmmRouter), "FPMMRouterV2");
+	function _setLabels() internal virtual {
 		vm.label(address(whitelist), "Whitelist");
-		vm.label(address(vault), "Rewarder");
+		vm.label(address(vault), "Vault");
 		vm.label(collateralToken, "CollateralToken");
+		vm.label(address(whitelist), "whitelist");
+		vm.label(address(factory), "factory");
+		vm.label(address(DevConfig.CONDITIONAL_TOKENS), "conditionalTokens");
+		vm.label(address(DevConfig.POINTS_ADDRESS), "pointsAddress");
 		vm.label(randomUser, "randomUser");
-		vm.label(randomUser1, "randomUser1");
 		vm.label(owner, "owner");
 	}
 }

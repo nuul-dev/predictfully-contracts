@@ -9,6 +9,8 @@ contract ClaimRewardsTest is TestHelper {
 	function test_claimRewards() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
+		_depositInVault(randomUser, fundingAmount);
+
 		uint256 tokensBought = _buyOutcomeTokens(marketID, randomUser);
 
 		assertGt(tokensBought, 0, "Should have bought some tokens");

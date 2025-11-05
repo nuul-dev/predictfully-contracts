@@ -1,0 +1,66 @@
+// SPDX-License-IDentifier: UNLICENSED
+pragma solidity ^0.8.24;
+
+import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+
+contract SetupMarketTest is HarnessSetUp {
+	function test_setupMarket() public {
+		vm.startPrank(address(routerHarness));
+
+		IConditionalTokens(conditionalTokens).prepareCondition(
+			address(routerHarness),
+			questionIDs[0],
+			outComeSlots
+		);
+
+		bytes32 conditionID = IConditionalTokens(conditionalTokens)
+			.getConditionId(
+				address(routerHarness),
+				questionIDs[0],
+				outComeSlots
+			);
+
+		vm.stopPrank();
+
+		vm.prank(owner);
+		address marketAddress = routerHarness.createMarketContract(
+			collateralToken,
+			conditionID,
+			fee
+		);
+		uint256 testMarketID = 999;
+
+		vm.prank(owner);
+		routerHarness.setupMarket(
+			testMarketID,
+			marketAddress,
+			conditionID,
+			outComeSlots,
+			collateralToken
+		);
+
+		uint256[] memory positionIDs = routerHarness.getPositionIDs(
+			testMarketID
+		);
+
+		assertEq(positionIDs.length, outComeSlots);
+		assertEq(routerHarness.getMarketAddress(testMarketID), marketAddress);
+
+		assertEq(
+			IERC20(collateralToken).allowance(
+				address(routerHarness),
+				marketAddress
+			),
+			type(uint256).max
+		);
+		assertTrue(
+			IConditionalTokens(conditionalTokens).isApprovedForAll(
+				address(routerHarness),
+				marketAddress
+			)
+		);
+	}
+}

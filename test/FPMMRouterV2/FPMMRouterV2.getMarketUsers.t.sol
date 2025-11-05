@@ -14,6 +14,10 @@ contract GetMarketUsers is TestHelper {
 		console.log(buyers[1]);
 
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+
+		_depositInVault(randomUser, fundingAmount);
+		_depositInVault(randomUser1, fundingAmount);
+
 		_buyOutcomeTokens(marketID, randomUser);
 		_buyOutcomeTokens(marketID, randomUser1);
 

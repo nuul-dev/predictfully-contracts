@@ -39,6 +39,8 @@ contract GetOutcomePrices is TestHelper {
 	function test_ReturnsCorrectPricesAfterTrade() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
+		_depositInVault(randomUser, fundingAmount);
+
 		_buyOutcomeTokens(marketID, randomUser);
 
 		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketID);

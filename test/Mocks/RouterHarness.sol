@@ -109,11 +109,6 @@ contract RouterHarness is FPMMRouterV2 {
 			positionIDs[outcomeIndex]
 		);
 
-		VAULT_CONTRACT.transferOutcomeTokens(
-			positionIDs[outcomeIndex],
-			outcomeTokensToSell
-		);
-
 		uint256 routerBalanceAfter = CONDITIONAL_TOKENS_MOCK.balanceOf(
 			address(this),
 			positionIDs[outcomeIndex]
@@ -140,7 +135,7 @@ contract RouterHarness is FPMMRouterV2 {
 			);
 		}
 
-		IERC20(POINTS_ADDRESS_MOCK).approve(
+		IERC20(markets[marketID].collateralToken).approve(
 			address(VAULT_CONTRACT),
 			returnAmount
 		);
