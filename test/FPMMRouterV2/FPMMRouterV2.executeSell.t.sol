@@ -17,20 +17,9 @@ contract ExecuteSelll is HarnessSetUp {
 
 		uint256 sharesBought = _buyOutcomeTokens(marketID, randomUser);
 
-		uint256[] memory positionIDs = routerHarness.getPositionIDs(marketID);
-		uint256 positionID = positionIDs[outcomeIndex];
 		uint256 tokensBalanceBefore = vault.balanceOf(
 			randomUser,
 			collateralToken
-		);
-
-		vm.prank(address(vault));
-		IConditionalTokens(conditionalTokens).safeTransferFrom(
-			address(vault),
-			address(routerHarness),
-			positionID,
-			sharesBought,
-			""
 		);
 
 		uint256 returnAmount = routerHarness.calcReturnAmountForTokens(
@@ -53,19 +42,5 @@ contract ExecuteSelll is HarnessSetUp {
 		);
 
 		assertEq(tokensBalanceAfter - returnAmount, tokensBalanceBefore);
-	}
-
-	function test_RevertIf_slippageTooHigh() public {
-		(uint256 marketID, ) = _createMarket(question, fundingAmount);
-		uint256 invalidMinOutcomeTokensToBuy = 1e20;
-
-		vm.expectRevert(Errors.SlippageTooHigh.selector);
-		routerHarness.executeBuy(
-			marketID,
-			fundingAmount,
-			outcomeIndex,
-			invalidMinOutcomeTokensToBuy,
-			randomUser
-		);
 	}
 }

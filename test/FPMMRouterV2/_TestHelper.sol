@@ -163,12 +163,12 @@ contract TestHelper is Test {
 	}
 
 	function _depositInVault(
-		address depositer,
+		address depositor,
 		uint256 amount
 	) internal virtual {
-		deal(collateralToken, depositer, amount);
+		deal(collateralToken, depositor, amount);
 
-		vm.startPrank(depositer);
+		vm.startPrank(depositor);
 
 		IERC20(collateralToken).approve(address(vault), type(uint256).max);
 		vault.deposit(amount, collateralToken);

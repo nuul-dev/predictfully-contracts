@@ -52,7 +52,9 @@ contract CloseMultiBinaryMarketTest is TestHelper {
 
 	function _createMarkets() internal returns (uint256[] memory marketIDs) {
 		deal(collateralToken, owner, fundingAmount);
+
 		vm.startPrank(owner);
+
 		IERC20(collateralToken).approve(address(fpmmRouter), type(uint256).max);
 
 		marketIDs = fpmmRouter.createMultiBinaryMarket(
@@ -61,6 +63,7 @@ contract CloseMultiBinaryMarketTest is TestHelper {
 			fee,
 			questionIDs
 		);
+
 		vm.stopPrank();
 	}
 }

@@ -8,17 +8,16 @@ import {TestHelper} from "test/FPMMRouterV2/_TestHelper.sol";
 import {OwnableUpgradeable} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 contract WithdrawMarketFeesTest is TestHelper {
-	// function test_withdrawMarketFees() public {
-	// 	(uint256 marketID, ) = _createMarket(question, fundingAmount);
-	// 	uint256 feeAmount = 0;
+	function test_withdrawMarketFees() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-	// 	_buyOutcomeTokens(marketID, randomUser);
+		_generateFee(marketID);
 
-	// 	vm.prank(owner);
-	// 	feeAmount = fpmmRouter.withdrawMarketFees(marketID);
+		vm.prank(owner);
+		uint256 feeAmount = fpmmRouter.withdrawMarketFees(marketID);
 
-	// 	assertGt(feeAmount, zeroAmount);
-	// }
+		assertGt(feeAmount, 0);
+	}
 
 	function test_revertIf_marketDoesNotExist() public {
 		vm.prank(owner);
@@ -38,5 +37,39 @@ contract WithdrawMarketFeesTest is TestHelper {
 		fpmmRouter.withdrawMarketFees(invalidMarketID);
 
 		vm.stopPrank();
+	}
+
+	function _generateFee(uint256 marketID) internal {
+		_depositInVault(randomUser, fundingAmount * 3);
+
+		vm.prank(owner);
+		fpmmRouter.buyOutcomeTokens(
+			marketID,
+			fundingAmount / 2,
+			outcomeIndex,
+			minOutcomeTokensToBuy,
+			randomUser
+		);
+
+		uint256[32] memory usersOutcomeTokens = vault
+			.getUserMarketOutcomeTokens(randomUser, marketID);
+
+		vm.prank(owner);
+		fpmmRouter.sellOutcomeTokens(
+			marketID,
+			usersOutcomeTokens[outcomeIndex] / 2,
+			outcomeIndex,
+			minOutcomeTokensToBuy,
+			randomUser
+		);
+
+		vm.prank(owner);
+		fpmmRouter.buyOutcomeTokens(
+			marketID,
+			fundingAmount / 2,
+			outcomeIndex,
+			minOutcomeTokensToBuy,
+			randomUser
+		);
 	}
 }

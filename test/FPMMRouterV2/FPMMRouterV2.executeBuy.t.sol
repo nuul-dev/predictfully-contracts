@@ -14,7 +14,7 @@ contract ExecuteBuy is HarnessSetUp {
 
 		_depositInVault(randomUser, fundingAmount);
 
-		uint256[10] memory userSharesBalanceBefore = vault
+		uint256[32] memory userSharesBalanceBefore = vault
 			.getUserMarketOutcomeTokens(randomUser, marketID);
 
 		uint256 outcomeTokensBought = routerHarness.executeBuy(
@@ -25,7 +25,7 @@ contract ExecuteBuy is HarnessSetUp {
 			randomUser
 		);
 
-		uint256[10] memory userSharesBalanceAfter = vault
+		uint256[32] memory userSharesBalanceAfter = vault
 			.getUserMarketOutcomeTokens(randomUser, marketID);
 
 		assertEq(

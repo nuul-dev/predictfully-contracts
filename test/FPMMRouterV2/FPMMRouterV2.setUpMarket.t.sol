@@ -8,22 +8,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 contract SetupMarketTest is HarnessSetUp {
 	function test_setupMarket() public {
-		vm.startPrank(address(routerHarness));
-
-		IConditionalTokens(conditionalTokens).prepareCondition(
-			address(routerHarness),
-			questionIDs[0],
-			outComeSlots
-		);
-
-		bytes32 conditionID = IConditionalTokens(conditionalTokens)
-			.getConditionId(
-				address(routerHarness),
-				questionIDs[0],
-				outComeSlots
-			);
-
-		vm.stopPrank();
+		bytes32 conditionID = _getConditionID();
 
 		vm.prank(owner);
 		address marketAddress = routerHarness.createMarketContract(
@@ -31,6 +16,7 @@ contract SetupMarketTest is HarnessSetUp {
 			conditionID,
 			fee
 		);
+
 		uint256 testMarketID = 999;
 
 		vm.prank(owner);
@@ -62,5 +48,23 @@ contract SetupMarketTest is HarnessSetUp {
 				marketAddress
 			)
 		);
+	}
+
+	function _getConditionID() internal returns (bytes32 conditionID) {
+		vm.startPrank(address(routerHarness));
+
+		IConditionalTokens(conditionalTokens).prepareCondition(
+			address(routerHarness),
+			questionIDs[0],
+			outComeSlots
+		);
+
+		conditionID = IConditionalTokens(conditionalTokens).getConditionId(
+			address(routerHarness),
+			questionIDs[0],
+			outComeSlots
+		);
+
+		vm.stopPrank();
 	}
 }

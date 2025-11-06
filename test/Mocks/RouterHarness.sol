@@ -73,6 +73,7 @@ contract RouterHarness is FPMMRouterV2 {
 
 		VAULT_CONTRACT.decreaseBalancesOnBuy(
 			buyer,
+			address(this),
 			markets[marketID].collateralToken,
 			investmentAmount,
 			outcomeTokensBought,
@@ -103,10 +104,17 @@ contract RouterHarness is FPMMRouterV2 {
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(
 			markets[marketID].marketAddress
 		);
+		address collateralToken = markets[marketID].collateralToken;
 
 		uint256 routerBalanceBefore = CONDITIONAL_TOKENS_MOCK.balanceOf(
 			address(this),
 			positionIDs[outcomeIndex]
+		);
+
+		VAULT_CONTRACT.transferOutcomeTokens(
+			address(this),
+			positionIDs[outcomeIndex],
+			outcomeTokensToSell
 		);
 
 		uint256 routerBalanceAfter = CONDITIONAL_TOKENS_MOCK.balanceOf(
@@ -135,10 +143,7 @@ contract RouterHarness is FPMMRouterV2 {
 			);
 		}
 
-		IERC20(markets[marketID].collateralToken).approve(
-			address(VAULT_CONTRACT),
-			returnAmount
-		);
+		IERC20(collateralToken).approve(address(VAULT_CONTRACT), returnAmount);
 		VAULT_CONTRACT.increaseBalancesOnSell(
 			seller,
 			markets[marketID].collateralToken,

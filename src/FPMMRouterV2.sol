@@ -181,7 +181,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		uint256[] memory positionIDs = markets[marketID].positionIDs;
 		address collateralToken = markets[marketID].collateralToken;
 
-		uint256[10] memory userBalance = VAULT_CONTRACT
+		uint256[32] memory userBalance = VAULT_CONTRACT
 			.getUserMarketOutcomeTokens(user, marketID);
 		if (userBalance[outcomeIndex] == 0) return;
 
@@ -673,20 +673,20 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 
 		// Check withdrawable fees
-		feeAmount = fpmm.feesWithdrawableBy(address(this));
+		feeAmount = fpmm.feesWithdrawableBy(msg.sender);
 
 		// Withdraw fees
 		if (feeAmount > 0) {
-			fpmm.withdrawFees(address(this));
+			fpmm.withdrawFees(msg.sender);
 		}
 
 		return feeAmount;
 	}
 
+	// TODO: impl event
 	function setVault(address newVault) external onlyOwner {
 		VAULT_CONTRACT = IVault(newVault);
 
-		// Set approvals after address(VAULT_CONTRACT) is configured
 		CONDITIONAL_TOKENS.setApprovalForAll(newVault, true);
 		IERC20(POINTS_ADDRESS).approve(newVault, type(uint256).max);
 	}

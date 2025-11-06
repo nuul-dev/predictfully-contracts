@@ -19,7 +19,6 @@ contract RemoveLiquidityTest is TestHelper {
 
 		uint256 balanceBefore = IERC20(collateralToken).balanceOf(owner);
 
-		// Get market address and approve LP tokens
 		address marketAddress = fpmmRouter.getMarketAddress(marketID);
 		IERC20(marketAddress).approve(address(fpmmRouter), sharesMinted);
 
@@ -40,7 +39,6 @@ contract RemoveLiquidityTest is TestHelper {
 
 		uint256 balanceBefore = IERC20(collateralToken).balanceOf(owner);
 
-		// Get market address and approve LP tokens
 		address marketAddress = fpmmRouter.getMarketAddress(marketID);
 		IERC20(marketAddress).approve(address(fpmmRouter), sharesMinted);
 
@@ -65,8 +63,7 @@ contract RemoveLiquidityTest is TestHelper {
 		fpmmRouter.removeLiquidity(marketID, sharesMinted);
 
 		uint256 balanceAfter = IERC20(collateralToken).balanceOf(owner);
-		console.log("Balance before:", balanceBefore);
-		console.log("Balance after:", balanceAfter);
+
 		assertGt(balanceAfter, balanceBefore);
 
 		vm.stopPrank();
@@ -79,5 +76,19 @@ contract RemoveLiquidityTest is TestHelper {
 
 		vm.expectRevert(Errors.ZeroAmount.selector);
 		fpmmRouter.removeLiquidity(marketID, invalidSharesToBurn);
+	}
+
+	function test_RevertIf_insufficientBalance() public {
+		(uint256 marketID, ) = _createMarket(question, 0);
+		uint256 sharesMinted = _addLiquidity(marketID, owner);
+
+		uint256 excessiveShares = sharesMinted + 1e18;
+
+		vm.startPrank(owner);
+
+		vm.expectRevert(Errors.InsufficientBalance.selector);
+		fpmmRouter.removeLiquidity(marketID, excessiveShares);
+
+		vm.stopPrank();
 	}
 }
