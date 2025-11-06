@@ -22,7 +22,6 @@ contract CloseMultiBinaryMarketTest is TestHelper {
 			);
 		for (uint256 i = 0; i < marketIDs.length; i++) {
 			marketsToClose[i] = Structs.ClosingMarketData({
-				questionID: questionIDs[i],
 				outcomeIndexToPayout: 0,
 				marketID: marketIDs[i]
 			});

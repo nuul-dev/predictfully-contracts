@@ -9,6 +9,7 @@ interface Structs {
 	struct Market {
 		address marketAddress;
 		uint256 marketID;
+		bytes32 questionID;
 		uint256[] positionIDs;
 		bytes32[] conditionIDs;
 		address[] users;
@@ -18,7 +19,6 @@ interface Structs {
 	}
 
 	struct ClosingMarketData {
-		bytes32 questionID;
 		uint256 outcomeIndexToPayout;
 		uint256 marketID;
 	}

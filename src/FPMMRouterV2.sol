@@ -3,12 +3,18 @@ pragma solidity ^0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IConditionalTokens} from "./interfaces/external/IConditionalTokens.sol";
-import {IFixedProductMarketMakerFactory} from "./interfaces/external/IFixedProductMarketMakerFactory.sol";
-import {IFixedProductMarketMaker} from "./interfaces/external/IFixedProductMarketMaker.sol";
+import {
+	IFixedProductMarketMakerFactory
+} from "./interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {
+	IFixedProductMarketMaker
+} from "./interfaces/external/IFixedProductMarketMaker.sol";
 import {IFPMMRouterV2} from "./interfaces/IFPMMRouterV2.sol";
 import {IVault} from "./interfaces/external/IVault.sol";
 import {IWhitelist} from "lib/helpers/src/interfaces/IWhitelist.sol";
-import {ERC1155ReceiverSupporter} from "lib/helpers/src/ERC1155ReceiverSupporter.sol";
+import {
+	ERC1155ReceiverSupporter
+} from "lib/helpers/src/ERC1155ReceiverSupporter.sol";
 
 /**
  * @title FPMMRouterV2
@@ -99,10 +105,8 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 	{
 		require(distributionHint.length <= 2, InvalidDistributionHintLength());
 
-		address market = markets[marketID].marketAddress;
-		require(market != address(0), MarketDoesNotExist());
+		IFixedProductMarketMaker fpmm = getFPMM(marketID);
 
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 		uint256 balanceBefore = fpmm.balanceOf(address(this));
 
 		IERC20(collateralToken).transferFrom(
@@ -455,6 +459,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 	 * @param questionID The question ID
 	 * @param outcomeSlotCount The number of outcome slots
 	 * @return marketID The ID of the created market
+	 * @return marketAddress The address of the created market
 	 */
 	function createMarket(
 		address collateralToken,
@@ -462,14 +467,14 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		uint256 fee,
 		bytes32 questionID,
 		uint256 outcomeSlotCount
-	) public onlyWhitelisted returns (uint256 marketID) {
+	) public onlyWhitelisted returns (uint256 marketID, address marketAddress) {
 		require(questionID != 0, InvalidQuestionID());
 		require(outcomeSlotCount > 1, InvalidOutcomeSlotCount());
 
 		marketID = marketCount++;
 
 		bytes32 conditionID = _prepareCondition(questionID, outcomeSlotCount);
-		address marketAddress = _createMarketContract(
+		marketAddress = _createMarketContract(
 			collateralToken,
 			conditionID,
 			fee
@@ -478,6 +483,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		_setupMarket(
 			marketID,
 			marketAddress,
+			questionID,
 			conditionID,
 			outcomeSlotCount,
 			collateralToken
@@ -494,7 +500,121 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
-		emit MarketCreated(marketID, marketAddress, conditionIDs);
+
+		uint256[] memory marketIDs = new uint256[](1);
+		marketIDs[0] = marketID;
+		address[] memory marketAddresses = new address[](1);
+		marketAddresses[0] = marketAddress;
+
+		string memory marketType = "binary";
+		if (outcomeSlotCount > 2) marketType = "multi-choice";
+
+		emit MarketCreated(
+			marketIDs,
+			marketAddresses,
+			marketType,
+			outcomeSlotCount
+		);
+	}
+
+	function closeMarket(
+		uint256 outcomeIndex,
+		uint256 marketID
+	) public onlyWhenActive(marketID) onlyWhitelisted {
+		bytes32[] memory conditionIDs = markets[marketID].conditionIDs;
+
+		uint256 outcomeSlotCount = CONDITIONAL_TOKENS.getOutcomeSlotCount(
+			conditionIDs[0]
+		);
+
+		markets[marketID].isClosed = true;
+
+		uint256[] memory payouts = new uint256[](outcomeSlotCount);
+		for (uint256 i = 0; i < outcomeSlotCount; i++) {
+			payouts[i] = 0;
+		}
+		payouts[outcomeIndex] = 1;
+
+		CONDITIONAL_TOKENS.reportPayouts(markets[marketID].questionID, payouts);
+
+		address[] memory users = markets[marketID].users;
+		for (uint256 i = 0; i < users.length; i++) {
+			address user = users[i];
+			claimRewards(marketID, outcomeIndex, user);
+		}
+
+		emit MarketClosed(marketID, outcomeIndex);
+	}
+
+	function createMultiBinaryMarket(
+		address collateralToken,
+		uint256 collateralAmount,
+		uint256 fee,
+		bytes32[] memory questionIDs
+	) external returns (uint256[] memory marketIDs) {
+		marketIDs = new uint256[](questionIDs.length);
+		address[] memory marketAddresses = new address[](questionIDs.length);
+		uint256 singleMarketCollateralAmount = collateralAmount /
+			questionIDs.length;
+
+		if (collateralAmount > 0) {
+			IERC20(collateralToken).transferFrom(
+				msg.sender,
+				address(this),
+				collateralAmount
+			);
+			IERC20(collateralToken).approve(address(this), collateralAmount);
+		}
+
+		for (uint256 i = 0; i < questionIDs.length; i++) {
+			(marketIDs[i], marketAddresses[i]) = createMarket(
+				collateralToken,
+				singleMarketCollateralAmount,
+				fee,
+				questionIDs[i],
+				2
+			);
+		}
+
+		emit MarketCreated(marketIDs, marketAddresses, "multi-binary", 2);
+	}
+
+	function closeMultiBinaryMarket(
+		ClosingMarketData[] memory marketsToClose
+	) external {
+		for (uint256 i = 0; i < marketsToClose.length; i++) {
+			closeMarket(
+				marketsToClose[i].outcomeIndexToPayout,
+				marketsToClose[i].marketID
+			);
+		}
+	}
+
+	function withdrawMarketFees(
+		uint256 marketID
+	) external onlyOwner returns (uint256 feeAmount) {
+		IFixedProductMarketMaker fpmm = getFPMM(marketID);
+
+		feeAmount = fpmm.feesWithdrawableBy(address(this));
+
+		if (feeAmount > 0) {
+			fpmm.withdrawFees(address(this));
+		}
+
+		return feeAmount;
+	}
+
+	function setVault(address newVault) external onlyOwner {
+		VAULT_CONTRACT = IVault(newVault);
+
+		CONDITIONAL_TOKENS.setApprovalForAll(newVault, true);
+		IERC20(POINTS_ADDRESS).approve(newVault, type(uint256).max);
+	}
+
+	function setWhitelistContract(
+		address _whitelistAddress
+	) external onlyOwner {
+		whitelist = IWhitelist(_whitelistAddress);
 	}
 
 	function _prepareCondition(
@@ -533,6 +653,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 	function _setupMarket(
 		uint256 marketID,
 		address marketAddress,
+		bytes32 questionID,
 		bytes32 conditionID,
 		uint256 outcomeSlotCount,
 		address collateralToken
@@ -548,6 +669,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		markets[marketID] = Market(
 			marketAddress,
 			marketID,
+			questionID,
 			positionIDs,
 			conditionIDs,
 			new address[](0),
@@ -579,121 +701,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		);
 	}
 
-	function closeMarket(
-		bytes32 questionID,
-		uint256 outcomeIndex,
-		uint256 marketID
-	) public onlyWhenActive(marketID) onlyWhitelisted {
-		bytes32[] memory conditionIDs = markets[marketID].conditionIDs;
-
-		uint256 outcomeSlotCount = CONDITIONAL_TOKENS.getOutcomeSlotCount(
-			conditionIDs[0]
-		);
-
-		// EFFECTS - Update state before external calls
-		markets[marketID].isClosed = true;
-
-		// INTERACTIONS - External calls
-		uint256[] memory payouts = new uint256[](outcomeSlotCount);
-		for (uint256 i = 0; i < outcomeSlotCount; i++) {
-			payouts[i] = 0;
-		}
-		payouts[outcomeIndex] = 1;
-
-		CONDITIONAL_TOKENS.reportPayouts(questionID, payouts);
-
-		// Process claims for all users
-		address[] memory users = markets[marketID].users;
-		for (uint256 i = 0; i < users.length; i++) {
-			address user = users[i];
-			claimRewards(marketID, outcomeIndex, user);
-		}
-
-		emit MarketClosed(marketID, block.timestamp);
-	}
-
-	function createMultiBinaryMarket(
-		address collateralToken,
-		uint256 collateralAmount,
-		uint256 fee,
-		bytes32[] memory questionIDs
-	) external returns (uint256[] memory marketsCreated) {
-		marketsCreated = new uint256[](questionIDs.length);
-		uint256 singleMarketCollateralAmount = collateralAmount /
-			questionIDs.length;
-
-		if (collateralAmount > 0) {
-			IERC20(collateralToken).transferFrom(
-				msg.sender,
-				address(this),
-				collateralAmount
-			);
-			IERC20(collateralToken).approve(address(this), collateralAmount);
-		}
-
-		for (uint256 i = 0; i < questionIDs.length; i++) {
-			marketsCreated[i] = createMarket(
-				collateralToken,
-				singleMarketCollateralAmount,
-				fee,
-				questionIDs[i],
-				2
-			);
-		}
-
-		emit MultiBinaryMarketCreated(marketsCreated);
-	}
-
-	function closeMultiBinaryMarket(
-		ClosingMarketData[] memory marketsToClose
-	) external {
-		for (uint256 i = 0; i < marketsToClose.length; i++) {
-			closeMarket(
-				marketsToClose[i].questionID,
-				marketsToClose[i].outcomeIndexToPayout,
-				marketsToClose[i].marketID
-			);
-		}
-	}
-
-	/**
-	 * @dev Withdraws accumulated fees from a market
-	 * @param marketID The ID of the market
-	 * @return feeAmount Amount of fees withdrawn
-	 */
-	function withdrawMarketFees(
-		uint256 marketID
-	) external onlyOwner returns (uint256 feeAmount) {
-		address market = markets[marketID].marketAddress;
-		require(market != address(0), MarketDoesNotExist());
-
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
-
-		// Check withdrawable fees
-		feeAmount = fpmm.feesWithdrawableBy(address(this));
-
-		// Withdraw fees
-		if (feeAmount > 0) {
-			fpmm.withdrawFees(address(this));
-		}
-
-		return feeAmount;
-	}
-
-	function setVault(address newVault) external onlyOwner {
-		VAULT_CONTRACT = IVault(newVault);
-
-		// Set approvals after address(VAULT_CONTRACT) is configured
-		CONDITIONAL_TOKENS.setApprovalForAll(newVault, true);
-		IERC20(POINTS_ADDRESS).approve(newVault, type(uint256).max);
-	}
-
-	function setWhitelistContract(
-		address _whitelistAddress
-	) external onlyOwner {
-		whitelist = IWhitelist(_whitelistAddress);
-	}
-
 	function getOutcomePrices(
 		uint256 marketID
 	) public view returns (uint256[] memory prices) {
@@ -716,22 +723,12 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		}
 	}
 
-	/**
-	 * @dev Gets market information
-	 * @param marketID The ID of the market
-	 * @return marketAddress The address of the market
-	 */
-	function getMarketAddress(
+	function getFPMM(
 		uint256 marketID
-	)
-		external
-		view
-		notZeroAddress(markets[marketID].marketAddress)
-		returns (address marketAddress)
-	{
-		marketAddress = markets[marketID].marketAddress;
-
-		return marketAddress;
+	) public view returns (IFixedProductMarketMaker) {
+		address market = markets[marketID].marketAddress;
+		require(market != address(0), MarketDoesNotExist());
+		return IFixedProductMarketMaker(market);
 	}
 
 	function getPositionIDs(
@@ -751,11 +748,8 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		uint256 marketID,
 		uint256 outcomeIndex,
 		uint256 amount
-	) external view returns (uint256 returnAmount) {
-		address market = markets[marketID].marketAddress;
-		require(market != address(0), MarketDoesNotExist());
-
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
+	) external view notZeroAmount(amount) returns (uint256 returnAmount) {
+		IFixedProductMarketMaker fpmm = getFPMM(marketID);
 		return fpmm.calcBuyAmount(amount, outcomeIndex);
 	}
 
@@ -765,10 +759,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		uint256 outcomeTokensToSell,
 		uint256 outcomeIndex
 	) public view returns (uint256 returnAmount) {
-		address market = markets[marketID].marketAddress;
-		require(market != address(0), MarketDoesNotExist());
-
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
+		IFixedProductMarketMaker fpmm = getFPMM(marketID);
 
 		uint256 low = 1;
 		uint256 high = outcomeTokensToSell * 2;
@@ -789,7 +780,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 			} catch {
 				high = mid;
 			}
-
 			if (low >= high) break;
 		}
 
@@ -806,7 +796,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 			bytes32 collectionID = CONDITIONAL_TOKENS.getCollectionId(
 				bytes32(0), // parent collection (empty for root)
 				conditionID,
-				1 << i // Binary representation of outcome
+				uint256(1) << i // Binary representation of outcome
 			);
 
 			positionIDs[i] = CONDITIONAL_TOKENS.getPositionId(

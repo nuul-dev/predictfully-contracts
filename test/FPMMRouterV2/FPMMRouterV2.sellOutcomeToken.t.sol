@@ -10,20 +10,22 @@ import {TestHelper} from "test/FPMMRouterV2/_TestHelper.sol";
 import {console} from "forge-std/console.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {
+	IFixedProductMarketMaker
+} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
 contract SellOutcomeTokensTest is TestHelper {
 	function test_sellOutcomeTokens_Success() public {
-		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(
+			question,
+			fundingAmount
+		);
 
 		_depositInVault(randomUser, fundingAmount);
 
 		_buyOutcomeTokens(marketID, randomUser);
 
-		address marketAddress = fpmmRouter.getMarketAddress(marketID);
-
-		uint256[] memory poolBalances = IFixedProductMarketMaker(marketAddress)
-			.getPoolBalances();
+		uint256[] memory poolBalances = fpmm.getPoolBalances();
 		uint256 balanceBefore = poolBalances[outcomeIndex];
 
 		uint256[10] memory usersOutcomeTokensAmount = vault
@@ -43,8 +45,7 @@ contract SellOutcomeTokensTest is TestHelper {
 			randomUser
 		);
 
-		poolBalances = IFixedProductMarketMaker(marketAddress)
-			.getPoolBalances();
+		poolBalances = fpmm.getPoolBalances();
 		uint256 balanceAfter = poolBalances[outcomeIndex];
 
 		assertTrue(tokenSold > 0);

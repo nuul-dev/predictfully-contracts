@@ -44,23 +44,15 @@ interface IFPMMRouterV2 is Events, Structs, Errors {
 		uint256 marketID
 	) external view returns (uint256[] memory);
 
-	function getMarketAddress(
-		uint256 marketID
-	) external view returns (address marketAddress);
-
 	function createMarket(
 		address collateralToken,
 		uint256 collateralAmount,
 		uint256 fee,
 		bytes32 questionID,
 		uint256 outcomeSlotCount
-	) external returns (uint256 marketID);
+	) external returns (uint256 marketID, address marketAddress);
 
-	function closeMarket(
-		bytes32 questionID,
-		uint256 outcomeIndex,
-		uint256 marketID
-	) external;
+	function closeMarket(uint256 outcomeIndex, uint256 marketID) external;
 
 	function withdrawMarketFees(
 		uint256 marketID

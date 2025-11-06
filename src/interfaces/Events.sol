@@ -3,16 +3,20 @@ pragma solidity ^0.8.24;
 
 interface Events {
 	event MarketCreated(
-		uint256 indexed marketID,
-		address market,
-		bytes32[] conditionIDs
+		uint256[] marketIDs,
+		address[] marketAddress,
+		string marketType,
+		uint256 optionsCount
 	);
+
 	event LiquidityAdded(
 		uint256 indexed marketID,
 		uint256 amount,
 		uint256 sharesMinted
 	);
+
 	event LiquidityRemoved(uint256 indexed marketID, uint256 sharesRemoved);
+
 	event TokensBought(
 		address buyer,
 		uint256 indexed marketID,
@@ -20,6 +24,7 @@ interface Events {
 		uint256 investment,
 		uint256 tokensBought
 	);
+
 	event TokensSold(
 		address seller,
 		uint256 indexed marketID,
@@ -35,7 +40,7 @@ interface Events {
 		uint256 collateralAmount
 	);
 
-	event MarketClosed(uint256 indexed marketID, uint256 timestamp);
+	event MarketClosed(uint256 indexed marketID, uint256 outcomeIndexOfWinner);
 
 	event MultiBinaryMarketCreated(uint256[] marketIDs);
 }
