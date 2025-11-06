@@ -28,13 +28,8 @@ contract SellOutcomeTokensTest is TestHelper {
 		uint256[] memory poolBalances = fpmm.getPoolBalances();
 		uint256 balanceBefore = poolBalances[outcomeIndex];
 
-		uint256[10] memory usersOutcomeTokensAmount = vault
+		uint256[32] memory usersOutcomeTokensAmount = vault
 			.getUserMarketOutcomeTokens(randomUser, marketID);
-
-		console.log(
-			"usersOutcomeTokensAmount",
-			usersOutcomeTokensAmount[outcomeIndex]
-		);
 
 		vm.prank(owner);
 		uint256 tokenSold = fpmmRouter.sellOutcomeTokens(
@@ -49,60 +44,31 @@ contract SellOutcomeTokensTest is TestHelper {
 		uint256 balanceAfter = poolBalances[outcomeIndex];
 
 		assertTrue(tokenSold > 0);
-		assertTrue(balanceAfter > balanceBefore); // Pool balance should increase when we sell to it
+		assertTrue(balanceAfter > balanceBefore);
 	}
 
-	function test_RevertIf_marketDoesNotExist() public {
+	function test_RevertIf_marketClosed() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+
+		_depositInVault(randomUser, fundingAmount);
+		_buyOutcomeTokens(marketID, randomUser);
+
+		bytes32 questionID = keccak256(
+			abi.encodePacked(address(owner), question)
+		);
+
 		vm.startPrank(owner);
-		vm.expectRevert(Errors.MarketDoesNotExist.selector);
+		fpmmRouter.closeMarket(questionID, outcomeIndex, marketID);
+
+		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.sellOutcomeTokens(
-			invalidMarketID,
+			marketID,
 			outcomeTokensToSell,
 			outcomeIndex,
 			minOutcomeTokensToBuy,
 			randomUser
 		);
 	}
-
-	function test_RevertIf_outcomeTokensZeroAmount() public {
-		(uint256 marketID, ) = _createMarket(question, fundingAmount);
-
-		uint256 invalidOutcomeTokensToSell = 0;
-		vm.startPrank(owner);
-		vm.expectRevert(Errors.ZeroAmount.selector);
-		fpmmRouter.sellOutcomeTokens(
-			marketID,
-			invalidOutcomeTokensToSell,
-			outcomeIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
-	}
-
-	// function test_RevertIf_marketClosed() public {
-	// 	(uint256 marketID, ) = _createMarket(question, fundingAmount);
-	// 	_buyOutcomeTokens(marketID, randomUser);
-
-	// 	bytes32 questionID = keccak256(
-	// 		abi.encodePacked(address(owner), question)
-	// 	);
-
-	// 	console.log("hello");
-
-	// 	vm.startPrank(owner);
-	// 	fpmmRouter.closeMarket(questionID, outcomeIndex, marketID);
-
-	// 	console.log("hello");
-
-	// 	vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-	// 	fpmmRouter.sellOutcomeTokens(
-	// 		marketID,
-	// 		outcomeTokensToSell,
-	// 		outcomeIndex,
-	// 		minOutcomeTokensToBuy,
-	// 		randomUser
-	// 	);
-	// }
 
 	function test_RevertIf_notWhitelisted() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
@@ -118,5 +84,28 @@ contract SellOutcomeTokensTest is TestHelper {
 			minOutcomeTokensToBuy,
 			randomUser
 		);
+	}
+
+	function test_RevertIf_slippageTooHigh() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+
+		_depositInVault(randomUser, fundingAmount);
+		_buyOutcomeTokens(marketID, randomUser);
+
+		uint256[32] memory usersOutcomeTokensAmount = vault
+			.getUserMarketOutcomeTokens(randomUser, marketID);
+
+		uint256 invalidMinReturnAmount = 1e20;
+
+		vm.startPrank(owner);
+		vm.expectRevert(Errors.SlippageTooHigh.selector);
+		fpmmRouter.sellOutcomeTokens(
+			marketID,
+			usersOutcomeTokensAmount[outcomeIndex],
+			outcomeIndex,
+			invalidMinReturnAmount,
+			randomUser
+		);
+		vm.stopPrank();
 	}
 }

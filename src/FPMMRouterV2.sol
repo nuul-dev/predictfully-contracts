@@ -166,11 +166,12 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		uint256[] memory positionIDs = markets[marketID].positionIDs;
 		address collateralToken = markets[marketID].collateralToken;
 
-		uint256[10] memory userBalance = VAULT_CONTRACT
+		uint256[32] memory userBalance = VAULT_CONTRACT
 			.getUserMarketOutcomeTokens(user, marketID);
 		if (userBalance[outcomeIndex] == 0) return;
 
 		VAULT_CONTRACT.transferOutcomeTokens(
+			address(this),
 			positionIDs[outcomeIndex],
 			userBalance[outcomeIndex]
 		);
@@ -334,7 +335,8 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 
 		VAULT_CONTRACT.decreaseBalancesOnBuy(
 			buyer,
-			address(collateralToken),
+			address(this),
+			markets[marketID].collateralToken,
 			investmentAmount,
 			outcomeTokensBought,
 			marketID,
@@ -372,6 +374,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		);
 
 		VAULT_CONTRACT.transferOutcomeTokens(
+			address(this),
 			positionIDs[outcomeIndex],
 			outcomeTokensToSell
 		);
@@ -556,6 +559,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		return feeAmount;
 	}
 
+	// TODO: impl event
 	function setVault(address newVault) external onlyOwner {
 		VAULT_CONTRACT = IVault(newVault);
 

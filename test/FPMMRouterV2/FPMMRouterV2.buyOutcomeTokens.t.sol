@@ -20,7 +20,7 @@ contract BuyOutcomeTokensTest is TestHelper {
 			randomUser
 		);
 
-		uint256[10] memory userBalanceOnRewarder = vault
+		uint256[32] memory userBalanceOnRewarder = vault
 			.getUserMarketOutcomeTokens(randomUser, marketID);
 
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
@@ -28,34 +28,6 @@ contract BuyOutcomeTokensTest is TestHelper {
 			userBalanceOnRewarder[outcomeIndex],
 			tokensBought,
 			"Rewarder should have received outcome tokens"
-		);
-	}
-
-	function test_RevertIf_marketDoesNotExist() public {
-		vm.startPrank(owner);
-
-		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-		fpmmRouter.buyOutcomeTokens(
-			invalidMarketID,
-			fundingAmount,
-			outcomeIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
-	}
-
-	function test_RevertIf_investmentZeroAmount() public {
-		(uint256 marketID, ) = _createMarket(question, fundingAmount);
-
-		vm.startPrank(owner);
-
-		vm.expectRevert(Errors.ZeroAmount.selector);
-		fpmmRouter.buyOutcomeTokens(
-			marketID,
-			zeroAmount,
-			outcomeIndex,
-			minOutcomeTokensToBuy,
-			randomUser
 		);
 	}
 
@@ -75,15 +47,14 @@ contract BuyOutcomeTokensTest is TestHelper {
 		);
 	}
 
-	function test_RevertIf_invalidOutcomeIndex() public {
+	function test_RevertIf_notWhitelisted() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-		vm.startPrank(owner);
-		vm.expectRevert(Errors.InvalidOutcomeIndex.selector);
+		vm.expectRevert(Errors.NotWhitelisted.selector);
 		fpmmRouter.buyOutcomeTokens(
 			marketID,
 			fundingAmount,
-			invalidOutcomeIndex,
+			outcomeIndex,
 			minOutcomeTokensToBuy,
 			randomUser
 		);

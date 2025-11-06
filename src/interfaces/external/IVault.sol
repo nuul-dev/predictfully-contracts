@@ -53,6 +53,12 @@ interface IVault {
 
 	event NewTokenAdded(address indexed caller, address indexed newToken);
 
+	event RouterUpdated(
+		address indexed caller,
+		address indexed oldRouter,
+		address indexed newRouter
+	);
+
 	/* ======== FUNCTIONS ======== */
 	function deposit(uint256 amount, address tokenAddress) external;
 
@@ -60,6 +66,7 @@ interface IVault {
 
 	function decreaseBalancesOnBuy(
 		address from,
+		address to,
 		address tokenAddress,
 		uint256 amount,
 		uint256 outcomeTokensAmount,
@@ -79,6 +86,7 @@ interface IVault {
 	function emergencyWithdraw() external;
 
 	function transferOutcomeTokens(
+		address to,
 		uint256 positionID,
 		uint256 outcomeTokensAmount
 	) external;
@@ -95,5 +103,5 @@ interface IVault {
 	function getUserMarketOutcomeTokens(
 		address user,
 		uint256 marketID
-	) external view returns (uint256[10] memory outcomeTokens);
+	) external view returns (uint256[32] memory outcomeTokens);
 }
