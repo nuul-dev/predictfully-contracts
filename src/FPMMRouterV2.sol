@@ -186,6 +186,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		if (userBalance[outcomeIndex] == 0) return;
 
 		VAULT_CONTRACT.transferOutcomeTokens(
+			address(this),
 			positionIDs[outcomeIndex],
 			userBalance[outcomeIndex]
 		);
@@ -308,6 +309,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 
 		VAULT_CONTRACT.decreaseBalancesOnBuy(
 			buyer,
+			address(this),
 			markets[marketID].collateralToken,
 			investmentAmount,
 			outcomeTokensBought,
@@ -406,6 +408,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		);
 
 		VAULT_CONTRACT.transferOutcomeTokens(
+			address(this),
 			positionIDs[outcomeIndex],
 			outcomeTokensToSell
 		);
