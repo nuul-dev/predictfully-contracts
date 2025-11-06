@@ -46,7 +46,7 @@ contract CreateMarketTest is TestHelper {
 
 	function test_createMarketWithZeroCollateral() public {
 		vm.prank(owner);
-		uint256 marketID = fpmmRouter.createMarket(
+		(uint256 marketID, ) = fpmmRouter.createMarket(
 			collateralToken,
 			0,
 			fee,

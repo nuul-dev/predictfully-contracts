@@ -4,15 +4,21 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 
 import {DevConfig} from "../../test/devConfig.sol";
-import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {
+	ERC1967Proxy
+} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 // import {IERC1155} from "openzeppelin-contracts/contracts/token/ERC1155/IERC1155.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
 import {Whitelist} from "lib/helpers/src/Whitelist.sol";
 import {IVault} from "../../src/interfaces/external/IVault.sol";
-import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
-import {IFixedProductMarketMaker} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
+import {
+	IConditionalTokens
+} from "../../src/interfaces/external/IConditionalTokens.sol";
+import {
+	IFixedProductMarketMaker
+} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
 
 import {IWhitelist} from "lib/helpers/src/interfaces/IWhitelist.sol";
 import {RouterHarness} from "test/Mocks/RouterHarness.sol";
@@ -116,15 +122,14 @@ contract TestHelper is Test {
 		if (funding > 0)
 			IERC20(collateralToken).approve(address(fpmmRouter), funding);
 
-		marketID = fpmmRouter.createMarket(
+		(marketID, ) = fpmmRouter.createMarket(
 			collateralToken,
 			funding,
 			fee,
 			questionID,
 			outComeSlots
 		);
-		address marketAddress = fpmmRouter.getMarketAddress(marketID);
-		fpmm = IFixedProductMarketMaker(marketAddress);
+		IFixedProductMarketMaker fpmm = fpmmRouter.getFPMM(marketID);
 		vm.stopPrank();
 	}
 

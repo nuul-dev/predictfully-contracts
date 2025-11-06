@@ -2,7 +2,12 @@
 pragma solidity ^0.8.24;
 
 import {Errors} from "../../src/interfaces/Errors.sol";
-import {IConditionalTokens} from "../../src/interfaces/external/IConditionalTokens.sol";
+import {
+	IConditionalTokens
+} from "../../src/interfaces/external/IConditionalTokens.sol";
+import {
+	IFixedProductMarketMaker
+} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
@@ -12,7 +17,10 @@ import {console} from "forge-std/console.sol";
 
 contract RemoveLiquidityTest is TestHelper {
 	function test_removeLiquidity() public {
-		(uint256 marketID, ) = _createMarket(question, 0);
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(
+			question,
+			0
+		);
 		uint256 sharesMinted = _addLiquidity(marketID, owner);
 
 		vm.startPrank(owner);
@@ -32,7 +40,10 @@ contract RemoveLiquidityTest is TestHelper {
 	}
 
 	function test_removeLiquidity_closedMarket() public {
-		(uint256 marketID, ) = _createMarket(question, 0);
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(
+			question,
+			0
+		);
 		uint256 sharesMinted = _addLiquidity(marketID, owner);
 
 		vm.startPrank(owner);

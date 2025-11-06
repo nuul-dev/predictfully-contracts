@@ -3,8 +3,12 @@
 pragma solidity ^0.8.24;
 
 import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
-import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
-import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {
+	IFixedProductMarketMaker
+} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {
+	IConditionalTokens
+} from "src/interfaces/external/IConditionalTokens.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {console} from "forge-std/console.sol";
 
@@ -12,8 +16,7 @@ contract AddInitialLiquidityTest is HarnessSetUp {
 	function test_addInitialLiquidity_Success() public {
 		(uint256 marketID, ) = _createMarket(question, 0);
 
-		address marketAddress = routerHarness.getMarketAddress(marketID);
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(marketAddress);
+		IFixedProductMarketMaker fpmm = routerHarness.getFPMM(marketID);
 
 		uint256 ownerBalanceBefore = IERC20(collateralToken).balanceOf(owner);
 		uint256 lpTokensBefore = fpmm.balanceOf(owner);

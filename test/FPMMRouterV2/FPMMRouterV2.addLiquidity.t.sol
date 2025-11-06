@@ -3,7 +3,9 @@
 pragma solidity ^0.8.24;
 
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
-import {IFixedProductMarketMaker} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
+import {
+	IFixedProductMarketMaker
+} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
 import {Errors} from "../../src/interfaces/Errors.sol";
 
 contract AddLiquidityTest is TestHelper {
@@ -74,12 +76,8 @@ contract AddLiquidityTest is TestHelper {
 
 		uint256[] memory distributionHint = _getDistributionHint(false);
 
-		bytes32 questionID = keccak256(
-			abi.encodePacked(address(owner), question)
-		);
-
 		vm.prank(owner);
-		fpmmRouter.closeMarket(questionID, outcomeIndex, marketID);
+		fpmmRouter.closeMarket(outcomeIndex, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.addLiquidity(

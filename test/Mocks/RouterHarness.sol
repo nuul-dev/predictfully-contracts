@@ -3,10 +3,16 @@
 pragma solidity ^0.8.24;
 
 import {FPMMRouterV2} from "src/FPMMRouterV2.sol";
-import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {
+	IFixedProductMarketMaker
+} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
-import {IFixedProductMarketMakerFactory} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
-import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {
+	IFixedProductMarketMakerFactory
+} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {
+	IConditionalTokens
+} from "src/interfaces/external/IConditionalTokens.sol";
 
 contract RouterHarness is FPMMRouterV2 {
 	IFixedProductMarketMakerFactory private immutable FACTORY_MOCK;
@@ -173,6 +179,7 @@ contract RouterHarness is FPMMRouterV2 {
 	function setupMarket(
 		uint256 marketID,
 		address marketAddress,
+		bytes32 questionID,
 		bytes32 conditionID,
 		uint256 outcomeSlotCount,
 		address collateralToken
@@ -188,6 +195,7 @@ contract RouterHarness is FPMMRouterV2 {
 		markets[marketID] = Market(
 			marketAddress,
 			marketID,
+			questionID,
 			positionIDs,
 			conditionIDs,
 			new address[](0),

@@ -4,6 +4,9 @@ pragma solidity ^0.8.24;
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
 
 import {Errors} from "../../src/interfaces/Errors.sol";
+import {
+	IFixedProductMarketMaker
+} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
 
 contract ClaimRewardsTest is TestHelper {
 	function test_claimRewards() public {
@@ -37,8 +40,8 @@ contract ClaimRewardsTest is TestHelper {
 	function test_isConditionResolved_returnsFalse() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
-		address marketAddress = fpmmRouter.getMarketAddress(marketID);
-		assertNotEq(marketAddress, address(0), "Market should be created");
+		IFixedProductMarketMaker fpmm = fpmmRouter.getFPMM(marketID);
+		assertNotEq(address(fpmm), address(0), "Market should be created");
 	}
 
 	function test_RevertIf_invalidOutcomeIndex() public {

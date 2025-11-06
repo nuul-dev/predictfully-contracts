@@ -35,11 +35,7 @@ contract BuyOutcomeTokensTest is TestHelper {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 		vm.prank(owner);
-		fpmmRouter.closeMarket(
-			keccak256(abi.encodePacked(address(owner), question)),
-			0,
-			marketID
-		);
+		fpmmRouter.closeMarket(0, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.buyOutcomeTokens(
