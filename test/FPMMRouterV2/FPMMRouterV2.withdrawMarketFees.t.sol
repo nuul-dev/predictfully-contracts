@@ -5,20 +5,22 @@ import {Errors} from "../../src/interfaces/Errors.sol";
 
 import {TestHelper} from "test/FPMMRouterV2/_TestHelper.sol";
 
-import {OwnableUpgradeable} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {
+	OwnableUpgradeable
+} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 contract WithdrawMarketFeesTest is TestHelper {
-	// function test_withdrawMarketFees() public {
-	// 	(uint256 marketID, ) = _createMarket(question, fundingAmount);
-	// 	uint256 feeAmount = 0;
+	function test_withdrawMarketFees() public {
+		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+		uint256 feeAmount = 0;
 
-	// 	_buyOutcomeTokens(marketID, randomUser);
+		_buyOutcomeTokens(marketID, randomUser);
 
-	// 	vm.prank(owner);
-	// 	feeAmount = fpmmRouter.withdrawMarketFees(marketID);
+		vm.prank(owner);
+		feeAmount = fpmmRouter.withdrawMarketFees(marketID);
 
-	// 	assertGt(feeAmount, zeroAmount);
-	// }
+		assertGt(feeAmount, zeroAmount);
+	}
 
 	function test_revertIf_marketDoesNotExist() public {
 		vm.prank(owner);

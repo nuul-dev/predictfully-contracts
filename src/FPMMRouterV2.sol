@@ -84,14 +84,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		VAULT_CONTRACT = IVault(_vaultAddress);
 	}
 
-	/**
-	 * @dev Adds liquidity to a market
-	 * @param marketID The ID of the market
-	 * @param fundingAmount Amount of collateral tokens to add
-	 * @param distributionHint Initial distribution hint (only needed for first funding)
-	 * @param collateralToken The address of the collateral token
-	 * @return sharesMinted Amount of shares minted
-	 */
 	function addLiquidity(
 		uint256 marketID,
 		uint256 fundingAmount,
@@ -127,11 +119,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		return sharesMinted;
 	}
 
-	/**
-	 * @dev Removes liquidity from a market
-	 * @param marketID The ID of the market
-	 * @param sharesToBurn Amount of pool shares to burn
-	 */
 	function removeLiquidity(
 		uint256 marketID,
 		uint256 sharesToBurn
@@ -166,12 +153,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		emit LiquidityRemoved(marketID, sharesToBurn);
 	}
 
-	/**
-	 * @dev Claims winnings from a market
-	 * @param marketID The ID of the market
-	 * @param outcomeIndex Index of the outcome to claim
-	 * @param user The address of the user
-	 */
 	function claimRewards(
 		uint256 marketID,
 		uint256 outcomeIndex,
@@ -195,7 +176,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		);
 
 		uint256[] memory indexSets = new uint256[](1);
-		indexSets[0] = 1 << outcomeIndex;
+		indexSets[0] = uint256(1) << outcomeIndex;
 
 		uint256 collateralAmountBeforeRedeem = IERC20(collateralToken)
 			.balanceOf(address(this));
@@ -231,15 +212,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		emit RewardsClaimed(user, marketID, outcomeIndex, collateralAmount);
 	}
 
-	/**
-	 * @dev Buys outcome tokens from a market
-	 * @param marketID The ID of the market
-	 * @param investmentAmount Amount of collateral to invest
-	 * @param outcomeIndex Index of the outcome to buy
-	 * @param minOutcomeTokensToBuy Minimum acceptable amount of outcome tokens
-	 * @param buyer The address of the buyer
-	 * @return outcomeTokensBought Amount of outcome tokens bought
-	 */
 	function buyOutcomeTokens(
 		uint256 marketID,
 		uint256 investmentAmount,
@@ -273,73 +245,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		return outcomeTokensBought;
 	}
 
-	function _validateBuyParams(
-		uint256 marketID,
-		uint256 investmentAmount,
-		uint256 outcomeIndex
-	) private view notZeroAmount(investmentAmount) {
-		address market = markets[marketID].marketAddress;
-		require(market != address(0), MarketDoesNotExist());
-		require(
-			markets[marketID].positionIDs.length > outcomeIndex,
-			InvalidOutcomeIndex()
-		);
-	}
-
-	function _executeBuy(
-		uint256 marketID,
-		uint256 investmentAmount,
-		uint256 outcomeIndex,
-		uint256 minOutcomeTokensToBuy,
-		address buyer
-	) private returns (uint256 outcomeTokensBought) {
-		address market = markets[marketID].marketAddress;
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
-
-		outcomeTokensBought = fpmm.calcBuyAmount(
-			investmentAmount,
-			outcomeIndex
-		);
-		require(
-			(outcomeTokensBought >= minOutcomeTokensToBuy),
-			SlippageTooHigh()
-		);
-
-		markets[marketID].users.push(buyer);
-
-		IERC20 collateralToken = fpmm.collateralToken();
-		collateralToken.approve(address(VAULT_CONTRACT), investmentAmount);
-
-		VAULT_CONTRACT.decreaseBalancesOnBuy(
-			buyer,
-			markets[marketID].collateralToken,
-			investmentAmount,
-			outcomeTokensBought,
-			marketID,
-			outcomeIndex
-		);
-
-		collateralToken.approve(market, investmentAmount);
-		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
-
-		CONDITIONAL_TOKENS.safeTransferFrom(
-			address(this),
-			address(VAULT_CONTRACT),
-			markets[marketID].positionIDs[outcomeIndex],
-			outcomeTokensBought,
-			""
-		);
-	}
-
-	/**
-	 * @dev Sells outcome tokens to a market
-	 * @param marketID The ID of the market
-	 * @param outcomeTokensToSell Amount of outcome tokens to sell
-	 * @param outcomeIndex Index of the outcome to sell
-	 * @param minReturnAmount Minimum amount of collateral to receive back
-	 * @param seller The address of the seller
-	 * @return outcomeTokensSold Amount of outcome tokens sold
-	 */
 	function sellOutcomeTokens(
 		uint256 marketID,
 		uint256 outcomeTokensToSell,
@@ -388,6 +293,63 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		require(
 			markets[marketID].positionIDs.length > outcomeIndex,
 			InvalidOutcomeIndex()
+		);
+	}
+
+	function _validateBuyParams(
+		uint256 marketID,
+		uint256 investmentAmount,
+		uint256 outcomeIndex
+	) private view notZeroAmount(investmentAmount) {
+		address market = markets[marketID].marketAddress;
+		require(market != address(0), MarketDoesNotExist());
+		require(
+			markets[marketID].positionIDs.length > outcomeIndex,
+			InvalidOutcomeIndex()
+		);
+	}
+
+	function _executeBuy(
+		uint256 marketID,
+		uint256 investmentAmount,
+		uint256 outcomeIndex,
+		uint256 minOutcomeTokensToBuy,
+		address buyer
+	) private returns (uint256 outcomeTokensBought) {
+		IFixedProductMarketMaker fpmm = getFPMM(marketID);
+
+		outcomeTokensBought = fpmm.calcBuyAmount(
+			investmentAmount,
+			outcomeIndex
+		);
+		require(
+			(outcomeTokensBought >= minOutcomeTokensToBuy),
+			SlippageTooHigh()
+		);
+
+		markets[marketID].users.push(buyer);
+
+		IERC20 collateralToken = fpmm.collateralToken();
+		collateralToken.approve(address(VAULT_CONTRACT), investmentAmount);
+
+		VAULT_CONTRACT.decreaseBalancesOnBuy(
+			buyer,
+			address(collateralToken),
+			investmentAmount,
+			outcomeTokensBought,
+			marketID,
+			outcomeIndex
+		);
+
+		collateralToken.approve(address(fpmm), investmentAmount);
+		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
+
+		CONDITIONAL_TOKENS.safeTransferFrom(
+			address(this),
+			address(VAULT_CONTRACT),
+			markets[marketID].positionIDs[outcomeIndex],
+			outcomeTokensBought,
+			""
 		);
 	}
 
@@ -451,16 +413,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		);
 	}
 
-	/**
-	 * @dev Creates a new prediction market
-	 * @param collateralToken The address of the collateral token
-	 * @param collateralAmount The amount of collateral to be added to the market
-	 * @param fee The fee (in 10^18 format, where 1 = 100%)
-	 * @param questionID The question ID
-	 * @param outcomeSlotCount The number of outcome slots
-	 * @return marketID The ID of the created market
-	 * @return marketAddress The address of the created market
-	 */
 	function createMarket(
 		address collateralToken,
 		uint256 collateralAmount,
@@ -595,10 +547,10 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 	) external onlyOwner returns (uint256 feeAmount) {
 		IFixedProductMarketMaker fpmm = getFPMM(marketID);
 
-		feeAmount = fpmm.feesWithdrawableBy(address(this));
+		feeAmount = fpmm.feesWithdrawableBy(msg.sender);
 
 		if (feeAmount > 0) {
-			fpmm.withdrawFees(address(this));
+			fpmm.withdrawFees(msg.sender);
 		}
 
 		return feeAmount;
@@ -615,6 +567,113 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 		address _whitelistAddress
 	) external onlyOwner {
 		whitelist = IWhitelist(_whitelistAddress);
+	}
+
+	function getOutcomePrices(
+		uint256 marketID
+	) public view returns (uint256[] memory prices) {
+		address market = markets[marketID].marketAddress;
+		require(market != address(0), MarketDoesNotExist());
+
+		uint256[] memory poolBalances = IFixedProductMarketMaker(market)
+			.getPoolBalances();
+		prices = new uint256[](poolBalances.length);
+
+		uint totalLiquidity = 0;
+		for (uint i = 0; i < poolBalances.length; ++i) {
+			totalLiquidity += poolBalances[i];
+		}
+
+		for (uint i = 0; i < poolBalances.length; ++i) {
+			prices[i] =
+				((totalLiquidity - poolBalances[i]) * 1e18) /
+				totalLiquidity;
+		}
+	}
+
+	function getFPMM(
+		uint256 marketID
+	) public view returns (IFixedProductMarketMaker) {
+		address market = markets[marketID].marketAddress;
+		require(market != address(0), MarketDoesNotExist());
+		return IFixedProductMarketMaker(market);
+	}
+
+	function getPositionIDs(
+		uint256 marketID
+	) external view returns (uint256[] memory positionIDs) {
+		positionIDs = markets[marketID].positionIDs;
+	}
+
+	function getMarketUsers(
+		uint256 marketID
+	) external view returns (address[] memory) {
+		return markets[marketID].users;
+	}
+
+	function calculateSharesBuyAmount(
+		uint256 marketID,
+		uint256 outcomeIndex,
+		uint256 amount
+	) external view notZeroAmount(amount) returns (uint256 returnAmount) {
+		IFixedProductMarketMaker fpmm = getFPMM(marketID);
+		return fpmm.calcBuyAmount(amount, outcomeIndex);
+	}
+
+	function calcReturnAmountForTokens(
+		uint256 marketID,
+		uint256 outcomeTokensToSell,
+		uint256 outcomeIndex
+	)
+		public
+		view
+		notZeroAmount(outcomeTokensToSell)
+		returns (uint256 returnAmount)
+	{
+		IFixedProductMarketMaker fpmm = getFPMM(marketID);
+
+		uint256 low = 1;
+		uint256 high = outcomeTokensToSell * 2;
+		uint256 bestReturn = 0;
+
+		for (uint256 i = 0; i < 50; i++) {
+			uint256 mid = (low + high) / 2;
+
+			try fpmm.calcSellAmount(mid, outcomeIndex) returns (
+				uint256 tokensRequired
+			) {
+				if (tokensRequired <= outcomeTokensToSell) {
+					bestReturn = mid;
+					low = mid + 1;
+				} else {
+					high = mid;
+				}
+			} catch {
+				high = mid;
+			}
+			if (low >= high) break;
+		}
+
+		return bestReturn;
+	}
+
+	function _addInitialLiquidity(
+		uint256 marketID,
+		uint256 collateralAmount,
+		uint256 outcomeSlotCount,
+		address collateralToken
+	) private {
+		uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
+		uint256 equalShare = 100 / outcomeSlotCount;
+		for (uint256 i = 0; i < outcomeSlotCount; i++) {
+			distributionHint[i] = equalShare;
+		}
+		addLiquidity(
+			marketID,
+			collateralAmount,
+			distributionHint,
+			collateralToken
+		);
 	}
 
 	function _prepareCondition(
@@ -680,110 +739,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter {
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
 		CONDITIONAL_TOKENS.setApprovalForAll(marketAddress, true);
-	}
-
-	function _addInitialLiquidity(
-		uint256 marketID,
-		uint256 collateralAmount,
-		uint256 outcomeSlotCount,
-		address collateralToken
-	) private {
-		uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
-		uint256 equalShare = 100 / outcomeSlotCount;
-		for (uint256 i = 0; i < outcomeSlotCount; i++) {
-			distributionHint[i] = equalShare;
-		}
-		addLiquidity(
-			marketID,
-			collateralAmount,
-			distributionHint,
-			collateralToken
-		);
-	}
-
-	function getOutcomePrices(
-		uint256 marketID
-	) public view returns (uint256[] memory prices) {
-		address market = markets[marketID].marketAddress;
-		require(market != address(0), MarketDoesNotExist());
-
-		uint256[] memory poolBalances = IFixedProductMarketMaker(market)
-			.getPoolBalances();
-		prices = new uint256[](poolBalances.length);
-
-		uint totalLiquidity = 0;
-		for (uint i = 0; i < poolBalances.length; ++i) {
-			totalLiquidity += poolBalances[i];
-		}
-
-		for (uint i = 0; i < poolBalances.length; ++i) {
-			prices[i] =
-				((totalLiquidity - poolBalances[i]) * 1e18) /
-				totalLiquidity;
-		}
-	}
-
-	function getFPMM(
-		uint256 marketID
-	) public view returns (IFixedProductMarketMaker) {
-		address market = markets[marketID].marketAddress;
-		require(market != address(0), MarketDoesNotExist());
-		return IFixedProductMarketMaker(market);
-	}
-
-	function getPositionIDs(
-		uint256 marketID
-	) external view returns (uint256[] memory positionIDs) {
-		positionIDs = markets[marketID].positionIDs;
-	}
-
-	function getMarketUsers(
-		uint256 marketID
-	) external view returns (address[] memory) {
-		return markets[marketID].users;
-	}
-
-	// TODO: require on zero amount??
-	function calculateSharesBuyAmount(
-		uint256 marketID,
-		uint256 outcomeIndex,
-		uint256 amount
-	) external view notZeroAmount(amount) returns (uint256 returnAmount) {
-		IFixedProductMarketMaker fpmm = getFPMM(marketID);
-		return fpmm.calcBuyAmount(amount, outcomeIndex);
-	}
-
-	// TODO: require  outcomeTokensToSell
-	function calcReturnAmountForTokens(
-		uint256 marketID,
-		uint256 outcomeTokensToSell,
-		uint256 outcomeIndex
-	) public view returns (uint256 returnAmount) {
-		IFixedProductMarketMaker fpmm = getFPMM(marketID);
-
-		uint256 low = 1;
-		uint256 high = outcomeTokensToSell * 2;
-		uint256 bestReturn = 0;
-
-		for (uint256 i = 0; i < 50; i++) {
-			uint256 mid = (low + high) / 2;
-
-			try fpmm.calcSellAmount(mid, outcomeIndex) returns (
-				uint256 tokensRequired
-			) {
-				if (tokensRequired <= outcomeTokensToSell) {
-					bestReturn = mid;
-					low = mid + 1;
-				} else {
-					high = mid;
-				}
-			} catch {
-				high = mid;
-			}
-			if (low >= high) break;
-		}
-
-		return bestReturn;
 	}
 
 	function _calculatePositionIDs(
