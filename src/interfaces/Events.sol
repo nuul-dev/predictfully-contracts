@@ -43,4 +43,6 @@ interface Events {
 	event MarketClosed(uint256 indexed marketID, uint256 outcomeIndexOfWinner);
 
 	event MultiBinaryMarketCreated(uint256[] marketIDs);
+
+	event VaultSet(address oldVault, address newVault);
 }

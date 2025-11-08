@@ -63,11 +63,14 @@ contract TestHelper is Test {
 			DevConfig.CONDITIONAL_TOKENS,
 			DevConfig.POINTS_ADDRESS
 		);
-		bytes memory data = abi.encodeWithSignature(
-			"initialize(address)",
+		bytes memory data = abi.encodeWithSelector(
+			FPMMRouterV2.initialize.selector,
 			owner,
 			address(whitelist),
-			address(vault)
+			address(vault),
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
 		);
 		ERC1967Proxy proxy = new ERC1967Proxy(address(impl), data);
 		fpmmRouter = FPMMRouterV2(address(proxy));
@@ -129,7 +132,7 @@ contract TestHelper is Test {
 			questionID,
 			outComeSlots
 		);
-		IFixedProductMarketMaker fpmm = fpmmRouter.getFPMM(marketID);
+		fpmm = fpmmRouter.getFPMM(marketID);
 		vm.stopPrank();
 	}
 

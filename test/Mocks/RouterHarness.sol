@@ -3,10 +3,13 @@
 pragma solidity ^0.8.24;
 
 import {FPMMRouterV2} from "src/FPMMRouterV2.sol";
-import {
-	IFixedProductMarketMaker
-} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
+import {TradingManagerLib} from "src/libraries/TradingManagerLib.sol";
+import {LiquidityManagerLib} from "src/libraries/LiquidityManagerLib.sol";
+import {Structs} from "src/interfaces/Structs.sol";
+import {Errors} from "src/interfaces/Errors.sol";
+import {IWhitelist} from "lib/helpers/src/interfaces/IWhitelist.sol";
+import {IVault} from "src/interfaces/external/IVault.sol";
 import {
 	IFixedProductMarketMakerFactory
 } from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
@@ -15,42 +18,50 @@ import {
 } from "src/interfaces/external/IConditionalTokens.sol";
 
 contract RouterHarness is FPMMRouterV2 {
-	IFixedProductMarketMakerFactory private immutable FACTORY_MOCK;
-	IConditionalTokens private immutable CONDITIONAL_TOKENS_MOCK;
-	address private immutable POINTS_ADDRESS_MOCK;
-
 	constructor(
 		address _factory,
 		address _conditionalTokens,
 		address _points
-	) FPMMRouterV2(_factory, _conditionalTokens, _points) {
-		FACTORY_MOCK = IFixedProductMarketMakerFactory(_factory);
-		CONDITIONAL_TOKENS_MOCK = IConditionalTokens(_conditionalTokens);
-		POINTS_ADDRESS_MOCK = _points;
+	) FPMMRouterV2(_factory, _conditionalTokens, _points) {}
+
+	function initializeForTest(
+		address initialOwner,
+		address _whitelistAddress,
+		address _vaultAddress,
+		address _factory,
+		address _conditionalTokens,
+		address _pointsAddress
+	) public initializer {
+		super.initialize(initialOwner);
+		s.whitelist = IWhitelist(_whitelistAddress);
+		s.vault = IVault(_vaultAddress);
+		s.factory = IFixedProductMarketMakerFactory(_factory);
+		s.conditionalTokens = IConditionalTokens(_conditionalTokens);
+		s.pointsAddress = _pointsAddress;
 	}
 
 	function validateBuyParams(
 		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 outcomeIndex
-	) public view notZeroAmount(investmentAmount) {
-		address market = markets[marketID].marketAddress;
-		require(market != address(0), MarketDoesNotExist());
-		require(
-			markets[marketID].positionIDs.length > outcomeIndex,
-			InvalidOutcomeIndex()
-		);
+	) public view {
+		if (investmentAmount == 0) revert Errors.ZeroAmount();
+		if (s.markets[marketID].marketAddress == address(0))
+			revert Errors.MarketDoesNotExist();
+		if (s.markets[marketID].positionIDs.length <= outcomeIndex)
+			revert Errors.InvalidOutcomeIndex();
 	}
 
 	function validateSellParams(
 		uint256 marketID,
 		uint256 outcomeTokensToSell,
 		uint256 outcomeIndex
-	) public view notZeroAmount(outcomeTokensToSell) existingMarket(marketID) {
-		require(
-			markets[marketID].positionIDs.length > outcomeIndex,
-			InvalidOutcomeIndex()
-		);
+	) public view {
+		if (outcomeTokensToSell == 0) revert Errors.ZeroAmount();
+		if (s.markets[marketID].marketAddress == address(0))
+			revert Errors.MarketDoesNotExist();
+		if (s.markets[marketID].positionIDs.length <= outcomeIndex)
+			revert Errors.InvalidOutcomeIndex();
 	}
 
 	function executeBuy(
@@ -59,44 +70,16 @@ contract RouterHarness is FPMMRouterV2 {
 		uint256 outcomeIndex,
 		uint256 minOutcomeTokensToBuy,
 		address buyer
-	) public returns (uint256 outcomeTokensBought) {
-		address market = markets[marketID].marketAddress;
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
-
-		outcomeTokensBought = fpmm.calcBuyAmount(
-			investmentAmount,
-			outcomeIndex
-		);
-		require(
-			(outcomeTokensBought >= minOutcomeTokensToBuy),
-			SlippageTooHigh()
-		);
-
-		markets[marketID].users.push(buyer);
-
-		IERC20 collateralToken = fpmm.collateralToken();
-		collateralToken.approve(address(VAULT_CONTRACT), investmentAmount);
-
-		VAULT_CONTRACT.decreaseBalancesOnBuy(
-			buyer,
-			address(this),
-			markets[marketID].collateralToken,
-			investmentAmount,
-			outcomeTokensBought,
-			marketID,
-			outcomeIndex
-		);
-
-		collateralToken.approve(market, investmentAmount);
-		fpmm.buy(investmentAmount, outcomeIndex, minOutcomeTokensToBuy);
-
-		CONDITIONAL_TOKENS_MOCK.safeTransferFrom(
-			address(this),
-			address(VAULT_CONTRACT),
-			markets[marketID].positionIDs[outcomeIndex],
-			outcomeTokensBought,
-			""
-		);
+	) public returns (uint256) {
+		return
+			TradingManagerLib.buyOutcomeTokens(
+				s,
+				marketID,
+				investmentAmount,
+				outcomeIndex,
+				minOutcomeTokensToBuy,
+				buyer
+			);
 	}
 
 	function executeSell(
@@ -105,59 +88,16 @@ contract RouterHarness is FPMMRouterV2 {
 		uint256 outcomeIndex,
 		uint256 returnAmount,
 		address seller
-	) public returns (uint256 outcomeTokensSold) {
-		uint256[] memory positionIDs = markets[marketID].positionIDs;
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(
-			markets[marketID].marketAddress
-		);
-		address collateralToken = markets[marketID].collateralToken;
-
-		uint256 routerBalanceBefore = CONDITIONAL_TOKENS_MOCK.balanceOf(
-			address(this),
-			positionIDs[outcomeIndex]
-		);
-
-		VAULT_CONTRACT.transferOutcomeTokens(
-			address(this),
-			positionIDs[outcomeIndex],
-			outcomeTokensToSell
-		);
-
-		uint256 routerBalanceAfter = CONDITIONAL_TOKENS_MOCK.balanceOf(
-			address(this),
-			positionIDs[outcomeIndex]
-		);
-
-		fpmm.sell(returnAmount, outcomeIndex, outcomeTokensToSell);
-
-		uint256 routerBalanceFinal = CONDITIONAL_TOKENS_MOCK.balanceOf(
-			address(this),
-			positionIDs[outcomeIndex]
-		);
-
-		outcomeTokensSold = routerBalanceAfter >= routerBalanceFinal
-			? routerBalanceAfter - routerBalanceFinal
-			: 0;
-
-		if (routerBalanceFinal > routerBalanceBefore) {
-			CONDITIONAL_TOKENS_MOCK.safeTransferFrom(
-				address(this),
-				address(VAULT_CONTRACT),
-				positionIDs[outcomeIndex],
-				routerBalanceFinal - routerBalanceBefore,
-				""
+	) public returns (uint256) {
+		return
+			TradingManagerLib.sellOutcomeTokens(
+				s,
+				marketID,
+				outcomeTokensToSell,
+				outcomeIndex,
+				returnAmount,
+				seller
 			);
-		}
-
-		IERC20(collateralToken).approve(address(VAULT_CONTRACT), returnAmount);
-		VAULT_CONTRACT.increaseBalancesOnSell(
-			seller,
-			markets[marketID].collateralToken,
-			returnAmount,
-			outcomeTokensSold,
-			marketID,
-			outcomeIndex
-		);
 	}
 
 	function createMarketContract(
@@ -168,8 +108,8 @@ contract RouterHarness is FPMMRouterV2 {
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
 		return
-			FACTORY_MOCK.createFixedProductMarketMaker(
-				address(CONDITIONAL_TOKENS_MOCK),
+			s.factory.createFixedProductMarketMaker(
+				address(s.conditionalTokens),
 				collateralToken,
 				conditionIDs,
 				fee
@@ -184,15 +124,16 @@ contract RouterHarness is FPMMRouterV2 {
 		uint256 outcomeSlotCount,
 		address collateralToken
 	) public {
-		uint256[] memory positionIDs = _calculatePositionIDs(
+		uint256[] memory positionIDs = calculatePositionIDs(
 			conditionID,
 			outcomeSlotCount,
 			collateralToken
 		);
+
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
 
-		markets[marketID] = Market(
+		s.markets[marketID] = Structs.Market(
 			marketAddress,
 			marketID,
 			questionID,
@@ -205,7 +146,29 @@ contract RouterHarness is FPMMRouterV2 {
 		);
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
-		CONDITIONAL_TOKENS_MOCK.setApprovalForAll(marketAddress, true);
+		s.conditionalTokens.setApprovalForAll(marketAddress, true);
+	}
+
+	function calculatePositionIDs(
+		bytes32 conditionID,
+		uint256 outcomeSlotCount,
+		address collateralToken
+	) public view returns (uint256[] memory positionIDs) {
+		positionIDs = new uint256[](outcomeSlotCount);
+		uint256 i;
+		while (i < outcomeSlotCount) {
+			positionIDs[i] = s.conditionalTokens.getPositionId(
+				IERC20(collateralToken),
+				s.conditionalTokens.getCollectionId(
+					bytes32(0),
+					conditionID,
+					uint256(1) << i
+				)
+			);
+			unchecked {
+				++i;
+			}
+		}
 	}
 
 	function addInitialLiquidity(
@@ -214,15 +177,11 @@ contract RouterHarness is FPMMRouterV2 {
 		uint256 outcomeSlotCount,
 		address collateralToken
 	) public {
-		uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
-		uint256 equalShare = 100 / outcomeSlotCount;
-		for (uint256 i = 0; i < outcomeSlotCount; i++) {
-			distributionHint[i] = equalShare;
-		}
-		addLiquidity(
+		LiquidityManagerLib._addInitialLiquidity(
+			s,
 			marketID,
 			collateralAmount,
-			distributionHint,
+			outcomeSlotCount,
 			collateralToken
 		);
 	}

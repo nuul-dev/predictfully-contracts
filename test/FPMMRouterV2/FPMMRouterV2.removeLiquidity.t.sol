@@ -27,8 +27,7 @@ contract RemoveLiquidityTest is TestHelper {
 
 		uint256 balanceBefore = IERC20(collateralToken).balanceOf(owner);
 
-		address marketAddress = fpmmRouter.getMarketAddress(marketID);
-		IERC20(marketAddress).approve(address(fpmmRouter), sharesMinted);
+		fpmm.approve(address(fpmmRouter), sharesMinted);
 
 		fpmmRouter.removeLiquidity(marketID, sharesMinted);
 
@@ -50,8 +49,7 @@ contract RemoveLiquidityTest is TestHelper {
 
 		uint256 balanceBefore = IERC20(collateralToken).balanceOf(owner);
 
-		address marketAddress = fpmmRouter.getMarketAddress(marketID);
-		IERC20(marketAddress).approve(address(fpmmRouter), sharesMinted);
+		fpmm.approve(address(fpmmRouter), sharesMinted);
 
 		bytes32 questionID = keccak256(
 			abi.encodePacked(address(owner), question)

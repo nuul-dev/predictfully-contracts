@@ -33,9 +33,9 @@ contract SetupMarketTest is HarnessSetUp {
 			collateralToken
 		);
 
-		uint256[] memory positionIDs = routerHarness.getPositionIDs(
-			testMarketID
-		);
+		uint256[] memory positionIDs = routerHarness
+			.markets(testMarketID)
+			.positionIDs;
 
 		assertEq(positionIDs.length, outComeSlots);
 		assertEq(address(routerHarness.getFPMM(testMarketID)), marketAddress);

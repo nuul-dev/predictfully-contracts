@@ -34,7 +34,7 @@ contract CloseMarketTest is TestHelper {
 		);
 
 		vm.prank(owner);
-		fpmmRouter.closeMarket(questionID, outcomeIndex, marketID);
+		fpmmRouter.closeMarket(outcomeIndex, marketID);
 
 		uint256 userBalanceAfter = vault.balanceOf(randomUser, collateralToken);
 		uint256 user1BalanceAfter = vault.balanceOf(
@@ -50,7 +50,7 @@ contract CloseMarketTest is TestHelper {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 		vm.prank(randomUser);
 		vm.expectRevert(Errors.NotWhitelisted.selector);
-		fpmmRouter.closeMarket(questionIDs[0], outcomeIndex, marketID);
+		fpmmRouter.closeMarket(outcomeIndex, marketID);
 	}
 
 	function test_RevertIf_marketAlreadyClose() public {
@@ -61,10 +61,10 @@ contract CloseMarketTest is TestHelper {
 		);
 
 		vm.prank(owner);
-		fpmmRouter.closeMarket(questionID, outcomeIndex, marketID);
+		fpmmRouter.closeMarket(outcomeIndex, marketID);
 
 		vm.prank(owner);
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.closeMarket(questionID, outcomeIndex, marketID);
+		fpmmRouter.closeMarket(outcomeIndex, marketID);
 	}
 }

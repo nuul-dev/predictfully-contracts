@@ -38,11 +38,14 @@ contract HarnessSetUp is TestHelper {
 			DevConfig.CONDITIONAL_TOKENS,
 			DevConfig.POINTS_ADDRESS
 		);
-		bytes memory dataHarness = abi.encodeWithSignature(
-			"initialize(address)",
+		bytes memory dataHarness = abi.encodeWithSelector(
+			RouterHarness.initializeForTest.selector,
 			owner,
 			address(whitelist),
-			address(vault)
+			address(vault),
+			DevConfig.FACTORY,
+			DevConfig.CONDITIONAL_TOKENS,
+			DevConfig.POINTS_ADDRESS
 		);
 		ERC1967Proxy proxyHarness = new ERC1967Proxy(
 			address(implHarness),

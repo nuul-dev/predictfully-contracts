@@ -53,12 +53,8 @@ contract SellOutcomeTokensTest is TestHelper {
 		_depositInVault(randomUser, fundingAmount);
 		_buyOutcomeTokens(marketID, randomUser);
 
-		bytes32 questionID = keccak256(
-			abi.encodePacked(address(owner), question)
-		);
-
 		vm.startPrank(owner);
-		fpmmRouter.closeMarket(questionID, outcomeIndex, marketID);
+		fpmmRouter.closeMarket(outcomeIndex, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.sellOutcomeTokens(

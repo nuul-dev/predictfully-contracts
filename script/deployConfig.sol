@@ -10,6 +10,8 @@ library DeployConfig {
 		0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE;
 	address public constant WHITELIST_ADDRESS =
 		0x0008496E2f6862e4fA69805BfC2a27D267dfeB23;
+	address public constant VAULT_ADDRESS =
+		0xa6dFaF506108453198B3eA9e3371249c148949b4;
 	address public constant POINTS_ADDRESS =
 		0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38;
 }

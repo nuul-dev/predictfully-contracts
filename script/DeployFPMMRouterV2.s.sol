@@ -5,7 +5,9 @@ import {Script} from "forge-std/Script.sol";
 import {console} from "forge-std/console.sol";
 import {FPMMRouterV2} from "../src/FPMMRouterV2.sol";
 import {DeployConfig} from "./deployConfig.sol";
-import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {
+	ERC1967Proxy
+} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 contract DeployFPMMRouterV2 is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");
@@ -34,7 +36,10 @@ contract DeployFPMMRouterV2 is Script {
 			FPMMRouterV2.initialize.selector,
 			deployerAddress,
 			DeployConfig.WHITELIST_ADDRESS,
-			address(0)
+			DeployConfig.VAULT_ADDRESS,
+			DeployConfig.FACTORY,
+			DeployConfig.CONDITIONAL_TOKENS,
+			DeployConfig.POINTS_ADDRESS
 		);
 
 		ERC1967Proxy proxy = new ERC1967Proxy(

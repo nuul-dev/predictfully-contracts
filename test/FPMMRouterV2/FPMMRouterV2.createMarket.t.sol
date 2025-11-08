@@ -7,7 +7,9 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
 
 import {Errors} from "src/interfaces/Errors.sol";
-import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {
+	IFixedProductMarketMaker
+} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
 contract CreateMarketTest is TestHelper {
 	function test_createMarketWithCollateral() public {
@@ -17,7 +19,7 @@ contract CreateMarketTest is TestHelper {
 
 		IERC20(collateralToken).approve(address(fpmmRouter), type(uint256).max);
 
-		uint256 marketID = fpmmRouter.createMarket(
+		(uint256 marketID, ) = fpmmRouter.createMarket(
 			collateralToken,
 			fundingAmount,
 			fee,
@@ -27,13 +29,12 @@ contract CreateMarketTest is TestHelper {
 
 		vm.stopPrank();
 
-		address marketAddress = fpmmRouter.getMarketAddress(marketID);
-		assertTrue(marketAddress != address(0));
+		IFixedProductMarketMaker fpmm = fpmmRouter.getFPMM(marketID);
+		assertTrue(address(fpmm) != address(0));
 
 		uint256 ownerBalanceAfter = IERC20(collateralToken).balanceOf(owner);
 		assertEq(ownerBalanceBefore - ownerBalanceAfter, fundingAmount);
 
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(marketAddress);
 		uint256[] memory poolBalances = fpmm.getPoolBalances();
 
 		assertEq(poolBalances.length, 2);
@@ -54,8 +55,9 @@ contract CreateMarketTest is TestHelper {
 			outComeSlots
 		);
 
-		address marketAddress = fpmmRouter.getMarketAddress(marketID);
-		assertTrue(marketAddress != address(0));
+		IFixedProductMarketMaker fpmm = fpmmRouter.getFPMM(marketID);
+
+		assertTrue(address(fpmm) != address(0));
 
 		assertEq(marketID, 0);
 	}
