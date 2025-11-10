@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 import {
 	IFixedProductMarketMaker
 } from "../interfaces/external/IFixedProductMarketMaker.sol";
-import {RouterBase} from "./RouterBase.sol";
+import {RouterBase} from "../RouterBase.sol";
 import {Errors} from "../interfaces/Errors.sol";
 
 library UtilsLib {

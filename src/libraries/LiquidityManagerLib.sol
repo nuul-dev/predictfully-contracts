@@ -5,7 +5,7 @@ import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {
 	IFixedProductMarketMaker
 } from "../interfaces/external/IFixedProductMarketMaker.sol";
-import {RouterBase} from "./RouterBase.sol";
+import {RouterBase} from "../RouterBase.sol";
 import {Errors} from "../interfaces/Errors.sol";
 import {Events} from "../interfaces/Events.sol";
 import {UtilsLib} from "./UtilsLib.sol";

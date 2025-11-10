@@ -8,7 +8,7 @@ import {
 import {
 	IFixedProductMarketMaker
 } from "../interfaces/external/IFixedProductMarketMaker.sol";
-import {RouterBase} from "./RouterBase.sol";
+import {RouterBase} from "../RouterBase.sol";
 import {Structs} from "../interfaces/Structs.sol";
 import {Errors} from "../interfaces/Errors.sol";
 import {Events} from "../interfaces/Events.sol";

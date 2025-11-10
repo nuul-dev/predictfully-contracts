@@ -2,15 +2,13 @@
 pragma solidity ^0.8.24;
 
 import {IWhitelist} from "lib/helpers/src/interfaces/IWhitelist.sol";
-import {IVault} from "../interfaces/external/IVault.sol";
-import {
-	IConditionalTokens
-} from "../interfaces/external/IConditionalTokens.sol";
+import {IVault} from "./interfaces/external/IVault.sol";
+import {IConditionalTokens} from "./interfaces/external/IConditionalTokens.sol";
 import {
 	IFixedProductMarketMakerFactory
-} from "../interfaces/external/IFixedProductMarketMakerFactory.sol";
-import {Structs} from "../interfaces/Structs.sol";
-import {Errors} from "../interfaces/Errors.sol";
+} from "./interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {Structs} from "./interfaces/Structs.sol";
+import {Errors} from "./interfaces/Errors.sol";
 
 /**
  * @title RouterBase
