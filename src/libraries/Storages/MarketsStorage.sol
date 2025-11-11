@@ -23,7 +23,7 @@ struct ClosingMarketData {
 	uint256 marketID;
 }
 
-library MarketStorage {
+library MarketsStorage {
 	struct Storage {
 		mapping(uint256 => Market) markets;
 		uint256 marketCount;

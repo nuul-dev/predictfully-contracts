@@ -47,4 +47,12 @@ library UtilsLib {
         IFixedProductMarketMaker fpmm = getFPMM(s, marketID);
         return fpmm.calcBuyAmount(amount, outcomeIndex);
     }
+
+    function hashUint256(uint256 value) internal pure returns (result bytes32) {
+        assembly {
+            mstore(0x00, value)
+            result := keccak256(0x00, 0x20)
+        }
+    }
+
 }
