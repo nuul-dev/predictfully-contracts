@@ -1,17 +1,12 @@
 // SPDX-License-IDentifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
-import {
-	IConditionalTokens
-} from "../interfaces/external/IConditionalTokens.sol";
-import {
-	IFixedProductMarketMaker
-} from "../interfaces/external/IFixedProductMarketMaker.sol";
-import {RouterBase} from "../RouterBase.sol";
-import {Structs} from "../interfaces/Structs.sol";
-import {Errors} from "../interfaces/Errors.sol";
-import {Events} from "../interfaces/Events.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {RouterStorage} from "src/libraries/Storages/RouterStorage.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
 import {LiquidityManagerLib} from "./LiquidityManagerLib.sol";
 import {RewardsManagerLib} from "./RewardsManagerLib.sol";
 
@@ -29,17 +24,8 @@ library MarketManagerLib {
 
 		marketID = s.marketCount++;
 
-		bytes32 conditionID = _prepareCondition(
-			s,
-			questionID,
-			outcomeSlotCount
-		);
-		marketAddress = _createMarketContract(
-			s,
-			collateralToken,
-			conditionID,
-			fee
-		);
+		bytes32 conditionID = _prepareCondition(s, questionID, outcomeSlotCount);
+		marketAddress = _createMarketContract(s, collateralToken, conditionID, fee);
 
 		_setupMarket(
 			s,
@@ -72,12 +58,7 @@ library MarketManagerLib {
 		string memory marketType = "binary";
 		if (outcomeSlotCount > 2) marketType = "multi-choice";
 
-		emit Events.MarketCreated(
-			marketIDs,
-			marketAddresses,
-			marketType,
-			outcomeSlotCount
-		);
+		emit Events.MarketCreated(marketIDs, marketAddresses, marketType, outcomeSlotCount);
 	}
 
 	function closeMarket(
@@ -89,9 +70,7 @@ library MarketManagerLib {
 
 		bytes32[] memory conditionIDs = s.markets[marketID].conditionIDs;
 
-		uint256 outcomeSlotCount = s.conditionalTokens.getOutcomeSlotCount(
-			conditionIDs[0]
-		);
+		uint256 outcomeSlotCount = s.conditionalTokens.getOutcomeSlotCount(conditionIDs[0]);
 
 		s.markets[marketID].isClosed = true;
 
@@ -101,10 +80,7 @@ library MarketManagerLib {
 		}
 		payouts[outcomeIndex] = 1;
 
-		s.conditionalTokens.reportPayouts(
-			s.markets[marketID].questionID,
-			payouts
-		);
+		s.conditionalTokens.reportPayouts(s.markets[marketID].questionID, payouts);
 
 		address[] memory users = s.markets[marketID].users;
 		for (uint256 i = 0; i < users.length; i++) {
@@ -124,15 +100,10 @@ library MarketManagerLib {
 	) internal returns (uint256[] memory marketIDs) {
 		marketIDs = new uint256[](questionIDs.length);
 		address[] memory marketAddresses = new address[](questionIDs.length);
-		uint256 singleMarketCollateralAmount = collateralAmount /
-			questionIDs.length;
+		uint256 singleMarketCollateralAmount = collateralAmount / questionIDs.length;
 
 		if (collateralAmount > 0) {
-			IERC20(collateralToken).transferFrom(
-				msg.sender,
-				address(this),
-				collateralAmount
-			);
+			IERC20(collateralToken).transferFrom(msg.sender, address(this), collateralAmount);
 			IERC20(collateralToken).approve(address(this), collateralAmount);
 		}
 
@@ -147,12 +118,7 @@ library MarketManagerLib {
 			);
 		}
 
-		emit Events.MarketCreated(
-			marketIDs,
-			marketAddresses,
-			"multi-binary",
-			2
-		);
+		emit Events.MarketCreated(marketIDs, marketAddresses, "multi-binary", 2);
 	}
 
 	function closeMultiBinaryMarket(
@@ -160,11 +126,7 @@ library MarketManagerLib {
 		Structs.ClosingMarketData[] memory marketsToClose
 	) internal {
 		for (uint256 i = 0; i < marketsToClose.length; i++) {
-			closeMarket(
-				s,
-				marketsToClose[i].outcomeIndexToPayout,
-				marketsToClose[i].marketID
-			);
+			closeMarket(s, marketsToClose[i].outcomeIndexToPayout, marketsToClose[i].marketID);
 		}
 	}
 
@@ -246,16 +208,7 @@ library MarketManagerLib {
 		bytes32 questionID,
 		uint256 outcomeSlotCount
 	) private returns (bytes32 conditionID) {
-		s.conditionalTokens.prepareCondition(
-			address(this),
-			questionID,
-			outcomeSlotCount
-		);
-		return
-			s.conditionalTokens.getConditionId(
-				address(this),
-				questionID,
-				outcomeSlotCount
-			);
+		s.conditionalTokens.prepareCondition(address(this), questionID, outcomeSlotCount);
+		return s.conditionalTokens.getConditionId(address(this), questionID, outcomeSlotCount);
 	}
 }

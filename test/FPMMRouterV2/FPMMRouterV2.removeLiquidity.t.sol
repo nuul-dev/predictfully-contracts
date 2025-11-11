@@ -1,13 +1,9 @@
 // SPDX-License-IDentifier: UNLICENSED
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
-import {Errors} from "../../src/interfaces/Errors.sol";
-import {
-	IConditionalTokens
-} from "../../src/interfaces/external/IConditionalTokens.sol";
-import {
-	IFixedProductMarketMaker
-} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
@@ -17,10 +13,7 @@ import {console} from "forge-std/console.sol";
 
 contract RemoveLiquidityTest is TestHelper {
 	function test_removeLiquidity() public {
-		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(
-			question,
-			0
-		);
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(question, 0);
 		uint256 sharesMinted = _addLiquidity(marketID, owner);
 
 		vm.startPrank(owner);
@@ -39,10 +32,7 @@ contract RemoveLiquidityTest is TestHelper {
 	}
 
 	function test_removeLiquidity_closedMarket() public {
-		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(
-			question,
-			0
-		);
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(question, 0);
 		uint256 sharesMinted = _addLiquidity(marketID, owner);
 
 		vm.startPrank(owner);
@@ -51,9 +41,7 @@ contract RemoveLiquidityTest is TestHelper {
 
 		fpmm.approve(address(fpmmRouter), sharesMinted);
 
-		bytes32 questionID = keccak256(
-			abi.encodePacked(address(owner), question)
-		);
+		bytes32 questionID = keccak256(abi.encodePacked(address(owner), question));
 
 		uint256[] memory payouts = new uint256[](2);
 		payouts[0] = 1;
@@ -62,10 +50,7 @@ contract RemoveLiquidityTest is TestHelper {
 		vm.stopPrank();
 
 		vm.prank(address(fpmmRouter));
-		IConditionalTokens(conditionalTokens).reportPayouts(
-			questionID,
-			payouts
-		);
+		IConditionalTokens(conditionalTokens).reportPayouts(questionID, payouts);
 
 		vm.startPrank(owner);
 

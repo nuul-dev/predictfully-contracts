@@ -1,23 +1,17 @@
 // SPDX-License-IDentifier: UNLICENSED
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
 import "forge-std/Test.sol";
-import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
-import {Errors} from "../../src/interfaces/Errors.sol";
-import {IVault} from "../../src/interfaces/external/IVault.sol";
-import {
-	ERC1967Proxy
-} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {DevConfig} from "../../test/devConfig.sol";
+import {FPMMRouterV2} from "src/FPMMRouterV2.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {IVault} from "src/interfaces/Vault/IVault.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {DevConfig} from "test/devConfig.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {
-	IConditionalTokens
-} from "../../src/interfaces/external/IConditionalTokens.sol";
-import {Whitelist} from "../../lib/helpers/src/Whitelist.sol";
-import {
-	IFixedProductMarketMaker
-} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {Whitelist} from "helpers/src/Whitelist.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
 import {console} from "forge-std/console.sol";
 
@@ -27,12 +21,7 @@ contract CreateMultiBinaryMarketTest is TestHelper {
 	function test_createMarketWithZeroCollateral() public {
 		vm.prank(owner);
 
-		uint256[] memory marketIDs = fpmmRouter.createMultiBinaryMarket(
-			collateralToken,
-			0,
-			fee,
-			questionIDs
-		);
+		uint256[] memory marketIDs = fpmmRouter.createMultiBinaryMarket(collateralToken, 0, fee, questionIDs);
 
 		assertEq(marketIDs.length, questionIDs.length);
 

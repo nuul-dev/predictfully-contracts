@@ -1,27 +1,22 @@
 // SPDX-License-IDentifier: UNLICENSED
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
 import {Test} from "forge-std/Test.sol";
 
-import {DevConfig} from "../../test/devConfig.sol";
-import {
-	ERC1967Proxy
-} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {DevConfig} from "test/devConfig.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 // import {IERC1155} from "openzeppelin-contracts/contracts/token/ERC1155/IERC1155.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-import {FPMMRouterV2} from "../../src/FPMMRouterV2.sol";
-import {Whitelist} from "lib/helpers/src/Whitelist.sol";
-import {IVault} from "../../src/interfaces/external/IVault.sol";
-import {
-	IConditionalTokens
-} from "../../src/interfaces/external/IConditionalTokens.sol";
-import {
-	IFixedProductMarketMaker
-} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
+import {FPMMRouterV2} from "src/FPMMRouterV2.sol";
+import {Whitelist} from "helpers/src/Whitelist.sol";
+import {IVault} from "src/interfaces/Vault/IVault.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
-import {IWhitelist} from "lib/helpers/src/interfaces/IWhitelist.sol";
+import {IWhitelist} from "helpers/src/interfaces/IWhitelist.sol";
 import {RouterHarness} from "test/Mocks/RouterHarness.sol";
+
 contract TestHelper is Test {
 	FPMMRouterV2 fpmmRouter;
 	IWhitelist whitelist = IWhitelist(DevConfig.WHITELIST_ADDRESS);
@@ -58,11 +53,7 @@ contract TestHelper is Test {
 
 		vm.startPrank(owner);
 
-		FPMMRouterV2 impl = new FPMMRouterV2(
-			DevConfig.FACTORY,
-			DevConfig.CONDITIONAL_TOKENS,
-			DevConfig.POINTS_ADDRESS
-		);
+		FPMMRouterV2 impl = new FPMMRouterV2(DevConfig.FACTORY, DevConfig.CONDITIONAL_TOKENS, DevConfig.POINTS_ADDRESS);
 		bytes memory data = abi.encodeWithSelector(
 			FPMMRouterV2.initialize.selector,
 			owner,
@@ -84,11 +75,7 @@ contract TestHelper is Test {
 
 		vm.stopPrank();
 
-		deal(
-			collateralToken,
-			address(fpmmRouter),
-			1000000000000000000 * 10 ** 6
-		);
+		deal(collateralToken, address(fpmmRouter), 1000000000000000000 * 10 ** 6);
 
 		_setLabels();
 	}
@@ -98,48 +85,30 @@ contract TestHelper is Test {
 	}
 
 	function _configurePermissions() internal virtual {
-		fpmmRouter.setWhitelistContract(
-			0x0008496E2f6862e4fA69805BfC2a27D267dfeB23
-		);
+		fpmmRouter.setWhitelistContract(0x0008496E2f6862e4fA69805BfC2a27D267dfeB23);
 
-		IConditionalTokens(conditionalTokens).setApprovalForAll(
-			address(fpmmRouter),
-			true
-		);
+		IConditionalTokens(conditionalTokens).setApprovalForAll(address(fpmmRouter), true);
 
-		IConditionalTokens(conditionalTokens).setApprovalForAll(
-			address(conditionalTokens),
-			true
-		);
+		IConditionalTokens(conditionalTokens).setApprovalForAll(address(conditionalTokens), true);
 	}
 
 	function _createMarket(
 		string memory createMarketQuestion,
 		uint256 funding
 	) public virtual returns (uint256 marketID, IFixedProductMarketMaker fpmm) {
-		bytes32 questionID = keccak256(
-			abi.encodePacked(address(owner), createMarketQuestion)
-		);
+		bytes32 questionID = keccak256(abi.encodePacked(address(owner), createMarketQuestion));
 
 		vm.startPrank(owner);
-		if (funding > 0)
+		if (funding > 0) {
 			IERC20(collateralToken).approve(address(fpmmRouter), funding);
+		}
 
-		(marketID, ) = fpmmRouter.createMarket(
-			collateralToken,
-			funding,
-			fee,
-			questionID,
-			outComeSlots
-		);
+		(marketID, ) = fpmmRouter.createMarket(collateralToken, funding, fee, questionID, outComeSlots);
 		fpmm = fpmmRouter.getFPMM(marketID);
 		vm.stopPrank();
 	}
 
-	function _buyOutcomeTokens(
-		uint256 marketID,
-		address buyer
-	) internal virtual returns (uint256 outcomeTokensBought) {
+	function _buyOutcomeTokens(uint256 marketID, address buyer) internal virtual returns (uint256 outcomeTokensBought) {
 		vm.prank(owner);
 		outcomeTokensBought = fpmmRouter.buyOutcomeTokens(
 			marketID,
@@ -150,10 +119,7 @@ contract TestHelper is Test {
 		);
 	}
 
-	function _addLiquidity(
-		uint256 marketID,
-		address provider
-	) internal virtual returns (uint256 sharesMinted) {
+	function _addLiquidity(uint256 marketID, address provider) internal virtual returns (uint256 sharesMinted) {
 		uint256[] memory distributionHint = _getDistributionHint(false);
 
 		deal(collateralToken, provider, fundingAmount);
@@ -161,19 +127,11 @@ contract TestHelper is Test {
 		vm.startPrank(provider);
 		IERC20(collateralToken).approve(address(fpmmRouter), fundingAmount);
 
-		sharesMinted = fpmmRouter.addLiquidity(
-			marketID,
-			fundingAmount,
-			distributionHint,
-			collateralToken
-		);
+		sharesMinted = fpmmRouter.addLiquidity(marketID, fundingAmount, distributionHint, collateralToken);
 		vm.stopPrank();
 	}
 
-	function _depositInVault(
-		address depositor,
-		uint256 amount
-	) internal virtual {
+	function _depositInVault(address depositor, uint256 amount) internal virtual {
 		deal(collateralToken, depositor, amount);
 
 		vm.startPrank(depositor);
@@ -184,10 +142,7 @@ contract TestHelper is Test {
 		vm.stopPrank();
 
 		vm.prank(address(vault));
-		IConditionalTokens(conditionalTokens).setApprovalForAll(
-			address(fpmmRouter),
-			true
-		);
+		IConditionalTokens(conditionalTokens).setApprovalForAll(address(fpmmRouter), true);
 	}
 
 	function _getDistributionHint(

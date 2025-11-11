@@ -1,9 +1,9 @@
 // SPDX-License-IDentifier: UNLICENSED
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
-import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
+import {TestHelper} from "test/FpmmRouterV2/_TestHelper.sol";
 
-import {Errors} from "../../src/interfaces/Errors.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 
 contract BuyOutcomeTokensTest is TestHelper {
 	function test_buyOutcomeTokens() public {
@@ -20,15 +20,10 @@ contract BuyOutcomeTokensTest is TestHelper {
 			randomUser
 		);
 
-		uint256[32] memory userBalanceOnRewarder = vault
-			.getUserMarketOutcomeTokens(randomUser, marketID);
+		uint256[32] memory userBalanceOnRewarder = vault.getUserMarketOutcomeTokens(randomUser, marketID);
 
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
-		assertEq(
-			userBalanceOnRewarder[outcomeIndex],
-			tokensBought,
-			"Rewarder should have received outcome tokens"
-		);
+		assertEq(userBalanceOnRewarder[outcomeIndex], tokensBought, "Rewarder should have received outcome tokens");
 	}
 
 	function test_RevertIf_marketClosed() public {
@@ -38,25 +33,13 @@ contract BuyOutcomeTokensTest is TestHelper {
 		fpmmRouter.closeMarket(0, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.buyOutcomeTokens(
-			marketID,
-			fundingAmount,
-			outcomeIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyOutcomeTokens(marketID, fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
 	}
 
 	function test_RevertIf_notWhitelisted() public {
 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 		vm.expectRevert(Errors.NotWhitelisted.selector);
-		fpmmRouter.buyOutcomeTokens(
-			marketID,
-			fundingAmount,
-			outcomeIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyOutcomeTokens(marketID, fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
 	}
 }

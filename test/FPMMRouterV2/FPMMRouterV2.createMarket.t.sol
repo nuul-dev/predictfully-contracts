@@ -1,15 +1,12 @@
 // SPDX-License-IDentifier: UNLICENSED
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
-import {Errors} from "../../src/interfaces/Errors.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
+import {TestHelper} from "test/FpmmRouterV2/_TestHelper.sol";
 
-import {Errors} from "src/interfaces/Errors.sol";
-import {
-	IFixedProductMarketMaker
-} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
 contract CreateMarketTest is TestHelper {
 	function test_createMarketWithCollateral() public {
@@ -19,13 +16,7 @@ contract CreateMarketTest is TestHelper {
 
 		IERC20(collateralToken).approve(address(fpmmRouter), type(uint256).max);
 
-		(uint256 marketID, ) = fpmmRouter.createMarket(
-			collateralToken,
-			fundingAmount,
-			fee,
-			questionIDs[0],
-			2
-		);
+		(uint256 marketID, ) = fpmmRouter.createMarket(collateralToken, fundingAmount, fee, questionIDs[0], 2);
 
 		vm.stopPrank();
 
@@ -47,13 +38,7 @@ contract CreateMarketTest is TestHelper {
 
 	function test_createMarketWithZeroCollateral() public {
 		vm.prank(owner);
-		(uint256 marketID, ) = fpmmRouter.createMarket(
-			collateralToken,
-			0,
-			fee,
-			questionIDs[0],
-			outComeSlots
-		);
+		(uint256 marketID, ) = fpmmRouter.createMarket(collateralToken, 0, fee, questionIDs[0], outComeSlots);
 
 		IFixedProductMarketMaker fpmm = fpmmRouter.getFPMM(marketID);
 
@@ -68,13 +53,7 @@ contract CreateMarketTest is TestHelper {
 		vm.startPrank(owner);
 
 		vm.expectRevert(Errors.InvalidQuestionID.selector);
-		fpmmRouter.createMarket(
-			collateralToken,
-			0,
-			fee,
-			invalidQuestionID,
-			outComeSlots
-		);
+		fpmmRouter.createMarket(collateralToken, 0, fee, invalidQuestionID, outComeSlots);
 
 		vm.stopPrank();
 	}
@@ -85,25 +64,13 @@ contract CreateMarketTest is TestHelper {
 		vm.startPrank(owner);
 
 		vm.expectRevert(Errors.InvalidOutcomeSlotCount.selector);
-		fpmmRouter.createMarket(
-			collateralToken,
-			0,
-			fee,
-			questionIDs[0],
-			invalidOutcomeSlotCount
-		);
+		fpmmRouter.createMarket(collateralToken, 0, fee, questionIDs[0], invalidOutcomeSlotCount);
 
 		vm.stopPrank();
 	}
 
 	function test_RevertIf_notInWithelist() public {
 		vm.expectRevert(Errors.NotWhitelisted.selector);
-		fpmmRouter.createMarket(
-			collateralToken,
-			0,
-			fee,
-			questionIDs[0],
-			outComeSlots
-		);
+		fpmmRouter.createMarket(collateralToken, 0, fee, questionIDs[0], outComeSlots);
 	}
 }

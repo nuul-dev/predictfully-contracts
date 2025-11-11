@@ -1,26 +1,24 @@
 // SPDX-License-IDentifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
-import {RouterBase} from "../RouterBase.sol";
-import {Errors} from "../interfaces/Errors.sol";
-import {Events} from "../interfaces/Events.sol";
+import {RouterStorage} from "src/libraries/Storages/RouterStorage.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
 
 library RewardsManagerLib {
 	function claimRewards(
-		RouterBase.Storage storage s,
+		RouterStorage.Storage storage s,
 		uint256 marketID,
 		uint256 outcomeIndex,
 		address user
 	) internal {
 		if (!s.markets[marketID].isClosed) revert Errors.MarketNotClosed();
-		if (s.markets[marketID].marketAddress == address(0))
+		if (s.markets[marketID].marketAddress == address(0)) {
 			revert Errors.ZeroAddress();
+		}
 
-		uint256[32] memory userBalance = s.vault.getUserMarketOutcomeTokens(
-			user,
-			marketID
-		);
+		uint256[32] memory userBalance = s.vault.getUserMarketOutcomeTokens(user, marketID);
 		if (userBalance[outcomeIndex] == 0) return;
 
 		s.vault.transferOutcomeTokens(
@@ -44,8 +42,7 @@ library RewardsManagerLib {
 			indexSets
 		);
 
-		uint256 collateralAmount = collateralToken.balanceOf(address(this)) -
-			balanceBefore;
+		uint256 collateralAmount = collateralToken.balanceOf(address(this)) - balanceBefore;
 
 		s.vault.increaseBalancesOnSell(
 			user,
@@ -56,11 +53,6 @@ library RewardsManagerLib {
 			outcomeIndex
 		);
 
-		emit Events.RewardsClaimed(
-			user,
-			marketID,
-			outcomeIndex,
-			collateralAmount
-		);
+		emit Events.RewardsClaimed(user, marketID, outcomeIndex, collateralAmount);
 	}
 }

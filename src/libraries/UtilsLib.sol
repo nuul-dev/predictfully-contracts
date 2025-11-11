@@ -1,53 +1,50 @@
 // SPDX-License-IDentifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
-import {
-	IFixedProductMarketMaker
-} from "../interfaces/external/IFixedProductMarketMaker.sol";
-import {RouterBase} from "../RouterBase.sol";
-import {Errors} from "../interfaces/Errors.sol";
+import {IFixedProductMarketMaker} from "../interfaces/external/IFixedProductMarketMaker.sol";
+import {RouterStorage} from "./Storages/RouterStorage.sol";
+import {IRouterErrors as Errors} from "../interfaces/Router/IRouterErrors.sol";
+import {Base} from "src/Base.sol";
 
 library UtilsLib {
-	function getFPMM(
-		RouterBase.Storage storage s,
-		uint256 marketID
-	) internal view returns (IFixedProductMarketMaker) {
-		address market = s.markets[marketID].marketAddress;
-		if (market == address(0)) revert Errors.MarketDoesNotExist();
-		return IFixedProductMarketMaker(market);
-	}
+    function getFPMM(RouterStorage.Storage storage s, uint256 marketID)
+        internal
+        view
+        returns (IFixedProductMarketMaker)
+    {
+        address market = s.markets[marketID].marketAddress;
+        if (market == address(0)) revert Errors.MarketDoesNotExist();
+        return IFixedProductMarketMaker(market);
+    }
 
-	function getOutcomePrices(
-		RouterBase.Storage storage s,
-		uint256 marketID
-	) internal view returns (uint256[] memory prices) {
-		address market = s.markets[marketID].marketAddress;
-		if (market == address(0)) revert Errors.MarketDoesNotExist();
+    function getOutcomePrices(RouterStorage.Storage storage s, uint256 marketID)
+        internal
+        view
+        returns (uint256[] memory prices)
+    {
+        address market = s.markets[marketID].marketAddress;
+        if (market == address(0)) revert Errors.MarketDoesNotExist();
 
-		uint256[] memory poolBalances = IFixedProductMarketMaker(market)
-			.getPoolBalances();
-		prices = new uint256[](poolBalances.length);
+        uint256[] memory poolBalances = IFixedProductMarketMaker(market).getPoolBalances();
+        prices = new uint256[](poolBalances.length);
 
-		uint totalLiquidity = 0;
-		for (uint i = 0; i < poolBalances.length; ++i) {
-			totalLiquidity += poolBalances[i];
-		}
+        uint256 totalLiquidity = 0;
+        for (uint256 i = 0; i < poolBalances.length; ++i) {
+            totalLiquidity += poolBalances[i];
+        }
 
-		for (uint i = 0; i < poolBalances.length; ++i) {
-			prices[i] =
-				((totalLiquidity - poolBalances[i]) * 1e18) /
-				totalLiquidity;
-		}
-	}
+        for (uint256 i = 0; i < poolBalances.length; ++i) {
+            prices[i] = ((totalLiquidity - poolBalances[i]) * 1e18) / totalLiquidity;
+        }
+    }
 
-	function calculateSharesBuyAmount(
-		RouterBase.Storage storage s,
-		uint256 marketID,
-		uint256 outcomeIndex,
-		uint256 amount
-	) internal view returns (uint256 returnAmount) {
-		if (amount == 0) revert Errors.ZeroAmount();
-		IFixedProductMarketMaker fpmm = getFPMM(s, marketID);
-		return fpmm.calcBuyAmount(amount, outcomeIndex);
-	}
+    function calculateSharesBuyAmount(
+        RouterStorage.Storage storage s,
+        uint256 marketID,
+        uint256 outcomeIndex,
+        uint256 amount
+    ) internal view notZeroAmount(amount) returns (uint256 returnAmount) {
+        IFixedProductMarketMaker fpmm = getFPMM(s, marketID);
+        return fpmm.calcBuyAmount(amount, outcomeIndex);
+    }
 }

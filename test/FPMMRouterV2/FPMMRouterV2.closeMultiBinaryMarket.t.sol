@@ -1,12 +1,12 @@
 // SPDX-License-IDentifier: UNLICENSED
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
-import {Errors} from "../../src/interfaces/Errors.sol";
-import {Structs} from "../../src/interfaces/Structs.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {ClosingMarketData} from "src/libraries/Storages/RouterStorage.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
+import {TestHelper} from "test/FpmmRouterV2/_TestHelper.sol";
 
 contract CloseMultiBinaryMarketTest is TestHelper {
 	function test_closeMultiBinaryMarket() public {
@@ -16,35 +16,17 @@ contract CloseMultiBinaryMarketTest is TestHelper {
 		_depositInVault(randomUser, fundingAmount);
 
 		vm.startPrank(owner);
-		Structs.ClosingMarketData[]
-			memory marketsToClose = new Structs.ClosingMarketData[](
-				marketIDs.length
-			);
+		Structs.ClosingMarketData[] memory marketsToClose = new Structs.ClosingMarketData[](marketIDs.length);
 		for (uint256 i = 0; i < marketIDs.length; i++) {
-			marketsToClose[i] = Structs.ClosingMarketData({
-				outcomeIndexToPayout: 0,
-				marketID: marketIDs[i]
-			});
+			marketsToClose[i] = Structs.ClosingMarketData({outcomeIndexToPayout: 0, marketID: marketIDs[i]});
 		}
 
-		fpmmRouter.buyOutcomeTokens(
-			marketIDs[0],
-			fundingAmount,
-			outcomeIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyOutcomeTokens(marketIDs[0], fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
 
 		fpmmRouter.closeMultiBinaryMarket(marketsToClose);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.buyOutcomeTokens(
-			marketIDs[0],
-			fundingAmount,
-			outcomeIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyOutcomeTokens(marketIDs[0], fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
 
 		vm.stopPrank();
 	}
@@ -56,12 +38,7 @@ contract CloseMultiBinaryMarketTest is TestHelper {
 
 		IERC20(collateralToken).approve(address(fpmmRouter), type(uint256).max);
 
-		marketIDs = fpmmRouter.createMultiBinaryMarket(
-			collateralToken,
-			fundingAmount / 2,
-			fee,
-			questionIDs
-		);
+		marketIDs = fpmmRouter.createMultiBinaryMarket(collateralToken, fundingAmount / 2, fee, questionIDs);
 
 		vm.stopPrank();
 	}

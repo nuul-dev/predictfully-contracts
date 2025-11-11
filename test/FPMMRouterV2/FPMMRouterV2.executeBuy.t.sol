@@ -1,11 +1,13 @@
 // SPDX-License-IDentifier: UNLICENSED
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
-import {Errors} from "../../src/interfaces/Errors.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 
 import {TestHelper} from "test/FPMMRouterV2/_TestHelper.sol";
 import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
-import {OwnableUpgradeable} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {
+	OwnableUpgradeable
+} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 import {console} from "forge-std/console.sol";
 
 contract ExecuteBuy is HarnessSetUp {
@@ -14,8 +16,10 @@ contract ExecuteBuy is HarnessSetUp {
 
 		_depositInVault(randomUser, fundingAmount);
 
-		uint256[32] memory userSharesBalanceBefore = vault
-			.getUserMarketOutcomeTokens(randomUser, marketID);
+		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketOutcomeTokens(
+			randomUser,
+			marketID
+		);
 
 		uint256 outcomeTokensBought = routerHarness.executeBuy(
 			marketID,
@@ -25,8 +29,10 @@ contract ExecuteBuy is HarnessSetUp {
 			randomUser
 		);
 
-		uint256[32] memory userSharesBalanceAfter = vault
-			.getUserMarketOutcomeTokens(randomUser, marketID);
+		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketOutcomeTokens(
+			randomUser,
+			marketID
+		);
 
 		assertEq(
 			userSharesBalanceAfter[outcomeIndex] - outcomeTokensBought,

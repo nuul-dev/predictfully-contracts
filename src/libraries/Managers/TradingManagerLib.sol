@@ -1,18 +1,16 @@
 // SPDX-License-IDentifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
-import {
-	IFixedProductMarketMaker
-} from "../interfaces/external/IFixedProductMarketMaker.sol";
-import {RouterBase} from "../RouterBase.sol";
-import {Errors} from "../interfaces/Errors.sol";
-import {Events} from "../interfaces/Events.sol";
-import {UtilsLib} from "./UtilsLib.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {RouterStorage} from "../Storages/RouterStorage.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
+import {UtilsLib} from "../UtilsLib.sol";
 
 library TradingManagerLib {
 	function buyOutcomeTokens(
-		RouterBase.Storage storage s,
+		RouterStorage.Storage storage s,
 		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
@@ -71,13 +69,7 @@ library TradingManagerLib {
 			seller
 		);
 
-		emit Events.TokensSold(
-			seller,
-			marketID,
-			outcomeIndex,
-			outcomeTokensSold,
-			returnAmount
-		);
+		emit Events.TokensSold(seller, marketID, outcomeIndex, outcomeTokensSold, returnAmount);
 		return outcomeTokensSold;
 	}
 
@@ -98,9 +90,7 @@ library TradingManagerLib {
 		for (uint256 i = 0; i < 50; i++) {
 			uint256 mid = (low + high) / 2;
 
-			try fpmm.calcSellAmount(mid, outcomeIndex) returns (
-				uint256 tokensRequired
-			) {
+			try fpmm.calcSellAmount(mid, outcomeIndex) returns (uint256 tokensRequired) {
 				if (tokensRequired <= outcomeTokensToSell) {
 					bestReturn = mid;
 					low = mid + 1;
@@ -123,10 +113,12 @@ library TradingManagerLib {
 		uint256 outcomeIndex
 	) private view {
 		if (outcomeTokensToSell == 0) revert Errors.ZeroAmount();
-		if (s.markets[marketID].marketAddress == address(0))
+		if (s.markets[marketID].marketAddress == address(0)) {
 			revert Errors.MarketDoesNotExist();
-		if (s.markets[marketID].positionIDs.length <= outcomeIndex)
+		}
+		if (s.markets[marketID].positionIDs.length <= outcomeIndex) {
 			revert Errors.InvalidOutcomeIndex();
+		}
 	}
 
 	function _validateBuyParams(
@@ -138,8 +130,9 @@ library TradingManagerLib {
 		if (investmentAmount == 0) revert Errors.ZeroAmount();
 		address market = s.markets[marketID].marketAddress;
 		if (market == address(0)) revert Errors.MarketDoesNotExist();
-		if (s.markets[marketID].positionIDs.length <= outcomeIndex)
+		if (s.markets[marketID].positionIDs.length <= outcomeIndex) {
 			revert Errors.InvalidOutcomeIndex();
+		}
 	}
 
 	function _executeBuy(
@@ -152,12 +145,10 @@ library TradingManagerLib {
 	) private returns (uint256 outcomeTokensBought) {
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(s, marketID);
 
-		outcomeTokensBought = fpmm.calcBuyAmount(
-			investmentAmount,
-			outcomeIndex
-		);
-		if (outcomeTokensBought < minOutcomeTokensToBuy)
+		outcomeTokensBought = fpmm.calcBuyAmount(investmentAmount, outcomeIndex);
+		if (outcomeTokensBought < minOutcomeTokensToBuy) {
 			revert Errors.SlippageTooHigh();
+		}
 
 		s.markets[marketID].users.push(buyer);
 
@@ -195,9 +186,7 @@ library TradingManagerLib {
 		address seller
 	) private returns (uint256 outcomeTokensSold) {
 		uint256[] memory positionIDs = s.markets[marketID].positionIDs;
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(
-			s.markets[marketID].marketAddress
-		);
+		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(s.markets[marketID].marketAddress);
 		address collateralToken = s.markets[marketID].collateralToken;
 
 		uint256 routerBalanceBefore = s.conditionalTokens.balanceOf(

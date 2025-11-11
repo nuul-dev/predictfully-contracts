@@ -1,12 +1,10 @@
 // SPDX-License-IDentifier: UNLICENSED
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.27;
 
-import {TestHelper} from "../../test/FpmmRouterV2/_TestHelper.sol";
+import {TestHelper} from "test/FpmmRouterV2/_TestHelper.sol";
 
-import {Errors} from "../../src/interfaces/Errors.sol";
-import {
-	IFixedProductMarketMaker
-} from "../../src/interfaces/external/IFixedProductMarketMaker.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
 contract ClaimRewardsTest is TestHelper {
 	function test_claimRewards() public {
@@ -26,11 +24,7 @@ contract ClaimRewardsTest is TestHelper {
 
 		vm.mockCall(
 			conditionalTokens,
-			abi.encodeWithSignature(
-				"balanceOf(address,uint256)",
-				randomUser,
-				uint256(0)
-			),
+			abi.encodeWithSignature("balanceOf(address,uint256)", randomUser, uint256(0)),
 			abi.encode(tokensBought)
 		);
 

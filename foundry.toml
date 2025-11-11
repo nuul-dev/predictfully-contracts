@@ -13,7 +13,8 @@ via_ir = true
 remappings = [
     "forge-std/=lib/forge-std/src/",
     "@openzeppelin/=lib/openzeppelin-contracts/",
-    "@openzeppelin-contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/"
+    "@openzeppelin-contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
+    "helpers/=lib/helpers/",
 ]
 
 fs_permissions = [
@@ -21,4 +22,6 @@ fs_permissions = [
     { access = "none", path = ".env"} # TODO: check if it overrides previous rule
 ]
 
-# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
+
+[fmt]
+line_length = 100
