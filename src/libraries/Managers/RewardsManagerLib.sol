@@ -5,8 +5,10 @@ import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
-import {MarketsStorage} from "src/libraries/Storages/MarketsStorage.sol";
+import {MarketsStorage, Market} from "src/libraries/Storages/MarketsStorage.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {IVault} from "src/interfaces/Vault/IVault.sol";
+import {Base} from "src/Base.sol";
 
 library RewardsManagerLib {
 	function claimRewards(
@@ -23,7 +25,7 @@ library RewardsManagerLib {
 
 		if (!market.isClosed) revert Errors.MarketNotClosed();
 		if (market.marketAddress == address(0)) {
-			revert Errors.ZeroAddress();
+			revert Base.ZeroAddress();
 		}
 
 		uint256[32] memory userBalance = vault.getUserMarketOutcomeTokens(user, marketID);
@@ -37,7 +39,7 @@ library RewardsManagerLib {
 		IERC20 collateralToken = IERC20(market.collateralToken);
 		uint256 balanceBefore = collateralToken.balanceOf(address(this));
 
-		collateralToken.approve(vault, type(uint256).max);
+		collateralToken.approve(address(vault), type(uint256).max);
 
 		conditionalTokens.redeemPositions(collateralToken, bytes32(0), s.markets[marketID].conditionIDs[0], indexSets);
 

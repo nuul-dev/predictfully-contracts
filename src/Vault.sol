@@ -11,8 +11,10 @@ import {IWhitelist} from "helpers/src/interfaces/IWhitelist.sol";
 /* ====== INTERFACES IMPORTS ====== */
 import {IWAVAX} from "src/interfaces/external/IWAVAX.sol";
 import {IVault} from "src/interfaces/Vault/IVault.sol";
+import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IERC1155} from "@openzeppelin/contracts/interfaces/IERC1155.sol";
 
 /* ====== LIBRARIES IMPORTS ====== */
 import {VaultStorage, UserData} from "src/libraries/Storages/VaultStorage.sol";
@@ -22,6 +24,7 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable, Base {
 	using SafeERC20 for IERC20;
 
 	/* ======== MODIFIERS ======== */
+	// TODO: remove this into BASE.SOL
 	modifier notInsufficientAmount(uint256 actualAmount, uint256 minExpectedAmount) {
 		if (actualAmount < minExpectedAmount) {
 			revert InsufficientAmount(actualAmount, minExpectedAmount);
@@ -35,17 +38,17 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable, Base {
 	}
 
 	/* ======== CONSTRUCTOR AND INIT ======== */
-	constructor() Base {}
+	constructor() {}
 
-	function initialize(address initialOwner) public notZeroAddress(initialOwner) initializer {
+	function initialize(address initialOwner) public override notZeroAddress(initialOwner) initializer {
 		__Ownable_init(initialOwner);
 		__UUPSUpgradeable_init();
 
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		IAddressesProvider addressesProvider = _getAddressesProvider();
-		IConditionalTokens conditionalTokens = addressesProvider.getConditionalTokens();
+		IConditionalTokens conditionalTokens = IConditionalTokens(addressesProvider.getConditionalTokens());
 
-		address router = addressesProvider.router;
+		address router = addressesProvider.getFpmmRouter();
 
 		conditionalTokens.setApprovalForAll(router, true);
 	}
@@ -219,7 +222,7 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable, Base {
 		uint256 outcomeTokensAmount
 	) external notZeroAmount(outcomeTokensAmount) whenNotPaused onlyWhitelisted {
 		IAddressesProvider addressesProvider = _getAddressesProvider();
-		IConditionalTokens conditionalTokens = addressesProvider.getConditionalTokens();
+		IConditionalTokens conditionalTokens = IConditionalTokens(addressesProvider.getConditionalTokens());
 
 		conditionalTokens.safeTransferFrom(address(this), to, positionID, outcomeTokensAmount, "");
 	}
@@ -232,7 +235,7 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable, Base {
 		UserData storage userData = vs.usersData[user];
 
 		IAddressesProvider addressesProvider = _getAddressesProvider();
-		IConditionalTokens points = addressesProvider.getPointsAddress();
+		address points = addressesProvider.getPointsAddress();
 
 		userData.balances[points] += amount;
 
@@ -247,7 +250,7 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable, Base {
 		UserData storage userData = vs.usersData[user];
 
 		IAddressesProvider addressesProvider = _getAddressesProvider();
-		IConditionalTokens points = addressesProvider.getPointsAddress();
+		address points = addressesProvider.getPointsAddress();
 
 		require(balanceOf(user, points) > amount, InsufficientAmount(balanceOf(user, points), amount));
 

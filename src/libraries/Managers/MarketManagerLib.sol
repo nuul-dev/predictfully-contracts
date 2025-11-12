@@ -5,7 +5,7 @@ import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 import {IFixedProductMarketMakerFactory} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
-import {MarketsStorage, Market, ClosingMarketData} from "src/libraries/Storages/MarketsStorage.sol";
+import {MarketsStorage, Market, ClosingMarketData} from "src/libraries/storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
 import {LiquidityManagerLib} from "./LiquidityManagerLib.sol";
@@ -45,7 +45,7 @@ library MarketManagerLib {
 		if (!isMultiBinary) emit Events.MarketCreated(marketIDs, marketAddresses, marketType, outcomeSlotCount, data);
 
 		if (collateralAmount > 0) {
-			LiquidityManagerLib._addInitialLiquidity(s, marketID, collateralAmount, outcomeSlotCount, collateralToken);
+			LiquidityManagerLib._addInitialLiquidity(marketID, collateralAmount, outcomeSlotCount, collateralToken);
 		}
 	}
 
@@ -72,7 +72,7 @@ library MarketManagerLib {
 		address[] memory users = s.markets[marketID].users;
 		for (uint256 i = 0; i < users.length; i++) {
 			address user = users[i];
-			RewardsManagerLib.claimRewards(s, marketID, outcomeIndex, user);
+			RewardsManagerLib.claimRewards(provider, marketID, outcomeIndex, user);
 		}
 
 		emit Events.MarketClosed(marketID, outcomeIndex);
@@ -110,7 +110,7 @@ library MarketManagerLib {
 		emit Events.MarketCreated(marketIDs, marketAddresses, "multi-binary", 2, data);
 	}
 
-	function closeMultiBinaryMarket(IAddressesProvider provider, ClosingMarketData[] memory marketsToClose) internal {
+	function closeMultiBinaryMarket(IAddressesProvider provider, ClosingMarketData[] calldata marketsToClose) internal {
 		for (uint256 i = 0; i < marketsToClose.length; i++) {
 			closeMarket(provider, marketsToClose[i].outcomeIndexToPayout, marketsToClose[i].marketID);
 		}

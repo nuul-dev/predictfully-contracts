@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-interface AddressesProviderEvents {
+interface IAddressesProviderEvents {
 	event WhitelistSet(address oldWhitelist, address newWhitelist);
 	event VaultSet(address oldVault, address newVault);
 	event FpmmRouterSet(address oldFpmmRouter, address newFpmmRouter);

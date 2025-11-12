@@ -5,6 +5,8 @@ import {IWhitelist} from "helpers/src/interfaces/IWhitelist.sol";
 import {IVault} from "src/interfaces/Vault/IVault.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 import {IFixedProductMarketMakerFactory} from "./interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
+import {Initializable} from "@openzeppelin-contracts-upgradeable/proxy/utils/Initializable.sol";
 
 library BaseStorage {
 	struct Storage {
@@ -20,26 +22,33 @@ library BaseStorage {
 	}
 }
 
-abstract contract Base {
+abstract contract Base is Initializable {
 	error ZeroAddress();
 	error ZeroAmount();
 	error NotWhitelisted();
-	error InsufficientBalance();
+	error InsufficientBalance(); //TODO: RENAME TOInsufficientAmount and write an modifier
 	error TransferFailed();
 
 	modifier onlyWhitelisted() {
-		if (!s.whitelist.isWhitelisted(msg.sender)) revert NotWhitelisted();
+		IAddressesProvider provider = _getAddressesProvider();
+		IWhitelist whitelist = IWhitelist(provider.getWhitelist());
+
+		require((whitelist.isWhitelisted(msg.sender)), NotWhitelisted());
 		_;
 	}
 
 	modifier notZeroAddress(address _address) {
-		if (_address == address(0)) revert ZeroAddress();
+		require((_address != address(0)), ZeroAddress());
 		_;
 	}
 
 	modifier notZeroAmount(uint256 amount) {
 		if (amount == 0) revert ZeroAmount();
 		_;
+	}
+
+	constructor() {
+		_disableInitializers();
 	}
 
 	function _getAddressesProvider() internal view returns (IAddressesProvider) {
@@ -49,9 +58,5 @@ abstract contract Base {
 	function _setAddressesProvider(address _addressesProvider) internal {
 		if (_addressesProvider == address(0)) revert ZeroAddress();
 		BaseStorage.getBaseStorage().addressesProvider = _addressesProvider;
-	}
-
-	constructor() {
-		_disableInitializers();
 	}
 }

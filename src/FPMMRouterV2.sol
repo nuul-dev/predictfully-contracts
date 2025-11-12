@@ -13,7 +13,7 @@ import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
 import {ERC1155ReceiverSupporter} from "helpers/src/ERC1155ReceiverSupporter.sol";
 import {MarketsStorage as ms, ClosingMarketData, Market} from "src/libraries/storages/MarketsStorage.sol";
 
-import {MarketManagerLib} from "src/libraries/Managers/MarketManagerLib.sol";
+import {MarketManagerLib} from "src/libraries/managers/MarketManagerLib.sol";
 import {LiquidityManagerLib} from "src/libraries/Managers/LiquidityManagerLib.sol";
 import {TradingManagerLib} from "src/libraries/Managers/TradingManagerLib.sol";
 import {RewardsManagerLib} from "src/libraries/Managers/RewardsManagerLib.sol";
@@ -25,7 +25,7 @@ import {Base} from "src/Base.sol";
  * @title FPMMRouterV2
  */
 contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter, Base {
-	constructor() Base() {}
+	constructor() {}
 
 	function initialize(address owner, address addressesProvider) public initializer {
 		super.initialize(owner);
@@ -43,11 +43,11 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter, Base {
 	}
 
 	function removeLiquidity(uint256 marketID, uint256 sharesToBurn) external notZeroAmount(sharesToBurn) {
-		LiquidityManagerLib.removeLiquidity(_getAddressesProvider(), marketID, sharesToBurn);
+		LiquidityManagerLib.removeLiquidity(marketID, sharesToBurn);
 	}
 
 	function withdrawMarketFees(uint256 marketID) external onlyOwner returns (uint256 feeAmount) {
-		return LiquidityManagerLib.withdrawMarketFees(_getAddressesProvider(), marketID);
+		return LiquidityManagerLib.withdrawMarketFees(marketID);
 	}
 
 	// TODO: Add modifier to check if market is active in LIB
@@ -129,7 +129,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter, Base {
 			);
 	}
 
-	function closeMultiBinaryMarket(ClosingMarketData[] memory marketsToClose) external onlyWhitelisted {
+	function closeMultiBinaryMarket(ClosingMarketData[] calldata marketsToClose) external onlyWhitelisted {
 		MarketManagerLib.closeMultiBinaryMarket(_getAddressesProvider(), marketsToClose);
 	}
 	function claimMarketRewards(uint256 marketID, uint256 outcomeIndex, address user) external notZeroAddress(user) {
@@ -172,5 +172,5 @@ contract FPMMRouterV2 is IFPMMRouterV2, ERC1155ReceiverSupporter, Base {
 		return TradingManagerLib.calcReturnAmountForTokens(marketID, outcomeTokensToSell, outcomeIndex);
 	}
 
-	function _authorizeUpgrade(address newImplementation) internal override(ERC1155ReceiverSupporter) onlyOwner {}
+	// function _authorizeUpgrade(address newImplementation) internal override(ERC1155ReceiverSupporter) onlyOwner {}
 }

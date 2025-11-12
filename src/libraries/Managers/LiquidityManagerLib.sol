@@ -6,6 +6,7 @@ import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMar
 import {MarketsStorage} from "src/libraries/Storages/MarketsStorage.sol";
 
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {Base} from "src/Base.sol";
 import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
 
@@ -18,9 +19,10 @@ library LiquidityManagerLib {
 		uint256[] memory distributionHint,
 		address collateralToken
 	) internal returns (uint256 sharesMinted) {
-		MarketsStorage storage s = MarketsStorage.getMarketsStorage();
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
-		require((fundingAmount > 0), Errors.ZeroAmount());
+		require((fundingAmount > 0), Base.ZeroAmount());
 		require((distributionHint.length > 2), Errors.InvalidDistributionHintLength());
 
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
@@ -42,14 +44,14 @@ library LiquidityManagerLib {
 	}
 
 	function removeLiquidity(uint256 marketID, uint256 sharesToBurn) internal {
-		require((sharesToBurn > 0), Errors.ZeroAmount());
+		require((sharesToBurn > 0), Base.ZeroAmount());
 
-		MarketsStorage storage s = MarketsStorage.getMarketsStorage();
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		address market = s.markets[marketID].marketAddress;
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 		address collateralToken = s.markets[marketID].collateralToken;
 
-		require((fpmm.balanceOf(msg.sender) >= sharesToBurn), Errors.InsufficientBalance());
+		require((fpmm.balanceOf(msg.sender) >= sharesToBurn), Base.InsufficientBalance());
 
 		fpmm.transferFrom(msg.sender, address(this), sharesToBurn);
 
@@ -60,13 +62,12 @@ library LiquidityManagerLib {
 		uint256 collateralAfter = IERC20(collateralToken).balanceOf(address(this));
 		uint256 collateralReceived = collateralAfter - collateralBefore;
 
-		require((IERC20(collateralToken).transfer(msg.sender, collateralReceived)), Errors.TransferFailed();
+		require((IERC20(collateralToken).transfer(msg.sender, collateralReceived)), Base.TransferFailed());
 
 		emit Events.LiquidityRemoved(marketID, sharesToBurn);
 	}
 
 	function _addInitialLiquidity(
-		RouterBase.Storage storage s,
 		uint256 marketID,
 		uint256 collateralAmount,
 		uint256 outcomeSlotCount,
@@ -77,11 +78,11 @@ library LiquidityManagerLib {
 		for (uint256 i = 0; i < outcomeSlotCount; i++) {
 			distributionHint[i] = equalShare;
 		}
-		addLiquidity(s, marketID, collateralAmount, distributionHint, collateralToken);
+		addLiquidity(marketID, collateralAmount, distributionHint, collateralToken);
 	}
 
-	function withdrawMarketFees(RouterBase.Storage storage s, uint256 marketID) internal returns (uint256 feeAmount) {
-		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(s, marketID);
+	function withdrawMarketFees(uint256 marketID) internal returns (uint256 feeAmount) {
+		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
 
 		feeAmount = fpmm.feesWithdrawableBy(msg.sender);
 
