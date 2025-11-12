@@ -3,26 +3,30 @@ pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
-import {RouterStorage} from "../Storages/RouterStorage.sol";
+import {MarketsStorage} from "../Storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
+import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {IVault} from "src/interfaces/Vault/IVault.sol";
 import {UtilsLib} from "../UtilsLib.sol";
 
 library TradingManagerLib {
 	function buyOutcomeTokens(
-		RouterStorage.Storage storage s,
+		IAddressesProvider provider,
 		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
 		uint256 minOutcomeTokensToBuy,
 		address buyer
 	) internal returns (uint256 outcomeTokensBought) {
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		if (s.markets[marketID].isClosed) revert Errors.MarketAlreadyClosed();
 
-		_validateBuyParams(s, marketID, investmentAmount, outcomeIndex);
+		_validateBuyParams(marketID, investmentAmount, outcomeIndex);
 
 		outcomeTokensBought = _executeBuy(
-			s,
+			provider,
 			marketID,
 			investmentAmount,
 			outcomeIndex,
@@ -30,58 +34,40 @@ library TradingManagerLib {
 			buyer
 		);
 
-		emit Events.TokensBought(
-			buyer,
-			marketID,
-			outcomeIndex,
-			investmentAmount,
-			outcomeTokensBought
-		);
+		emit Events.TokensBought(buyer, marketID, outcomeIndex, investmentAmount, outcomeTokensBought);
 		return outcomeTokensBought;
 	}
 
 	function sellOutcomeTokens(
-		RouterBase.Storage storage s,
+		IAddressesProvider provider,
 		uint256 marketID,
 		uint256 outcomeTokensToSell,
 		uint256 outcomeIndex,
 		uint256 minReturnAmount,
 		address seller
 	) internal returns (uint256 outcomeTokensSold) {
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		if (s.markets[marketID].isClosed) revert Errors.MarketAlreadyClosed();
 
-		_validateSellParams(s, marketID, outcomeTokensToSell, outcomeIndex);
+		_validateSellParams(marketID, outcomeTokensToSell, outcomeIndex);
 
-		uint256 returnAmount = calcReturnAmountForTokens(
-			s,
-			marketID,
-			outcomeTokensToSell,
-			outcomeIndex
-		);
+		uint256 returnAmount = calcReturnAmountForTokens(marketID, outcomeTokensToSell, outcomeIndex);
 		if (returnAmount < minReturnAmount) revert Errors.SlippageTooHigh();
 
-		outcomeTokensSold = _executeSell(
-			s,
-			marketID,
-			outcomeTokensToSell,
-			outcomeIndex,
-			returnAmount,
-			seller
-		);
+		outcomeTokensSold = _executeSell(provider, marketID, outcomeTokensToSell, outcomeIndex, returnAmount, seller);
 
 		emit Events.TokensSold(seller, marketID, outcomeIndex, outcomeTokensSold, returnAmount);
 		return outcomeTokensSold;
 	}
 
 	function calcReturnAmountForTokens(
-		RouterBase.Storage storage s,
 		uint256 marketID,
 		uint256 outcomeTokensToSell,
 		uint256 outcomeIndex
 	) internal view returns (uint256 returnAmount) {
 		if (outcomeTokensToSell == 0) revert Errors.ZeroAmount();
 
-		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(s, marketID);
+		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
 
 		uint256 low = 1;
 		uint256 high = outcomeTokensToSell * 2;
@@ -106,12 +92,9 @@ library TradingManagerLib {
 		return bestReturn;
 	}
 
-	function _validateSellParams(
-		RouterBase.Storage storage s,
-		uint256 marketID,
-		uint256 outcomeTokensToSell,
-		uint256 outcomeIndex
-	) private view {
+	function _validateSellParams(uint256 marketID, uint256 outcomeTokensToSell, uint256 outcomeIndex) private view {
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+
 		if (outcomeTokensToSell == 0) revert Errors.ZeroAmount();
 		if (s.markets[marketID].marketAddress == address(0)) {
 			revert Errors.MarketDoesNotExist();
@@ -121,14 +104,12 @@ library TradingManagerLib {
 		}
 	}
 
-	function _validateBuyParams(
-		RouterBase.Storage storage s,
-		uint256 marketID,
-		uint256 investmentAmount,
-		uint256 outcomeIndex
-	) private view {
+	function _validateBuyParams(uint256 marketID, uint256 investmentAmount, uint256 outcomeIndex) private view {
 		if (investmentAmount == 0) revert Errors.ZeroAmount();
+
+		MarketsStorage.Storage s = MarketsStorage.getMarketsStorage();
 		address market = s.markets[marketID].marketAddress;
+
 		if (market == address(0)) revert Errors.MarketDoesNotExist();
 		if (s.markets[marketID].positionIDs.length <= outcomeIndex) {
 			revert Errors.InvalidOutcomeIndex();
@@ -136,14 +117,16 @@ library TradingManagerLib {
 	}
 
 	function _executeBuy(
-		RouterBase.Storage storage s,
+		IAddressesProvider provider,
 		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
 		uint256 minOutcomeTokensToBuy,
 		address buyer
 	) private returns (uint256 outcomeTokensBought) {
-		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(s, marketID);
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
+		IVault vault = IVault(provider.getVault());
 
 		outcomeTokensBought = fpmm.calcBuyAmount(investmentAmount, outcomeIndex);
 		if (outcomeTokensBought < minOutcomeTokensToBuy) {
@@ -153,12 +136,12 @@ library TradingManagerLib {
 		s.markets[marketID].users.push(buyer);
 
 		IERC20 collateralToken = fpmm.collateralToken();
-		collateralToken.approve(address(s.vault), investmentAmount);
+		collateralToken.approve(address(vault), investmentAmount);
 
-		s.vault.decreaseBalancesOnBuy(
+		vault.decreaseBalancesOnBuy(
 			buyer,
 			address(this),
-			s.markets[marketID].collateralToken,
+			collateralToken,
 			investmentAmount,
 			outcomeTokensBought,
 			marketID,
@@ -178,46 +161,34 @@ library TradingManagerLib {
 	}
 
 	function _executeSell(
-		RouterBase.Storage storage s,
+		IAddressesProvider provider,
 		uint256 marketID,
 		uint256 outcomeTokensToSell,
 		uint256 outcomeIndex,
 		uint256 returnAmount,
 		address seller
 	) private returns (uint256 outcomeTokensSold) {
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
+		IVault vault = IVault(provider.getVault());
 		uint256[] memory positionIDs = s.markets[marketID].positionIDs;
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(s.markets[marketID].marketAddress);
 		address collateralToken = s.markets[marketID].collateralToken;
+		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
 
-		uint256 routerBalanceBefore = s.conditionalTokens.balanceOf(
-			address(this),
-			positionIDs[outcomeIndex]
-		);
+		uint256 routerBalanceBefore = conditionalTokens.balanceOf(address(this), positionIDs[outcomeIndex]);
 
-		s.vault.transferOutcomeTokens(
-			address(this),
-			positionIDs[outcomeIndex],
-			outcomeTokensToSell
-		);
+		vault.transferOutcomeTokens(address(this), positionIDs[outcomeIndex], outcomeTokensToSell);
 
-		uint256 routerBalanceAfter = s.conditionalTokens.balanceOf(
-			address(this),
-			positionIDs[outcomeIndex]
-		);
+		uint256 routerBalanceAfter = conditionalTokens.balanceOf(address(this), positionIDs[outcomeIndex]);
 
 		fpmm.sell(returnAmount, outcomeIndex, outcomeTokensToSell);
 
-		uint256 routerBalanceFinal = s.conditionalTokens.balanceOf(
-			address(this),
-			positionIDs[outcomeIndex]
-		);
+		uint256 routerBalanceFinal = conditionalTokens.balanceOf(address(this), positionIDs[outcomeIndex]);
 
-		outcomeTokensSold = routerBalanceAfter >= routerBalanceFinal
-			? routerBalanceAfter - routerBalanceFinal
-			: 0;
+		outcomeTokensSold = routerBalanceAfter >= routerBalanceFinal ? routerBalanceAfter - routerBalanceFinal : 0;
 
 		if (routerBalanceFinal > routerBalanceBefore) {
-			s.conditionalTokens.safeTransferFrom(
+			conditionalTokens.safeTransferFrom(
 				address(this),
 				address(s.vault),
 				positionIDs[outcomeIndex],
@@ -227,13 +198,6 @@ library TradingManagerLib {
 		}
 
 		IERC20(collateralToken).approve(address(s.vault), returnAmount);
-		s.vault.increaseBalancesOnSell(
-			seller,
-			s.markets[marketID].collateralToken,
-			returnAmount,
-			outcomeTokensSold,
-			marketID,
-			outcomeIndex
-		);
+		vault.increaseBalancesOnSell(seller, collateralToken, returnAmount, outcomeTokensSold, marketID, outcomeIndex);
 	}
 }
