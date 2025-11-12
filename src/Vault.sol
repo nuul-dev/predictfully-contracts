@@ -47,7 +47,6 @@ contract Vault is IVault, Base {
 		__ReentrancyGuard_init();
 		__Pausable_init();
 
-		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		_setAddressesProvider(_addressesProvider);
 		IAddressesProvider addressesProvider = IAddressesProvider(_addressesProvider);
 		IConditionalTokens conditionalTokens = IConditionalTokens(
