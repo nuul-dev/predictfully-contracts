@@ -13,6 +13,7 @@ contract AddressesProvider is Base, IAddressesProvider, IAddressesProviderEvents
 	address public conditionalTokens;
 	address public factory;
 	address public pointsAddress;
+	address public wAvax;
 
 	function setWhitelist(address _whitelist) external onlyWhitelisted notZeroAddress(_whitelist) {
 		address oldWhitelist = whitelist;
@@ -58,6 +59,12 @@ contract AddressesProvider is Base, IAddressesProvider, IAddressesProviderEvents
 		emit PointsAddressSet(oldPointsAddress, _pointsAddress);
 	}
 
+	function setwAvaxAddress(address _wAvaxAddress) external onlyWhitelisted notZeroAddress(_wAvaxAddress) {
+		address oldwAvax = _wAvaxAddress;
+		wAvax = _wAvaxAddress;
+		emit wAvaxAddressSet(oldwAvax, _wAvaxAddress);
+	}
+
 	function getWhitelist() external view returns (address) {
 		return whitelist;
 	}
@@ -84,5 +91,9 @@ contract AddressesProvider is Base, IAddressesProvider, IAddressesProviderEvents
 
 	function getPointsAddress() external view returns (address) {
 		return pointsAddress;
+	}
+
+	function getwAvaxAddress() external view returns (address) {
+		return wAvax;
 	}
 }
