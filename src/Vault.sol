@@ -16,39 +16,16 @@ import {IERC1155} from "@openzeppelin/contracts/interfaces/IERC1155.sol";
 
 /* ====== LIBRARIES IMPORTS ====== */
 import {VaultStorage, UserData} from "src/libraries/Storages/VaultStorage.sol";
+import {Base} from "src/Base.sol";
 
-contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
+contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable, Base {
 	using SafeERC20 for IERC20;
 
-	/* ======== STATES ======== */
-	IERC1155 public immutable CONDITIONAL_TOKENS;
-	IWhitelist public immutable WHITELIST;
-
-	address public immutable WAVAX;
-	address public immutable POINTS;
-
 	/* ======== MODIFIERS ======== */
-	modifier notZeroAmount(uint256 amount) {
-		if (amount == 0) revert ZeroAmount();
-		_;
-	}
-
 	modifier notInsufficientAmount(uint256 actualAmount, uint256 minExpectedAmount) {
 		if (actualAmount < minExpectedAmount) {
 			revert InsufficientAmount(actualAmount, minExpectedAmount);
 		}
-		_;
-	}
-
-	modifier onlyWhitelisted() {
-		if (!WHITELIST.isWhitelisted(msg.sender)) {
-			revert IWhitelist.NotWhitelisted();
-		}
-		_;
-	}
-
-	modifier notZeroAddress(address _address) {
-		if (_address == address(0)) revert ZeroAddress();
 		_;
 	}
 
@@ -58,25 +35,19 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 	}
 
 	/* ======== CONSTRUCTOR AND INIT ======== */
-	constructor(address _whitelist, address _conditionalTokens, address _points, address _wAvax) {
-		WHITELIST = IWhitelist(_whitelist);
-		CONDITIONAL_TOKENS = IERC1155(_conditionalTokens);
+	constructor() Base {}
 
-		POINTS = _points;
-		WAVAX = _wAvax;
-
-		_disableInitializers();
-	}
-
-	function initialize(address initialOwner, address _router) public notZeroAddress(initialOwner) initializer {
+	function initialize(address initialOwner) public notZeroAddress(initialOwner) initializer {
 		__Ownable_init(initialOwner);
 		__UUPSUpgradeable_init();
 
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
+		IAddressesProvider addressesProvider = _getAddressesProvider();
+		IConditionalTokens conditionalTokens = addressesProvider.getConditionalTokens();
 
-		vs.router = _router;
+		address router = addressesProvider.router;
 
-		CONDITIONAL_TOKENS.setApprovalForAll(vs.router, true);
+		conditionalTokens.setApprovalForAll(router, true);
 	}
 
 	/* ======== EXTERNAL/PUBLIC ======== */
@@ -120,18 +91,21 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 		emit Withdrawn(msg.sender, tokenAddress, amount);
 	}
 
-	function withdrawNative(
-		uint256 amount
-	) external notZeroAmount(amount) notInsufficientAmount(balanceOf(msg.sender, WAVAX), amount) whenNotPaused {
+	function withdrawNative(uint256 amount) external notZeroAmount(amount) whenNotPaused {
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[msg.sender];
 
-		userData.balances[WAVAX] -= amount;
+		IAddressesProvider addressesProvider = _getAddressesProvider();
+		address wAvax = addressesProvider.getwAvaxAddress();
 
-		IWAVAX(WAVAX).withdraw(amount);
+		require(balanceOf(msg.sender, wAvax) > amount, InsufficientAmount(balanceOf(msg.sender, wAvax), amount));
+
+		userData.balances[wAvax] -= amount;
+
+		IWAVAX(wAvax).withdraw(amount);
 
 		(bool success, ) = msg.sender.call{value: amount}("");
-		if (!success) revert TransferFailed();
+		require(success, TransferFailed());
 
 		emit Withdrawn(msg.sender, address(0), amount);
 	}
@@ -198,9 +172,10 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 		UserData storage userData = vs.usersData[user];
 		uint256[32] storage userOutcomeTokens = userData.outcomeTokens[marketID];
 
-		if (userOutcomeTokens[outcomeTokenIndex] < outcomeTokensAmount) {
-			revert InsufficientAmount(userOutcomeTokens[outcomeTokenIndex], outcomeTokensAmount);
-		}
+		require(
+			userOutcomeTokens[outcomeTokenIndex] > outcomeTokensAmount,
+			InsufficientAmount(userOutcomeTokens[outcomeTokenIndex], outcomeTokensAmount)
+		);
 
 		userData.balances[tokenAddress] += tokensAmount;
 
@@ -243,7 +218,10 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 		uint256 positionID,
 		uint256 outcomeTokensAmount
 	) external notZeroAmount(outcomeTokensAmount) whenNotPaused onlyWhitelisted {
-		CONDITIONAL_TOKENS.safeTransferFrom(address(this), to, positionID, outcomeTokensAmount, "");
+		IAddressesProvider addressesProvider = _getAddressesProvider();
+		IConditionalTokens conditionalTokens = addressesProvider.getConditionalTokens();
+
+		conditionalTokens.safeTransferFrom(address(this), to, positionID, outcomeTokensAmount, "");
 	}
 
 	function increaseUserPointsBalance(
@@ -253,7 +231,10 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[user];
 
-		userData.balances[POINTS] += amount;
+		IAddressesProvider addressesProvider = _getAddressesProvider();
+		IConditionalTokens points = addressesProvider.getPointsAddress();
+
+		userData.balances[points] += amount;
 
 		emit UserBalanceIncreased(msg.sender, user, amount);
 	}
@@ -261,18 +242,16 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 	function decreaseUserPointsBalance(
 		address user,
 		uint256 amount
-	)
-		external
-		notZeroAddress(user)
-		notZeroAmount(amount)
-		notInsufficientAmount(balanceOf(user, POINTS), amount)
-		whenNotPaused
-		onlyWhitelisted
-	{
+	) external notZeroAddress(user) notZeroAmount(amount) whenNotPaused onlyWhitelisted {
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[user];
 
-		userData.balances[POINTS] -= amount;
+		IAddressesProvider addressesProvider = _getAddressesProvider();
+		IConditionalTokens points = addressesProvider.getPointsAddress();
+
+		require(balanceOf(user, points) > amount, InsufficientAmount(balanceOf(user, points), amount));
+
+		userData.balances[points] -= amount;
 
 		emit UserBalanceDecreased(msg.sender, user, amount);
 	}
@@ -304,16 +283,6 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 		return removedToken;
 	}
 
-	function setRouterAddress(address _router) external onlyOwner notZeroAddress(_router) {
-		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
-
-		address oldRouter = vs.router;
-
-		vs.router = _router;
-
-		emit RouterUpdated(msg.sender, oldRouter, _router);
-	}
-
 	function pause() external onlyOwner {
 		_pause();
 	}
@@ -331,10 +300,6 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 		UserData storage userData = vs.usersData[user];
 
 		amount = userData.balances[tokenAddress];
-	}
-
-	function getRouterAddress() public view returns (address) {
-		return VaultStorage.getVaultStorage().router;
 	}
 
 	function getUserMarketOutcomeTokens(
@@ -362,15 +327,18 @@ contract Vault is IVault, ERC1155ReceiverSupporter, PausableUpgradeable {
 	}
 
 	receive() external payable whenNotPaused {
-		if (msg.sender == WAVAX) return;
+		IAddressesProvider addressesProvider = _getAddressesProvider();
+		address wAvax = addressesProvider.getwAvaxAddress();
+
+		if (msg.sender == wAvax) return;
 
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[msg.sender];
 
-		userData.balances[WAVAX] += msg.value;
-		IWAVAX(WAVAX).deposit{value: msg.value}();
+		userData.balances[wAvax] += msg.value;
+		IWAVAX(wAvax).deposit{value: msg.value}();
 
-		emit Deposited(msg.sender, WAVAX, msg.value);
+		emit Deposited(msg.sender, wAvax, msg.value);
 	}
 
 	function _authorizeUpgrade(address newImplementation) internal override(ERC1155ReceiverSupporter) onlyOwner {}

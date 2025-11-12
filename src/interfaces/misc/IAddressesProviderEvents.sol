@@ -9,4 +9,5 @@ interface AddressesProviderEvents {
 	event ConditionalTokensSet(address oldConditionalTokens, address newConditionalTokens);
 	event FactorySet(address oldFactory, address newFactory);
 	event PointsAddressSet(address oldPointsAddress, address newPointsAddress);
+	event wAvaxAddressSet(address oldwAvax, address newwAvax);
 }

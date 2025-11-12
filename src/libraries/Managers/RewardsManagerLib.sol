@@ -9,12 +9,17 @@ import {MarketsStorage} from "src/libraries/Storages/MarketsStorage.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 
 library RewardsManagerLib {
-	function claimMarketRewards(Iprovider provider, uint256 marketID, uint256 outcomeIndex, address user) public {
+	function claimRewards(
+		IAddressesProvider addressesProvider,
+		uint256 marketID,
+		uint256 outcomeIndex,
+		address user
+	) public {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		Market storage market = s.markets[marketID];
 
-		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
-		IVault vault = IVault(provider.getVault());
+		IConditionalTokens conditionalTokens = IConditionalTokens(addressesProvider.getConditionalTokens());
+		IVault vault = IVault(addressesProvider.getVault());
 
 		if (!market.isClosed) revert Errors.MarketNotClosed();
 		if (market.marketAddress == address(0)) {
