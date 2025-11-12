@@ -21,7 +21,7 @@ library MarketManagerLib {
 		uint256 fee,
 		uint256 outcomeSlotCount,
 		bool isMultiBinary,
-		bytes32 calldata data
+		bytes calldata data
 	) internal returns (uint256 marketID, address marketAddress) {
 		require(outcomeSlotCount > 1, Errors.InvalidOutcomeSlotCount());
 
@@ -84,9 +84,9 @@ library MarketManagerLib {
 		uint256 collateralAmount,
 		uint256 fee,
 		uint256 marketsAmount,
-		bytes32 calldata data
-	) internal returns (uint256[] memory) {
-		uint256[] memory marketIDs = new uint256[](marketsAmount);
+		bytes calldata data
+	) internal returns (uint256[] memory marketIDs) {
+		marketIDs = new uint256[](marketsAmount);
 		address[] memory marketAddresses = new address[](marketsAmount);
 		uint256 singleMarketCollateralAmount = collateralAmount / marketsAmount;
 
@@ -102,7 +102,7 @@ library MarketManagerLib {
 				singleMarketCollateralAmount,
 				fee,
 				2,
-				false,
+				true,
 				data
 			);
 		}
@@ -110,10 +110,7 @@ library MarketManagerLib {
 		emit Events.MarketCreated(marketIDs, marketAddresses, "multi-binary", 2, data);
 	}
 
-	function closeMultiBinaryMarket(
-		IAddressesProvider provider,
-		Structs.ClosingMarketData[] memory marketsToClose
-	) internal {
+	function closeMultiBinaryMarket(IAddressesProvider provider, ClosingMarketData[] memory marketsToClose) internal {
 		for (uint256 i = 0; i < marketsToClose.length; i++) {
 			closeMarket(provider, marketsToClose[i].outcomeIndexToPayout, marketsToClose[i].marketID);
 		}
