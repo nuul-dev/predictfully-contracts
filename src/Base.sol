@@ -42,11 +42,15 @@ abstract contract Base is
 	PausableUpgradeable,
 	ReentrancyGuardUpgradeable
 {
+	uint256[30] private __gap;
+
 	error ZeroAddress();
 	error ZeroAmount();
 	error NotWhitelisted();
 	error InsufficientBalance(); //TODO: RENAME TOInsufficientAmount and write an modifier
 	error TransferFailed();
+
+	event AddressesProviderSet(address indexed oldProvider, address indexed newProvider);
 
 	modifier onlyWhitelisted() {
 		IAddressesProvider provider = _getAddressesProvider();
@@ -112,7 +116,9 @@ abstract contract Base is
 
 	function _setAddressesProvider(
 		address _addressesProvider
-	) internal notZeroAddress(_addressesProvider) onlyOwner {
+	) internal notZeroAddress(_addressesProvider) {
+		address oldProvider = BaseStorage.getBaseStorage().addressesProvider;
 		BaseStorage.getBaseStorage().addressesProvider = _addressesProvider;
+		emit AddressesProviderSet(oldProvider, _addressesProvider);
 	}
 }

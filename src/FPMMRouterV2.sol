@@ -12,7 +12,6 @@ import {IWhitelist} from "helpers/src/interfaces/IWhitelist.sol";
 import {IVault} from "src/interfaces/Vault/IVault.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
 
-import {ERC1155ReceiverSupporter} from "helpers/src/ERC1155ReceiverSupporter.sol";
 import {
 	MarketsStorage as ms,
 	ClosingMarketData,
@@ -157,6 +156,16 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		address user
 	) external notZeroAddress(user) {
 		RewardsManagerLib.claimMarketRewards(_getAddressesProvider(), marketID, outcomeIndex, user);
+	}
+
+	function setAddressesProvider(
+		address _addressesProvider
+	) external onlyWhitelisted notZeroAddress(_addressesProvider) {
+		_setAddressesProvider(_addressesProvider);
+	}
+
+	function getAddressesProvider() external view returns (address) {
+		return BaseStorage.getBaseStorage().addressesProvider;
 	}
 
 	function markets(uint256 marketID) external view returns (Market memory) {

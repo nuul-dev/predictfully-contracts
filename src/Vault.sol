@@ -44,6 +44,8 @@ contract Vault is IVault, Base {
 	) public notZeroAddress(initialOwner) notZeroAddress(_addressesProvider) initializer {
 		__Ownable_init(initialOwner);
 		__UUPSUpgradeable_init();
+		__ReentrancyGuard_init();
+		__Pausable_init();
 
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		_setAddressesProvider(_addressesProvider);
@@ -112,7 +114,7 @@ contract Vault is IVault, Base {
 		address wAvax = addressesProvider.getwAvaxAddress();
 
 		require(
-			balanceOf(msg.sender, wAvax) > amount,
+			balanceOf(msg.sender, wAvax) >= amount,
 			InsufficientAmount(balanceOf(msg.sender, wAvax), amount)
 		);
 
@@ -270,7 +272,7 @@ contract Vault is IVault, Base {
 		address points = addressesProvider.getPointsAddress();
 
 		require(
-			balanceOf(user, points) > amount,
+			balanceOf(user, points) >= amount,
 			InsufficientAmount(balanceOf(user, points), amount)
 		);
 
@@ -306,6 +308,16 @@ contract Vault is IVault, Base {
 		}
 
 		return removedToken;
+	}
+
+	function setAddressesProvider(
+		address _addressesProvider
+	) external onlyWhitelisted notZeroAddress(_addressesProvider) {
+		_setAddressesProvider(_addressesProvider);
+	}
+
+	function getAddressesProvider() external view returns (address) {
+		return BaseStorage.getBaseStorage().addressesProvider;
 	}
 
 	function pause() external onlyOwner {

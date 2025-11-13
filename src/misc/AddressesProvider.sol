@@ -1,8 +1,6 @@
 // SPDX-License-IDentifier: MIT
 pragma solidity ^0.8.27;
 
-import {Base} from "src/Base.sol";
-import {IAddressesProviderEvents} from "src/interfaces/misc/IAddressesProviderEvents.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
 import {
 	OwnableUpgradeable
