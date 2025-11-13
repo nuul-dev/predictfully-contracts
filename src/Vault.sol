@@ -317,7 +317,7 @@ contract Vault is IVault, Base {
 	}
 
 	function getAddressesProvider() external view returns (address) {
-		return BaseStorage.getBaseStorage().addressesProvider;
+		return address(_getAddressesProvider());
 	}
 
 	function pause() external onlyOwner {

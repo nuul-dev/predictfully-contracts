@@ -165,7 +165,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 	}
 
 	function getAddressesProvider() external view returns (address) {
-		return _getAddressesProvider();
+		return address(_getAddressesProvider());
 	}
 
 	function markets(uint256 marketID) external view returns (Market memory) {
