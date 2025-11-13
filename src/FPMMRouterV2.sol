@@ -24,7 +24,7 @@ import {TradingManagerLib} from "src/libraries/Managers/TradingManagerLib.sol";
 import {RewardsManagerLib} from "src/libraries/Managers/RewardsManagerLib.sol";
 import {UtilsLib} from "src/libraries/UtilsLib.sol";
 
-import {Base} from "src/Base.sol";
+import {Base, BaseStorage} from "src/Base.sol";
 
 /**
  * @title FPMMRouterV2
@@ -165,7 +165,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 	}
 
 	function getAddressesProvider() external view returns (address) {
-		return BaseStorage.getBaseStorage().addressesProvider;
+		return _getAddressesProvider();
 	}
 
 	function markets(uint256 marketID) external view returns (Market memory) {
