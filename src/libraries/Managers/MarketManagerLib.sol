@@ -3,7 +3,9 @@ pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
-import {IFixedProductMarketMakerFactory} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {
+	IFixedProductMarketMakerFactory
+} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
 import {MarketsStorage, Market, ClosingMarketData} from "src/libraries/storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
@@ -31,7 +33,15 @@ library MarketManagerLib {
 		bytes32 conditionID = _prepareCondition(provider, questionID, outcomeSlotCount);
 		marketAddress = _createMarketContract(provider, collateralToken, conditionID, fee);
 
-		_setupMarket(provider, marketID, marketAddress, questionID, conditionID, outcomeSlotCount, collateralToken);
+		_setupMarket(
+			provider,
+			marketID,
+			marketAddress,
+			questionID,
+			conditionID,
+			outcomeSlotCount,
+			collateralToken
+		);
 
 		uint256[] memory marketIDs = new uint256[](1);
 		marketIDs[0] = marketID;
@@ -41,14 +51,30 @@ library MarketManagerLib {
 		string memory marketType = "binary";
 		if (outcomeSlotCount > 2) marketType = "multi-choice";
 
-		if (!isMultiBinary) emit Events.MarketCreated(marketIDs, marketAddresses, marketType, outcomeSlotCount, data);
+		if (!isMultiBinary)
+			emit Events.MarketCreated(
+				marketIDs,
+				marketAddresses,
+				marketType,
+				outcomeSlotCount,
+				data
+			);
 
 		if (collateralAmount > 0) {
-			LiquidityManagerLib._addInitialLiquidity(marketID, collateralAmount, outcomeSlotCount, collateralToken);
+			LiquidityManagerLib._addInitialLiquidity(
+				marketID,
+				collateralAmount,
+				outcomeSlotCount,
+				collateralToken
+			);
 		}
 	}
 
-	function closeMarket(IAddressesProvider provider, uint256 outcomeIndex, uint256 marketID) internal {
+	function closeMarket(
+		IAddressesProvider provider,
+		uint256 outcomeIndex,
+		uint256 marketID
+	) internal {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
 
@@ -67,12 +93,6 @@ library MarketManagerLib {
 		payouts[outcomeIndex] = 1;
 
 		conditionalTokens.reportPayouts(s.markets[marketID].questionID, payouts);
-
-		address[] memory users = s.markets[marketID].users;
-		for (uint256 i = 0; i < users.length; i++) {
-			address user = users[i];
-			RewardsManagerLib.claimRewards(provider, marketID, outcomeIndex, user);
-		}
 
 		emit Events.MarketClosed(marketID, outcomeIndex);
 	}
@@ -109,9 +129,16 @@ library MarketManagerLib {
 		emit Events.MarketCreated(marketIDs, marketAddresses, "multi-binary", 2, data);
 	}
 
-	function closeMultiBinaryMarket(IAddressesProvider provider, ClosingMarketData[] calldata marketsToClose) internal {
+	function closeMultiBinaryMarket(
+		IAddressesProvider provider,
+		ClosingMarketData[] calldata marketsToClose
+	) internal {
 		for (uint256 i = 0; i < marketsToClose.length; i++) {
-			closeMarket(provider, marketsToClose[i].outcomeIndexToPayout, marketsToClose[i].marketID);
+			closeMarket(
+				provider,
+				marketsToClose[i].outcomeIndexToPayout,
+				marketsToClose[i].marketID
+			);
 		}
 	}
 
@@ -121,11 +148,19 @@ library MarketManagerLib {
 		bytes32 conditionID,
 		uint256 fee
 	) private returns (address) {
-		IFixedProductMarketMakerFactory factory = IFixedProductMarketMakerFactory(provider.getFactory());
+		IFixedProductMarketMakerFactory factory = IFixedProductMarketMakerFactory(
+			provider.getFactory()
+		);
 		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
-		return factory.createFixedProductMarketMaker(address(conditionalTokens), collateralToken, conditionIDs, fee);
+		return
+			factory.createFixedProductMarketMaker(
+				address(conditionalTokens),
+				collateralToken,
+				conditionIDs,
+				fee
+			);
 	}
 
 	function _setupMarket(
@@ -138,7 +173,12 @@ library MarketManagerLib {
 		address collateralToken
 	) private {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
-		uint256[] memory positionIDs = _calculatePositionIDs(provider, conditionID, outcomeSlotCount, collateralToken);
+		uint256[] memory positionIDs = _calculatePositionIDs(
+			provider,
+			conditionID,
+			outcomeSlotCount,
+			collateralToken
+		);
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
 
@@ -148,7 +188,6 @@ library MarketManagerLib {
 			questionID,
 			positionIDs,
 			conditionIDs,
-			new address[](0),
 			collateralToken,
 			false,
 			false
@@ -167,7 +206,11 @@ library MarketManagerLib {
 		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
 		positionIDs = new uint256[](outcomeSlotCount);
 		for (uint256 i = 0; i < outcomeSlotCount; i++) {
-			bytes32 collectionID = conditionalTokens.getCollectionId(bytes32(0), conditionID, uint256(1) << i);
+			bytes32 collectionID = conditionalTokens.getCollectionId(
+				bytes32(0),
+				conditionID,
+				uint256(1) << i
+			);
 
 			positionIDs[i] = conditionalTokens.getPositionId(IERC20(collateralToken), collectionID);
 		}

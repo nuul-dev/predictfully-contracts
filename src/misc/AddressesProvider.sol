@@ -11,11 +11,17 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 	address public whitelist;
 	address public vault;
 	address public router;
-	address public rewarder;
 	address public conditionalTokens;
 	address public factory;
 	address public pointsAddress;
 	address public wAvax;
+
+	error ZeroAddress();
+
+	modifier notZeroAddress(address _address) {
+		if (_address == address(0)) revert ZeroAddress();
+		_;
+	}
 
 	function initialize(
 		address _owner,
@@ -27,7 +33,7 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 		address _pointsAddress,
 		address _wAvax
 	) public initializer {
-		super.initialize(_owner);
+		__Ownable_init(_owner);
 
 		whitelist = _whitelist;
 		vault = _vault;
@@ -49,39 +55,33 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 		);
 	}
 
-	function setWhitelist(address _whitelist) external onlyWhitelisted notZeroAddress(_whitelist) {
+	function setWhitelist(address _whitelist) external onlyOwner notZeroAddress(_whitelist) {
 		address oldWhitelist = whitelist;
 		whitelist = _whitelist;
 		emit WhitelistSet(oldWhitelist, _whitelist);
 	}
 
-	function setVault(address _vault) external onlyWhitelisted notZeroAddress(_vault) {
+	function setVault(address _vault) external onlyOwner notZeroAddress(_vault) {
 		address oldVault = vault;
 		vault = _vault;
 		emit VaultSet(oldVault, _vault);
 	}
 
-	function setRouter(address _router) external onlyWhitelisted notZeroAddress(_router) {
+	function setRouter(address _router) external onlyOwner notZeroAddress(_router) {
 		address oldRouter = router;
 		router = _router;
 		emit RouterSet(oldRouter, _router);
 	}
 
-	function setRewarder(address _rewarder) external onlyWhitelisted notZeroAddress(_rewarder) {
-		address oldRewarder = rewarder;
-		rewarder = _rewarder;
-		emit RewarderSet(oldRewarder, _rewarder);
-	}
-
 	function setConditionalTokens(
 		address _conditionalTokens
-	) external onlyWhitelisted notZeroAddress(_conditionalTokens) {
+	) external onlyOwner notZeroAddress(_conditionalTokens) {
 		address oldConditionalTokens = conditionalTokens;
 		conditionalTokens = _conditionalTokens;
 		emit ConditionalTokensSet(oldConditionalTokens, _conditionalTokens);
 	}
 
-	function setFactory(address _factory) external onlyWhitelisted notZeroAddress(_factory) {
+	function setFactory(address _factory) external onlyOwner notZeroAddress(_factory) {
 		address oldFactory = factory;
 		factory = _factory;
 		emit FactorySet(oldFactory, _factory);
@@ -89,7 +89,7 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 
 	function setPointsAddress(
 		address _pointsAddress
-	) external onlyWhitelisted notZeroAddress(_pointsAddress) {
+	) external onlyOwner notZeroAddress(_pointsAddress) {
 		address oldPointsAddress = pointsAddress;
 		pointsAddress = _pointsAddress;
 		emit PointsAddressSet(oldPointsAddress, _pointsAddress);
@@ -97,7 +97,7 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 
 	function setwAvaxAddress(
 		address _wAvaxAddress
-	) external onlyWhitelisted notZeroAddress(_wAvaxAddress) {
+	) external onlyOwner notZeroAddress(_wAvaxAddress) {
 		address oldwAvax = _wAvaxAddress;
 		wAvax = _wAvaxAddress;
 		emit wAvaxAddressSet(oldwAvax, _wAvaxAddress);
@@ -113,10 +113,6 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 
 	function getRouter() external view returns (address) {
 		return router;
-	}
-
-	function getRewarder() external view returns (address) {
-		return rewarder;
 	}
 
 	function getConditionalTokens() external view returns (address) {

@@ -23,7 +23,11 @@ library LiquidityManagerLib {
 
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
 		require((fundingAmount > 0), Base.ZeroAmount());
-		require((distributionHint.length > != outcomeSlotCount), Errors.InvalidDistributionHintLength());
+		uint256 outcomeSlotCount = s.markets[marketID].positionIDs.length;
+		require(
+			distributionHint.length == outcomeSlotCount,
+			Errors.InvalidDistributionHintLength()
+		);
 
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
 
@@ -62,7 +66,10 @@ library LiquidityManagerLib {
 		uint256 collateralAfter = IERC20(collateralToken).balanceOf(address(this));
 		uint256 collateralReceived = collateralAfter - collateralBefore;
 
-		require((IERC20(collateralToken).transfer(msg.sender, collateralReceived)), Base.TransferFailed());
+		require(
+			(IERC20(collateralToken).transfer(msg.sender, collateralReceived)),
+			Base.TransferFailed()
+		);
 
 		emit Events.LiquidityRemoved(marketID, sharesToBurn);
 	}

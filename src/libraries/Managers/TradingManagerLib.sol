@@ -3,7 +3,7 @@ pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
-import {MarketsStorage} from "../Storages/MarketsStorage.sol";
+import {MarketsStorage, Market} from "../Storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
@@ -119,7 +119,7 @@ library TradingManagerLib {
 		require((outcomeTokensToSell != 0), Base.ZeroAmount());
 		require((s.markets[marketID].marketAddress != address(0)), Errors.MarketDoesNotExist());
 		require(
-			(s.markets[marketID].positionIDs.length >= outcomeIndex),
+			(outcomeIndex < s.markets[marketID].positionIDs.length),
 			Errors.InvalidOutcomeIndex()
 		);
 	}
@@ -136,7 +136,7 @@ library TradingManagerLib {
 
 		require((market != address(0)), Errors.MarketDoesNotExist());
 		require(
-			(s.markets[marketID].positionIDs.length >= outcomeIndex),
+			(outcomeIndex < s.markets[marketID].positionIDs.length),
 			Errors.InvalidOutcomeIndex()
 		);
 	}
@@ -156,8 +156,6 @@ library TradingManagerLib {
 
 		outcomeTokensBought = fpmm.calcBuyAmount(investmentAmount, outcomeIndex);
 		require((outcomeTokensBought >= minOutcomeTokensToBuy), Errors.SlippageTooHigh());
-
-		market.push(buyer);
 
 		IERC20 collateralToken = fpmm.collateralToken();
 		collateralToken.approve(address(vault), investmentAmount);

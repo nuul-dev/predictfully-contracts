@@ -5,7 +5,6 @@ interface IAddressesProviderEvents {
 	event WhitelistSet(address oldWhitelist, address newWhitelist);
 	event VaultSet(address oldVault, address newVault);
 	event RouterSet(address oldRouter, address newRouter);
-	event RewarderSet(address oldRewarder, address newRewarder);
 	event ConditionalTokensSet(address oldConditionalTokens, address newConditionalTokens);
 	event FactorySet(address oldFactory, address newFactory);
 	event PointsAddressSet(address oldPointsAddress, address newPointsAddress);
@@ -15,7 +14,6 @@ interface IAddressesProviderEvents {
 		address whitelist,
 		address vault,
 		address router,
-		address rewarder,
 		address conditionalTokens,
 		address factory,
 		address point,

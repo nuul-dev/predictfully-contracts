@@ -8,20 +8,29 @@ import {TradingManagerLib} from "src/libraries/managers/TradingManagerLib.sol";
 import {LiquidityManagerLib} from "src/libraries/managers/LiquidityManagerLib.sol";
 import {MarketsStorage, Market} from "src/libraries/storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
-import {IFixedProductMarketMakerFactory} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {
+	IFixedProductMarketMakerFactory
+} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 import {Base, BaseStorage} from "src/Base.sol";
 
 contract RouterHarness is FPMMRouterV2 {
 	constructor() {}
 
-	function initializeForTest(address initialOwner, address _addressesProvider) public initializer {
+	function initializeForTest(
+		address initialOwner,
+		address _addressesProvider
+	) public initializer {
 		BaseStorage.Storage storage s = BaseStorage.getBaseStorage();
 		s.addressesProvider = _addressesProvider;
 		super.initialize(initialOwner);
 	}
 
-	function validateBuyParams(uint256 marketID, uint256 investmentAmount, uint256 outcomeIndex) public view {
+	function validateBuyParams(
+		uint256 marketID,
+		uint256 investmentAmount,
+		uint256 outcomeIndex
+	) public view {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		if (investmentAmount == 0) revert Base.ZeroAmount();
 		if (s.markets[marketID].marketAddress == address(0)) {
@@ -32,7 +41,11 @@ contract RouterHarness is FPMMRouterV2 {
 		}
 	}
 
-	function validateSellParams(uint256 marketID, uint256 outcomeTokensToSell, uint256 outcomeIndex) public view {
+	function validateSellParams(
+		uint256 marketID,
+		uint256 outcomeTokensToSell,
+		uint256 outcomeIndex
+	) public view {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
 		if (outcomeTokensToSell == 0) revert Base.ZeroAmount();
@@ -80,8 +93,14 @@ contract RouterHarness is FPMMRouterV2 {
 			);
 	}
 
-	function createMarketContract(address collateralToken, bytes32 conditionID, uint256 fee) public returns (address) {
-		IFixedProductMarketMakerFactory factory = IFixedProductMarketMakerFactory(_getAddressesProvider().getFactory());
+	function createMarketContract(
+		address collateralToken,
+		bytes32 conditionID,
+		uint256 fee
+	) public returns (address) {
+		IFixedProductMarketMakerFactory factory = IFixedProductMarketMakerFactory(
+			_getAddressesProvider().getFactory()
+		);
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
 		return
@@ -102,7 +121,11 @@ contract RouterHarness is FPMMRouterV2 {
 		address collateralToken
 	) public {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
-		uint256[] memory positionIDs = calculatePositionIDs(conditionID, outcomeSlotCount, collateralToken);
+		uint256[] memory positionIDs = calculatePositionIDs(
+			conditionID,
+			outcomeSlotCount,
+			collateralToken
+		);
 
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
@@ -113,14 +136,16 @@ contract RouterHarness is FPMMRouterV2 {
 			questionID,
 			positionIDs,
 			conditionIDs,
-			new address[](0),
 			collateralToken,
 			false,
 			false
 		);
 
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
-		IConditionalTokens(_getAddressesProvider().getConditionalTokens()).setApprovalForAll(marketAddress, true);
+		IConditionalTokens(_getAddressesProvider().getConditionalTokens()).setApprovalForAll(
+			marketAddress,
+			true
+		);
 	}
 
 	function calculatePositionIDs(
@@ -131,14 +156,12 @@ contract RouterHarness is FPMMRouterV2 {
 		positionIDs = new uint256[](outcomeSlotCount);
 		uint256 i;
 		while (i < outcomeSlotCount) {
-			positionIDs[i] = IConditionalTokens(_getAddressesProvider().getConditionalTokens()).getPositionId(
-				IERC20(collateralToken),
-				IConditionalTokens(_getAddressesProvider().getConditionalTokens()).getCollectionId(
-					bytes32(0),
-					conditionID,
-					uint256(1) << i
-				)
-			);
+			positionIDs[i] = IConditionalTokens(_getAddressesProvider().getConditionalTokens())
+				.getPositionId(
+					IERC20(collateralToken),
+					IConditionalTokens(_getAddressesProvider().getConditionalTokens())
+						.getCollectionId(bytes32(0), conditionID, uint256(1) << i)
+				);
 			unchecked {
 				++i;
 			}
@@ -151,6 +174,11 @@ contract RouterHarness is FPMMRouterV2 {
 		uint256 outcomeSlotCount,
 		address collateralToken
 	) public {
-		LiquidityManagerLib._addInitialLiquidity(marketID, collateralAmount, outcomeSlotCount, collateralToken);
+		LiquidityManagerLib._addInitialLiquidity(
+			marketID,
+			collateralAmount,
+			outcomeSlotCount,
+			collateralToken
+		);
 	}
 }

@@ -4,7 +4,9 @@ pragma solidity ^0.8.24;
 import {IWhitelist} from "helpers/src/interfaces/IWhitelist.sol";
 import {IVault} from "src/interfaces/Vault/IVault.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
-import {IFixedProductMarketMakerFactory} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {
+	IFixedProductMarketMakerFactory
+} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
 
 struct Market {
 	address marketAddress;
@@ -12,7 +14,6 @@ struct Market {
 	bytes32 questionID;
 	uint256[] positionIDs;
 	bytes32[] conditionIDs;
-	address[] users;
 	address collateralToken;
 	bool isClosed;
 	bool isPaused;

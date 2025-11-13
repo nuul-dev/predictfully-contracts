@@ -67,4 +67,13 @@ library RewardsManagerLib {
 
 		emit Events.RewardsClaimed(user, marketID, outcomeIndex, collateralAmount);
 	}
+
+	// TODO: Implement this function
+	function checkUsersMarketRewards(
+		address user,
+		uint256 marketID,
+		uint256 optionID
+	) internal view returns (bool, uint256) {
+		return (true, 0);
+	}
 }

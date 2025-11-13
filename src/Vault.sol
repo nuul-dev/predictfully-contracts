@@ -41,18 +41,18 @@ contract Vault is IVault, Base {
 	function initialize(
 		address initialOwner,
 		address _addressesProvider
-	) public override notZeroAddress(initialOwner) initializer {
+	) public notZeroAddress(initialOwner) notZeroAddress(_addressesProvider) initializer {
 		__Ownable_init(initialOwner);
 		__UUPSUpgradeable_init();
 
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		_setAddressesProvider(_addressesProvider);
-		IAddressesProvider addressesProvider = _addressesProvider;
+		IAddressesProvider addressesProvider = IAddressesProvider(_addressesProvider);
 		IConditionalTokens conditionalTokens = IConditionalTokens(
 			addressesProvider.getConditionalTokens()
 		);
 
-		address router = addressesProvider.getFpmmRouter();
+		address router = addressesProvider.getRouter();
 
 		conditionalTokens.setApprovalForAll(router, true);
 
@@ -69,6 +69,7 @@ contract Vault is IVault, Base {
 		notZeroAmount(amount)
 		notInsufficientAmount(IERC20(tokenAddress).balanceOf(msg.sender), amount)
 		whenNotPaused
+		nonReentrant
 	{
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[msg.sender];
@@ -89,6 +90,7 @@ contract Vault is IVault, Base {
 		notZeroAmount(amount)
 		notInsufficientAmount(balanceOf(msg.sender, tokenAddress), amount)
 		whenNotPaused
+		nonReentrant
 	{
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[msg.sender];
@@ -100,7 +102,9 @@ contract Vault is IVault, Base {
 		emit Withdrawn(msg.sender, tokenAddress, amount);
 	}
 
-	function withdrawNative(uint256 amount) external notZeroAmount(amount) whenNotPaused {
+	function withdrawNative(
+		uint256 amount
+	) external notZeroAmount(amount) whenNotPaused nonReentrant {
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[msg.sender];
 
@@ -119,7 +123,7 @@ contract Vault is IVault, Base {
 		(bool success, ) = msg.sender.call{value: amount}("");
 		require(success, TransferFailed());
 
-		emit Withdrawn(msg.sender, address(0), amount);
+		emit Withdrawn(msg.sender, wAvax, amount);
 	}
 
 	/* ======== ADMIN ======== */
@@ -139,6 +143,7 @@ contract Vault is IVault, Base {
 		notInsufficientAmount(balanceOf(user, tokenAddress), tokensAmount)
 		whenNotPaused
 		onlyWhitelisted
+		nonReentrant
 		returns (uint256)
 	{
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
@@ -178,6 +183,7 @@ contract Vault is IVault, Base {
 		notZeroAmount(outcomeTokensAmount)
 		whenNotPaused
 		onlyWhitelisted
+		nonReentrant
 		returns (uint256)
 	{
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();

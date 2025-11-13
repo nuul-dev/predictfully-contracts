@@ -16,6 +16,9 @@ import {IERC1155Receiver} from "@openzeppelin/contracts/token/ERC1155/IERC1155Re
 import {
 	PausableUpgradeable
 } from "@openzeppelin-contracts-upgradeable/utils/PausableUpgradeable.sol";
+import {
+	ReentrancyGuardUpgradeable
+} from "@openzeppelin-contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
 
 library BaseStorage {
 	struct Storage {
@@ -36,7 +39,8 @@ abstract contract Base is
 	OwnableUpgradeable,
 	UUPSUpgradeable,
 	IERC1155Receiver,
-	PausableUpgradeable
+	PausableUpgradeable,
+	ReentrancyGuardUpgradeable
 {
 	error ZeroAddress();
 	error ZeroAmount();
@@ -69,6 +73,8 @@ abstract contract Base is
 	function initialize(address _owner) public virtual initializer {
 		__Ownable_init(_owner);
 		__UUPSUpgradeable_init();
+		__ReentrancyGuard_init();
+		__Pausable_init();
 	}
 
 	/* ======== EXTERNAL/PUBLIC ======== */
@@ -106,7 +112,7 @@ abstract contract Base is
 
 	function _setAddressesProvider(
 		address _addressesProvider
-	) internal notZeroAddress(_addressesProvider) onlyWhitelisted {
+	) internal notZeroAddress(_addressesProvider) onlyOwner {
 		BaseStorage.getBaseStorage().addressesProvider = _addressesProvider;
 	}
 }

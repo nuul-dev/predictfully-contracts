@@ -19,7 +19,7 @@ library UtilsLib {
 	function getOutcomePrices(uint256 marketID) internal view returns (uint256[] memory prices) {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		address market = s.markets[marketID].marketAddress;
-		require((market == address(0)), Errors.MarketDoesNotExist());
+		require((market != address(0)), Errors.MarketDoesNotExist());
 
 		uint256[] memory poolBalances = IFixedProductMarketMaker(market).getPoolBalances();
 		prices = new uint256[](poolBalances.length);
@@ -27,7 +27,6 @@ library UtilsLib {
 
 		for (uint256 i = 0; i < poolBalances.length; ++i) {
 			totalLiquidity += poolBalances[i];
-			prices[i] = ((totalLiquidity - poolBalances[i]) * 1e18) / totalLiquidity;
 		}
 
 		for (uint256 i = 0; i < poolBalances.length; ++i) {

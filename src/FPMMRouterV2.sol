@@ -74,7 +74,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		uint256 outcomeIndex,
 		uint256 minOutcomeTokensToBuy,
 		address buyer
-	) external onlyWhitelisted returns (uint256 outcomeTokensBought) {
+	) external onlyWhitelisted nonReentrant returns (uint256 outcomeTokensBought) {
 		return
 			TradingManagerLib.buyOutcomeTokens(
 				_getAddressesProvider(),
@@ -93,7 +93,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		uint256 outcomeIndex,
 		uint256 minReturnAmount,
 		address seller
-	) external onlyWhitelisted returns (uint256 outcomeTokensSold) {
+	) external onlyWhitelisted nonReentrant returns (uint256 outcomeTokensSold) {
 		return
 			TradingManagerLib.sellOutcomeTokens(
 				_getAddressesProvider(),
@@ -163,10 +163,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		return ms.getMarketsStorage().markets[marketID];
 	}
 
-	function getMarketUsers(uint256 marketID) external view returns (address[] memory) {
-		return ms.getMarketsStorage().markets[marketID].users;
-	}
-
 	function getPositionIDs(uint256 marketID) external view returns (uint256[] memory) {
 		return ms.getMarketsStorage().markets[marketID].positionIDs;
 	}
@@ -200,5 +196,11 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 			);
 	}
 
-	// function _authorizeUpgrade(address newImplementation) internal override(ERC1155ReceiverSupporter) onlyOwner {}
+	function checkUsersMarketRewards(
+		address user,
+		uint256 marketID,
+		uint256 optionID
+	) external view returns (bool, uint256) {
+		return RewardsManagerLib.checkUsersMarketRewards(user, marketID, optionID);
+	}
 }
