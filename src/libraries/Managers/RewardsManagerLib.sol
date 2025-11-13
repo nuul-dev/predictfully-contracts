@@ -11,7 +11,7 @@ import {IVault} from "src/interfaces/Vault/IVault.sol";
 import {Base} from "src/Base.sol";
 
 library RewardsManagerLib {
-	function claimRewards(
+	function claimMarketRewards(
 		IAddressesProvider addressesProvider,
 		uint256 marketID,
 		uint256 outcomeIndex,
@@ -20,7 +20,9 @@ library RewardsManagerLib {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		Market storage market = s.markets[marketID];
 
-		IConditionalTokens conditionalTokens = IConditionalTokens(addressesProvider.getConditionalTokens());
+		IConditionalTokens conditionalTokens = IConditionalTokens(
+			addressesProvider.getConditionalTokens()
+		);
 		IVault vault = IVault(addressesProvider.getVault());
 
 		if (!market.isClosed) revert Errors.MarketNotClosed();
@@ -31,7 +33,11 @@ library RewardsManagerLib {
 		uint256[32] memory userBalance = vault.getUserMarketOutcomeTokens(user, marketID);
 		if (userBalance[outcomeIndex] == 0) return;
 
-		vault.transferOutcomeTokens(address(this), market.positionIDs[outcomeIndex], userBalance[outcomeIndex]);
+		vault.transferOutcomeTokens(
+			address(this),
+			market.positionIDs[outcomeIndex],
+			userBalance[outcomeIndex]
+		);
 
 		uint256[] memory indexSets = new uint256[](1);
 		indexSets[0] = uint256(1) << outcomeIndex;
@@ -41,7 +47,12 @@ library RewardsManagerLib {
 
 		collateralToken.approve(address(vault), type(uint256).max);
 
-		conditionalTokens.redeemPositions(collateralToken, bytes32(0), s.markets[marketID].conditionIDs[0], indexSets);
+		conditionalTokens.redeemPositions(
+			collateralToken,
+			bytes32(0),
+			s.markets[marketID].conditionIDs[0],
+			indexSets
+		);
 
 		uint256 collateralAmount = collateralToken.balanceOf(address(this)) - balanceBefore;
 

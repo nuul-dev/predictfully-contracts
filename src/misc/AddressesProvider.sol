@@ -4,16 +4,50 @@ pragma solidity ^0.8.27;
 import {Base} from "src/Base.sol";
 import {IAddressesProviderEvents} from "src/interfaces/misc/IAddressesProviderEvents.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
-
-contract AddressesProvider is Base, IAddressesProvider, IAddressesProviderEvents {
+import {
+	OwnableUpgradeable
+} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
+contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 	address public whitelist;
 	address public vault;
-	address public fpmmRouter;
+	address public router;
 	address public rewarder;
 	address public conditionalTokens;
 	address public factory;
 	address public pointsAddress;
 	address public wAvax;
+
+	function initialize(
+		address _owner,
+		address _whitelist,
+		address _vault,
+		address _router,
+		address _conditionalTokens,
+		address _factory,
+		address _pointsAddress,
+		address _wAvax
+	) public initializer {
+		super.initialize(_owner);
+
+		whitelist = _whitelist;
+		vault = _vault;
+		router = _router;
+		conditionalTokens = _conditionalTokens;
+		factory = _factory;
+		pointsAddress = _pointsAddress;
+		wAvax = _wAvax;
+
+		emit AddressesProviderInitialized(
+			_owner,
+			_whitelist,
+			_vault,
+			_router,
+			_conditionalTokens,
+			_factory,
+			_pointsAddress,
+			_wAvax
+		);
+	}
 
 	function setWhitelist(address _whitelist) external onlyWhitelisted notZeroAddress(_whitelist) {
 		address oldWhitelist = whitelist;
@@ -27,10 +61,10 @@ contract AddressesProvider is Base, IAddressesProvider, IAddressesProviderEvents
 		emit VaultSet(oldVault, _vault);
 	}
 
-	function setFpmmRouter(address _fpmmRouter) external onlyWhitelisted notZeroAddress(_fpmmRouter) {
-		address oldFpmmRouter = fpmmRouter;
-		fpmmRouter = _fpmmRouter;
-		emit FpmmRouterSet(oldFpmmRouter, _fpmmRouter);
+	function setRouter(address _router) external onlyWhitelisted notZeroAddress(_router) {
+		address oldRouter = router;
+		router = _router;
+		emit RouterSet(oldRouter, _router);
 	}
 
 	function setRewarder(address _rewarder) external onlyWhitelisted notZeroAddress(_rewarder) {
@@ -53,13 +87,17 @@ contract AddressesProvider is Base, IAddressesProvider, IAddressesProviderEvents
 		emit FactorySet(oldFactory, _factory);
 	}
 
-	function setPointsAddress(address _pointsAddress) external onlyWhitelisted notZeroAddress(_pointsAddress) {
+	function setPointsAddress(
+		address _pointsAddress
+	) external onlyWhitelisted notZeroAddress(_pointsAddress) {
 		address oldPointsAddress = pointsAddress;
 		pointsAddress = _pointsAddress;
 		emit PointsAddressSet(oldPointsAddress, _pointsAddress);
 	}
 
-	function setwAvaxAddress(address _wAvaxAddress) external onlyWhitelisted notZeroAddress(_wAvaxAddress) {
+	function setwAvaxAddress(
+		address _wAvaxAddress
+	) external onlyWhitelisted notZeroAddress(_wAvaxAddress) {
 		address oldwAvax = _wAvaxAddress;
 		wAvax = _wAvaxAddress;
 		emit wAvaxAddressSet(oldwAvax, _wAvaxAddress);
@@ -73,8 +111,8 @@ contract AddressesProvider is Base, IAddressesProvider, IAddressesProviderEvents
 		return vault;
 	}
 
-	function getFpmmRouter() external view returns (address) {
-		return fpmmRouter;
+	function getRouter() external view returns (address) {
+		return router;
 	}
 
 	function getRewarder() external view returns (address) {

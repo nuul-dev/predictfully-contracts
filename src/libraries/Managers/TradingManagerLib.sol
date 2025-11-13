@@ -22,7 +22,7 @@ library TradingManagerLib {
 	) internal returns (uint256 outcomeTokensBought) {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
-		require((s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
+		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
 		_validateBuyParams(marketID, investmentAmount, outcomeIndex);
 
 		outcomeTokensBought = _executeBuy(
@@ -34,7 +34,13 @@ library TradingManagerLib {
 			buyer
 		);
 
-		emit Events.TokensBought(buyer, marketID, outcomeIndex, investmentAmount, outcomeTokensBought);
+		emit Events.TokensBought(
+			buyer,
+			marketID,
+			outcomeIndex,
+			investmentAmount,
+			outcomeTokensBought
+		);
 		return outcomeTokensBought;
 	}
 
@@ -48,13 +54,24 @@ library TradingManagerLib {
 	) internal returns (uint256 outcomeTokensSold) {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
-		require((s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
+		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
 		_validateSellParams(marketID, outcomeTokensToSell, outcomeIndex);
 
-		uint256 returnAmount = calcReturnAmountForTokens(marketID, outcomeTokensToSell, outcomeIndex);
-		require((returnAmount < minReturnAmount), Errors.SlippageTooHigh());
+		uint256 returnAmount = calcReturnAmountForTokens(
+			marketID,
+			outcomeTokensToSell,
+			outcomeIndex
+		);
+		require((returnAmount >= minReturnAmount), Errors.SlippageTooHigh());
 
-		outcomeTokensSold = _executeSell(provider, marketID, outcomeTokensToSell, outcomeIndex, returnAmount, seller);
+		outcomeTokensSold = _executeSell(
+			provider,
+			marketID,
+			outcomeTokensToSell,
+			outcomeIndex,
+			returnAmount,
+			seller
+		);
 
 		emit Events.TokensSold(seller, marketID, outcomeIndex, outcomeTokensSold, returnAmount);
 		return outcomeTokensSold;
@@ -65,7 +82,7 @@ library TradingManagerLib {
 		uint256 outcomeTokensToSell,
 		uint256 outcomeIndex
 	) internal view returns (uint256 returnAmount) {
-		require((outcomeTokensToSell == 0), Base.ZeroAmount());
+		require((outcomeTokensToSell > 0), Base.ZeroAmount());
 
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
 
@@ -92,22 +109,36 @@ library TradingManagerLib {
 		return bestReturn;
 	}
 
-	function _validateSellParams(uint256 marketID, uint256 outcomeTokensToSell, uint256 outcomeIndex) private view {
+	function _validateSellParams(
+		uint256 marketID,
+		uint256 outcomeTokensToSell,
+		uint256 outcomeIndex
+	) private view {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
-		require((outcomeTokensToSell == 0), Base.ZeroAmount());
-		require((s.markets[marketID].marketAddress == address(0)), Errors.MarketDoesNotExist());
-		require((s.markets[marketID].positionIDs.length <= outcomeIndex), Errors.InvalidOutcomeIndex());
+		require((outcomeTokensToSell != 0), Base.ZeroAmount());
+		require((s.markets[marketID].marketAddress != address(0)), Errors.MarketDoesNotExist());
+		require(
+			(s.markets[marketID].positionIDs.length >= outcomeIndex),
+			Errors.InvalidOutcomeIndex()
+		);
 	}
 
-	function _validateBuyParams(uint256 marketID, uint256 investmentAmount, uint256 outcomeIndex) private view {
-		require((investmentAmount == 0), Base.ZeroAmount());
+	function _validateBuyParams(
+		uint256 marketID,
+		uint256 investmentAmount,
+		uint256 outcomeIndex
+	) private view {
+		require((investmentAmount != 0), Base.ZeroAmount());
 
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		address market = s.markets[marketID].marketAddress;
 
-		require((market == address(0)), Errors.MarketDoesNotExist());
-		require((s.markets[marketID].positionIDs.length <= outcomeIndex), Errors.InvalidOutcomeIndex());
+		require((market != address(0)), Errors.MarketDoesNotExist());
+		require(
+			(s.markets[marketID].positionIDs.length >= outcomeIndex),
+			Errors.InvalidOutcomeIndex()
+		);
 	}
 
 	function _executeBuy(
@@ -119,13 +150,14 @@ library TradingManagerLib {
 		address buyer
 	) private returns (uint256 outcomeTokensBought) {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+		Market storage market = s.markets[marketID];
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
 		IVault vault = IVault(provider.getVault());
 
 		outcomeTokensBought = fpmm.calcBuyAmount(investmentAmount, outcomeIndex);
-		require((outcomeTokensBought < minOutcomeTokensToBuy), Errors.SlippageTooHigh());
+		require((outcomeTokensBought >= minOutcomeTokensToBuy), Errors.SlippageTooHigh());
 
-		s.markets[marketID].users.push(buyer);
+		market.push(buyer);
 
 		IERC20 collateralToken = fpmm.collateralToken();
 		collateralToken.approve(address(vault), investmentAmount);
@@ -146,7 +178,7 @@ library TradingManagerLib {
 		IConditionalTokens(provider.getConditionalTokens()).safeTransferFrom(
 			address(this),
 			address(vault),
-			s.markets[marketID].positionIDs[outcomeIndex],
+			market.positionIDs[outcomeIndex],
 			outcomeTokensBought,
 			""
 		);
@@ -168,14 +200,25 @@ library TradingManagerLib {
 		uint256[] memory positionIDs = s.markets[marketID].positionIDs;
 		address collateralToken = s.markets[marketID].collateralToken;
 
-		uint256 routerBalanceBefore = conditionalTokens.balanceOf(address(this), positionIDs[outcomeIndex]);
+		uint256 routerBalanceBefore = conditionalTokens.balanceOf(
+			address(this),
+			positionIDs[outcomeIndex]
+		);
 		vault.transferOutcomeTokens(address(this), positionIDs[outcomeIndex], outcomeTokensToSell);
-		uint256 routerBalanceAfter = conditionalTokens.balanceOf(address(this), positionIDs[outcomeIndex]);
+		uint256 routerBalanceAfter = conditionalTokens.balanceOf(
+			address(this),
+			positionIDs[outcomeIndex]
+		);
 
 		fpmm.sell(returnAmount, outcomeIndex, outcomeTokensToSell);
-		uint256 routerBalanceFinal = conditionalTokens.balanceOf(address(this), positionIDs[outcomeIndex]);
+		uint256 routerBalanceFinal = conditionalTokens.balanceOf(
+			address(this),
+			positionIDs[outcomeIndex]
+		);
 
-		outcomeTokensSold = routerBalanceAfter >= routerBalanceFinal ? routerBalanceAfter - routerBalanceFinal : 0;
+		outcomeTokensSold = routerBalanceAfter >= routerBalanceFinal
+			? routerBalanceAfter - routerBalanceFinal
+			: 0;
 
 		if (routerBalanceFinal > routerBalanceBefore) {
 			conditionalTokens.safeTransferFrom(
@@ -188,6 +231,13 @@ library TradingManagerLib {
 		}
 
 		IERC20(collateralToken).approve(address(vault), returnAmount);
-		vault.increaseBalancesOnSell(seller, collateralToken, returnAmount, outcomeTokensSold, marketID, outcomeIndex);
+		vault.increaseBalancesOnSell(
+			seller,
+			collateralToken,
+			returnAmount,
+			outcomeTokensSold,
+			marketID,
+			outcomeIndex
+		);
 	}
 }

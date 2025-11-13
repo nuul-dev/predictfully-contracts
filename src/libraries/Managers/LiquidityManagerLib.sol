@@ -23,7 +23,7 @@ library LiquidityManagerLib {
 
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
 		require((fundingAmount > 0), Base.ZeroAmount());
-		require((distributionHint.length > 2), Errors.InvalidDistributionHintLength());
+		require((distributionHint.length > != outcomeSlotCount), Errors.InvalidDistributionHintLength());
 
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
 

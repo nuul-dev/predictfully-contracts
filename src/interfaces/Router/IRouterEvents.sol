@@ -40,4 +40,6 @@ interface IRouterEvents {
 	event MarketClosed(uint256 indexed marketID, uint256 outcomeIndexOfWinner);
 
 	event MultiBinaryMarketCreated(uint256[] marketIDs);
+
+	event RouterInitialized(address indexed owner, address indexed addressesProvider);
 }

@@ -12,7 +12,7 @@ library UtilsLib {
 
 		address market = s.markets[marketID].marketAddress;
 
-		require((market == address(0)), Errors.MarketDoesNotExist());
+		require((market != address(0)), Errors.MarketDoesNotExist());
 		return IFixedProductMarketMaker(market);
 	}
 
@@ -27,6 +27,10 @@ library UtilsLib {
 
 		for (uint256 i = 0; i < poolBalances.length; ++i) {
 			totalLiquidity += poolBalances[i];
+			prices[i] = ((totalLiquidity - poolBalances[i]) * 1e18) / totalLiquidity;
+		}
+
+		for (uint256 i = 0; i < poolBalances.length; ++i) {
 			prices[i] = ((totalLiquidity - poolBalances[i]) * 1e18) / totalLiquidity;
 		}
 	}

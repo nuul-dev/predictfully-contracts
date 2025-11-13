@@ -3,7 +3,6 @@ pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
-import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 import {IFixedProductMarketMakerFactory} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
 import {MarketsStorage, Market, ClosingMarketData} from "src/libraries/storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";

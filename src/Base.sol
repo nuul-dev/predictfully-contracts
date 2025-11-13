@@ -4,16 +4,26 @@ pragma solidity ^0.8.27;
 import {IWhitelist} from "helpers/src/interfaces/IWhitelist.sol";
 import {IVault} from "src/interfaces/Vault/IVault.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
-import {IFixedProductMarketMakerFactory} from "./interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {
+	IFixedProductMarketMakerFactory
+} from "./interfaces/external/IFixedProductMarketMakerFactory.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
-import {Initializable} from "@openzeppelin-contracts-upgradeable/proxy/utils/Initializable.sol";
+import {
+	OwnableUpgradeable
+} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {UUPSUpgradeable} from "@openzeppelin-contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import {IERC1155Receiver} from "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
+import {
+	PausableUpgradeable
+} from "@openzeppelin-contracts-upgradeable/utils/PausableUpgradeable.sol";
 
 library BaseStorage {
 	struct Storage {
 		address addressesProvider;
 	}
 
-	bytes32 private constant BASE_STORAGE_LOCATION = 0x64b5b0d0a4a8af18e7f085c8ab876e567869a4381b04891c2b0379a546db438f;
+	bytes32 private constant BASE_STORAGE_LOCATION =
+		0x64b5b0d0a4a8af18e7f085c8ab876e567869a4381b04891c2b0379a546db438f;
 
 	function getBaseStorage() internal pure returns (Storage storage $) {
 		assembly {
@@ -22,7 +32,12 @@ library BaseStorage {
 	}
 }
 
-abstract contract Base is Initializable {
+abstract contract Base is
+	OwnableUpgradeable,
+	UUPSUpgradeable,
+	IERC1155Receiver,
+	PausableUpgradeable
+{
 	error ZeroAddress();
 	error ZeroAmount();
 	error NotWhitelisted();
@@ -43,7 +58,7 @@ abstract contract Base is Initializable {
 	}
 
 	modifier notZeroAmount(uint256 amount) {
-		if (amount == 0) revert ZeroAmount();
+		require((amount > 0), ZeroAmount());
 		_;
 	}
 
@@ -51,12 +66,47 @@ abstract contract Base is Initializable {
 		_disableInitializers();
 	}
 
+	function initialize(address _owner) public virtual initializer {
+		__Ownable_init(_owner);
+		__UUPSUpgradeable_init();
+	}
+
+	/* ======== EXTERNAL/PUBLIC ======== */
+
+	function onERC1155Received(
+		address /*operator*/,
+		address /*from*/,
+		uint256 /*id*/,
+		uint256 /*value*/,
+		bytes calldata /*data*/
+	) public pure override returns (bytes4) {
+		return this.onERC1155Received.selector;
+	}
+
+	function onERC1155BatchReceived(
+		address /*operator*/,
+		address /*from*/,
+		uint256[] calldata /*ids*/,
+		uint256[] calldata /*values*/,
+		bytes calldata /*data*/
+	) public pure override returns (bytes4) {
+		return this.onERC1155BatchReceived.selector;
+	}
+
+	/* ======== INTERNAL ======== */
+
+	function supportsInterface(bytes4 interfaceId) public pure override returns (bool) {
+		return interfaceId == type(IERC1155Receiver).interfaceId || interfaceId == 0x01ffc9a7; // ERC165 interface ID
+	}
+	function _authorizeUpgrade(address newImplementation) internal virtual override onlyOwner {}
+
 	function _getAddressesProvider() internal view returns (IAddressesProvider) {
 		return IAddressesProvider(BaseStorage.getBaseStorage().addressesProvider);
 	}
 
-	function _setAddressesProvider(address _addressesProvider) internal {
-		if (_addressesProvider == address(0)) revert ZeroAddress();
+	function _setAddressesProvider(
+		address _addressesProvider
+	) internal notZeroAddress(_addressesProvider) onlyWhitelisted {
 		BaseStorage.getBaseStorage().addressesProvider = _addressesProvider;
 	}
 }

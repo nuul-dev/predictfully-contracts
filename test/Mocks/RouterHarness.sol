@@ -8,8 +8,6 @@ import {TradingManagerLib} from "src/libraries/managers/TradingManagerLib.sol";
 import {LiquidityManagerLib} from "src/libraries/managers/LiquidityManagerLib.sol";
 import {MarketsStorage, Market} from "src/libraries/storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
-import {IWhitelist} from "helpers/src/interfaces/IWhitelist.sol";
-import {IVault} from "src/interfaces/Vault/IVault.sol";
 import {IFixedProductMarketMakerFactory} from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 import {Base, BaseStorage} from "src/Base.sol";
