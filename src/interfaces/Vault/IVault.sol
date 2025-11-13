@@ -14,23 +14,23 @@ interface IVault is IVaultErrors, IVaultEvents {
 		address to,
 		address tokenAddress,
 		uint256 amount,
-		uint256 outcomeTokensAmount,
+		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 outcomeTokenIndex
+		uint256 shareIndex
 	) external returns (uint256);
 
 	function increaseBalancesOnSell(
 		address to,
 		address tokenAddress,
 		uint256 amount,
-		uint256 outcomeTokensAmount,
+		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 outcomeTokenIndex
+		uint256 shareIndex
 	) external returns (uint256);
 
 	function emergencyWithdraw() external;
 
-	function transferOutcomeTokens(address to, uint256 positionID, uint256 outcomeTokensAmount) external;
+	function transferShares(address to, uint256 positionID, uint256 sharesAmount) external;
 
 	function increaseUserPointsBalance(address user, uint256 amount) external;
 
@@ -38,8 +38,8 @@ interface IVault is IVaultErrors, IVaultEvents {
 
 	function balanceOf(address user, address tokenAddress) external view returns (uint256 amount);
 
-	function getUserMarketOutcomeTokens(
+	function getUserMarketShares(
 		address user,
 		uint256 marketID
-	) external view returns (uint256[32] memory outcomeTokens);
+	) external view returns (uint256[32] memory shares);
 }

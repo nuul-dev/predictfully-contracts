@@ -22,7 +22,7 @@ contract VaultSetUp is BaseSetUp {
 	address public admin = makeAddr("admin");
 
 	uint256 public marketID = 0;
-	uint256 public outcomeTokenIndex = 0;
+	uint256 public shareIndex = 0;
 	uint256 public invalidAmount = amount * 2;
 	uint256 public zeroAmount = 0;
 
@@ -107,9 +107,9 @@ contract VaultSetUp is BaseSetUp {
 			uint256[32] memory usdtShares
 		)
 	{
-		wAvaxShares = vault.getUserMarketOutcomeTokens(_user, marketID);
-		pointsShares = vault.getUserMarketOutcomeTokens(_user, marketID + 1);
-		usdtShares = vault.getUserMarketOutcomeTokens(_user, marketID + 2);
+		wAvaxShares = vault.getUserMarketShares(_user, marketID);
+		pointsShares = vault.getUserMarketShares(_user, marketID + 1);
+		usdtShares = vault.getUserMarketShares(_user, marketID + 2);
 	}
 
 	function _decreaseBalancesOnBuyForAllTokens(uint256 _amount) internal {
@@ -122,7 +122,7 @@ contract VaultSetUp is BaseSetUp {
 			_amount,
 			_amount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 		vault.decreaseBalancesOnBuy(
 			user,
@@ -131,7 +131,7 @@ contract VaultSetUp is BaseSetUp {
 			_amount,
 			_amount,
 			marketID + 1,
-			outcomeTokenIndex
+			shareIndex
 		);
 		vault.decreaseBalancesOnBuy(
 			user,
@@ -140,7 +140,7 @@ contract VaultSetUp is BaseSetUp {
 			_amount,
 			_amount,
 			marketID + 2,
-			outcomeTokenIndex
+			shareIndex
 		);
 
 		vm.stopPrank();

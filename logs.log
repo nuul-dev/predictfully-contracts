@@ -61,7 +61,7 @@ No files changed, compilation skipped
 
   --> /Users/illil/dev/nox/ape/contracts/router/src/interfaces/Vault/IVault.sol:33:53
    |
-33 |     function transferOutcomeTokens(address to, uint256 positionID, uint256 outcomeTokensAmount) external;
+33 |     function transferShares(address to, uint256 positionID, uint256 sharesAmount) external;
    |                                                    ----------
    |
 
@@ -147,7 +147,7 @@ note[unused-import]: unused imports should be removed
 
   --> /Users/illil/dev/nox/ape/contracts/router/src/libraries/managers/TradingManagerLib.sol:95:39
    |
-95 |     function _validateSellParams(uint256 marketID, uint256 outcomeTokensToSell, uint256 outcomeIndex) private view {
+95 |     function _validateSellParams(uint256 marketID, uint256 sharesToSell, uint256 outcomeIndex) private view {
    |                                      --------
    |
 
@@ -511,7 +511,7 @@ note[unused-import]: unused imports should be removed
 
   --> /Users/illil/dev/nox/ape/contracts/router/test/Mocks/RouterHarness.sol:35:38
    |
-35 |     function validateSellParams(uint256 marketID, uint256 outcomeTokensToSell, uint256 outcomeIndex) public view {
+35 |     function validateSellParams(uint256 marketID, uint256 sharesToSell, uint256 outcomeIndex) public view {
    |                                     --------
    |
 

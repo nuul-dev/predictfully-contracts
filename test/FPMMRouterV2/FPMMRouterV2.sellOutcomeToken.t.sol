@@ -12,25 +12,25 @@
 
 // import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
-// contract SellOutcomeTokensTest is TestHelper {
-// 	function test_sellOutcomeTokens_Success() public {
+// contract SellSharesTest is TestHelper {
+// 	function test_sellShares_Success() public {
 // 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(question, fundingAmount);
 
 // 		_depositInVault(randomUser, fundingAmount);
 
-// 		_buyOutcomeTokens(marketID, randomUser);
+// 		_buyShares(marketID, randomUser);
 
 // 		uint256[] memory poolBalances = fpmm.getPoolBalances();
 // 		uint256 balanceBefore = poolBalances[outcomeIndex];
 
-// 		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketOutcomeTokens(randomUser, marketID);
+// 		uint256[32] memory usersSharesAmount = vault.getUserMarketShares(randomUser, marketID);
 
 // 		vm.prank(owner);
-// 		uint256 tokenSold = fpmmRouter.sellOutcomeTokens(
+// 		uint256 tokenSold = fpmmRouter.sellShares(
 // 			marketID,
-// 			usersOutcomeTokensAmount[outcomeIndex],
+// 			usersSharesAmount[outcomeIndex],
 // 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
+// 			minSharesToBuy,
 // 			randomUser
 // 		);
 
@@ -45,40 +45,40 @@
 // 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 // 		_depositInVault(randomUser, fundingAmount);
-// 		_buyOutcomeTokens(marketID, randomUser);
+// 		_buyShares(marketID, randomUser);
 
 // 		vm.startPrank(owner);
 // 		fpmmRouter.closeMarket(outcomeIndex, marketID);
 
 // 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-// 		fpmmRouter.sellOutcomeTokens(marketID, outcomeTokensToSell, outcomeIndex, minOutcomeTokensToBuy, randomUser);
+// 		fpmmRouter.sellShares(marketID, sharesToSell, outcomeIndex, minSharesToBuy, randomUser);
 // 	}
 
 // 	function test_RevertIf_notWhitelisted() public {
 // 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 // 		_depositInVault(randomUser, fundingAmount);
-// 		_buyOutcomeTokens(marketID, randomUser);
+// 		_buyShares(marketID, randomUser);
 
 // 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
-// 		fpmmRouter.sellOutcomeTokens(marketID, outcomeTokensToSell, outcomeIndex, minOutcomeTokensToBuy, randomUser);
+// 		fpmmRouter.sellShares(marketID, sharesToSell, outcomeIndex, minSharesToBuy, randomUser);
 // 	}
 
 // 	function test_RevertIf_slippageTooHigh() public {
 // 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 // 		_depositInVault(randomUser, fundingAmount);
-// 		_buyOutcomeTokens(marketID, randomUser);
+// 		_buyShares(marketID, randomUser);
 
-// 		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketOutcomeTokens(randomUser, marketID);
+// 		uint256[32] memory usersSharesAmount = vault.getUserMarketShares(randomUser, marketID);
 
 // 		uint256 invalidMinReturnAmount = 1e20;
 
 // 		vm.startPrank(owner);
 // 		vm.expectRevert(Errors.SlippageTooHigh.selector);
-// 		fpmmRouter.sellOutcomeTokens(
+// 		fpmmRouter.sellShares(
 // 			marketID,
-// 			usersOutcomeTokensAmount[outcomeIndex],
+// 			usersSharesAmount[outcomeIndex],
 // 			outcomeIndex,
 // 			invalidMinReturnAmount,
 // 			randomUser

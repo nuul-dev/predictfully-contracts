@@ -10,7 +10,7 @@
 
 // 		_depositInVault(randomUser, fundingAmount);
 
-// 		uint256 tokensBought = _buyOutcomeTokens(marketID, randomUser);
+// 		uint256 tokensBought = _buyShares(marketID, randomUser);
 
 // 		uint256 returnAmount = fpmmRouter.calcReturnAmountForTokens(marketID, tokensBought, outcomeIndex);
 
@@ -19,6 +19,6 @@
 
 // 	function test_RevertIf_marketDoesNotExist() public {
 // 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-// 		fpmmRouter.calcReturnAmountForTokens(invalidMarketID, outcomeTokensToSell, outcomeIndex);
+// 		fpmmRouter.calcReturnAmountForTokens(invalidMarketID, sharesToSell, outcomeIndex);
 // 	}
 // }

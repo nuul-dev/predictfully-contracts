@@ -3,7 +3,7 @@ pragma solidity ^0.8.27;
 
 struct UserData {
 	mapping(address => uint256) balances;
-	mapping(uint256 => uint256[32]) outcomeTokens;
+	mapping(uint256 => uint256[32]) shares;
 }
 
 library VaultStorage {

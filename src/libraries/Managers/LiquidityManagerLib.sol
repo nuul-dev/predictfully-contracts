@@ -1,9 +1,9 @@
-// SPDX-License-IDentifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
-import {MarketsStorage} from "src/libraries/Storages/MarketsStorage.sol";
+import {MarketsStorage} from "src/libraries/storages/MarketsStorage.sol";
 
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {Base} from "src/Base.sol";
@@ -74,6 +74,7 @@ library LiquidityManagerLib {
 		emit Events.LiquidityRemoved(marketID, sharesToBurn);
 	}
 
+	// TODO: fix precition loss
 	function _addInitialLiquidity(
 		uint256 marketID,
 		uint256 collateralAmount,

@@ -5,8 +5,7 @@ import {Vm} from "forge-std/Vm.sol";
 import {console2} from "forge-std/console2.sol";
 
 contract FileUtilsState {
-	Vm internal vm =
-		Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+	Vm internal vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
 	string public pathToContracts = "deployments/Contracts.json";
 
@@ -59,18 +58,10 @@ contract FileWriteUtils is FileUtilsState {
 				string.concat(chainObjKey, ".", keysOfChainObj[i])
 			);
 
-			chainObj = vm.serializeAddress(
-				chainObjKey,
-				keysOfChainObj[i],
-				addressOfContract
-			);
+			chainObj = vm.serializeAddress(chainObjKey, keysOfChainObj[i], addressOfContract);
 		}
 
-		chainObj = vm.serializeAddress(
-			chainObjKey,
-			contractName,
-			contractAddress
-		);
+		chainObj = vm.serializeAddress(chainObjKey, contractName, contractAddress);
 
 		vm.writeJson(chainObj, pathToContracts, chainObjKey);
 	}
@@ -84,11 +75,7 @@ contract FileWriteUtils is FileUtilsState {
 
 		if (isChainExist) return json;
 
-		string memory mainObj = vm.serializeString(
-			mainObjKey,
-			vm.toString(chainId),
-			"{}"
-		);
+		string memory mainObj = vm.serializeString(mainObjKey, vm.toString(chainId), "{}");
 
 		vm.writeJson(mainObj, pathToContracts);
 
@@ -122,10 +109,7 @@ contract FileReadUtils is FileUtilsState {
 	function _checkFileExist() internal {
 		bool isFileExist = vm.exists(pathToContracts);
 
-		require(
-			isFileExist,
-			string.concat("File with path ", pathToContracts, " does not exist")
-		);
+		require(isFileExist, string.concat("File with path ", pathToContracts, " does not exist"));
 	}
 
 	function _checkChainExist(
@@ -135,10 +119,7 @@ contract FileReadUtils is FileUtilsState {
 	) internal view {
 		bool isChainExist = vm.keyExistsJson(json, chainObjKey);
 
-		require(
-			isChainExist,
-			string.concat("Chain ", vm.toString(chainId), " does not exist")
-		);
+		require(isChainExist, string.concat("Chain ", vm.toString(chainId), " does not exist"));
 	}
 
 	function _checkContractExist(

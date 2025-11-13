@@ -1,4 +1,4 @@
-// SPDX-License-IDentifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
 import {IRouterEvents} from "./IRouterEvents.sol";
@@ -17,21 +17,21 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 
 	function claimMarketRewards(uint256 marketID, uint256 outcomeIndex, address user) external;
 
-	function buyOutcomeTokens(
+	function buyShares(
 		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
-		uint256 minOutcomeTokensToBuy,
+		uint256 minSharesToBuy,
 		address buyer
-	) external returns (uint256 outcomeTokensBought);
+	) external returns (uint256 sharesBought);
 
-	function sellOutcomeTokens(
+	function sellShares(
 		uint256 marketID,
-		uint256 returnAmount,
+		uint256 sharesToSell,
 		uint256 outcomeIndex,
-		uint256 maxOutcomeTokensToSell,
+		uint256 minReturnAmount,
 		address seller
-	) external returns (uint256 outcomeTokensSold);
+	) external returns (uint256 sharesSold);
 
 	function getOutcomePrices(uint256 marketID) external view returns (uint256[] memory);
 

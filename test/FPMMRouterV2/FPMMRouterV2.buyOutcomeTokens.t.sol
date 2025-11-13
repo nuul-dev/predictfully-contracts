@@ -1,26 +1,26 @@
-// // SPDX-License-IDentifier: UNLICENSED
+ // // SPDX-License-IDentifier: UNLICENSED
 // pragma solidity ^0.8.27;
 
 // import {TestHelper} from "test/FpmmRouterV2/_TestHelper.sol";
 
 // import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 
-// contract BuyOutcomeTokensTest is TestHelper {
-// 	function test_buyOutcomeTokens() public {
+// contract BuySharesTest is TestHelper {
+// 	function test_buyShares() public {
 // 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 // 		_depositInVault(randomUser, fundingAmount);
 
 // 		vm.prank(owner);
-// 		uint256 tokensBought = fpmmRouter.buyOutcomeTokens(
+// 		uint256 tokensBought = fpmmRouter.buyShares(
 // 			marketID,
 // 			fundingAmount,
 // 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
+// 			minSharesToBuy,
 // 			randomUser
 // 		);
 
-// 		uint256[32] memory userBalanceOnRewarder = vault.getUserMarketOutcomeTokens(randomUser, marketID);
+// 		uint256[32] memory userBalanceOnRewarder = vault.getUserMarketShares(randomUser, marketID);
 
 // 		assertGt(tokensBought, 0, "Should receive outcome tokens");
 // 		assertEq(userBalanceOnRewarder[outcomeIndex], tokensBought, "Rewarder should have received outcome tokens");
@@ -33,13 +33,13 @@
 // 		fpmmRouter.closeMarket(0, marketID);
 
 // 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-// 		fpmmRouter.buyOutcomeTokens(marketID, fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
+// 		fpmmRouter.buyShares(marketID, fundingAmount, outcomeIndex, minSharesToBuy, randomUser);
 // 	}
 
 // 	function test_RevertIf_notWhitelisted() public {
 // 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
 
 // 		vm.expectRevert(Errors.NotWhitelisted.selector);
-// 		fpmmRouter.buyOutcomeTokens(marketID, fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
+// 		fpmmRouter.buyShares(marketID, fundingAmount, outcomeIndex, minSharesToBuy, randomUser);
 // 	}
 // }

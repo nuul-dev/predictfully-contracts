@@ -47,37 +47,23 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 	}
 
 	function test_RevertIf_tokenZeroAddress() public {
 		vm.expectRevert(Base.ZeroAddress.selector);
-		vault.increaseBalancesOnSell(user, address(0), amount, amount, marketID, outcomeTokenIndex);
+		vault.increaseBalancesOnSell(user, address(0), amount, amount, marketID, shareIndex);
 	}
 
 	function test_RevertIf_tokensZeroAmount() public {
 		vm.expectRevert(Base.ZeroAmount.selector);
-		vault.increaseBalancesOnSell(
-			user,
-			WAVAX_ADDRESS,
-			zeroAmount,
-			amount,
-			marketID,
-			outcomeTokenIndex
-		);
+		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, zeroAmount, amount, marketID, shareIndex);
 	}
 
-	function test_RevertIf_outcomeTokensZeroAmount() public {
+	function test_RevertIf_sharesZeroAmount() public {
 		vm.expectRevert(Base.ZeroAmount.selector);
-		vault.increaseBalancesOnSell(
-			user,
-			WAVAX_ADDRESS,
-			amount,
-			zeroAmount,
-			marketID,
-			outcomeTokenIndex
-		);
+		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, amount, zeroAmount, marketID, shareIndex);
 	}
 
 	function test_RevertIf_contractIsPaused() public {
@@ -90,14 +76,7 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 		vm.startPrank(ROUTER_ADDRESS);
 
 		vm.expectRevert(PausableUpgradeable.EnforcedPause.selector);
-		vault.increaseBalancesOnSell(
-			user,
-			WAVAX_ADDRESS,
-			amount,
-			amount,
-			marketID,
-			outcomeTokenIndex
-		);
+		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, amount, amount, marketID, shareIndex);
 
 		vm.stopPrank();
 	}
@@ -109,14 +88,7 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 		vm.startPrank(user);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
-		vault.increaseBalancesOnSell(
-			user,
-			WAVAX_ADDRESS,
-			amount,
-			amount,
-			marketID,
-			outcomeTokenIndex
-		);
+		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, amount, amount, marketID, shareIndex);
 
 		vm.stopPrank();
 	}
@@ -126,21 +98,14 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 
 		_approveAllTokens(_amount);
 
-		vault.increaseBalancesOnSell(
-			user,
-			WAVAX_ADDRESS,
-			_amount,
-			_amount,
-			marketID,
-			outcomeTokenIndex
-		);
+		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, _amount, _amount, marketID, shareIndex);
 		vault.increaseBalancesOnSell(
 			user,
 			POINTS_ADDRESS,
 			_amount,
 			_amount,
 			marketID + 1,
-			outcomeTokenIndex
+			shareIndex
 		);
 		vault.increaseBalancesOnSell(
 			user,
@@ -148,7 +113,7 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 			_amount,
 			_amount,
 			marketID + 2,
-			outcomeTokenIndex
+			shareIndex
 		);
 
 		vm.stopPrank();

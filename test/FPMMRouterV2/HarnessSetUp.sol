@@ -98,16 +98,16 @@
 // 		IConditionalTokens(conditionalTokens).setApprovalForAll(address(routerHarness), true);
 // 	}
 
-// 	function _buyOutcomeTokens(
+// 	function _buyShares(
 // 		uint256 marketID,
 // 		address buyer
-// 	) internal override returns (uint256 outcomeTokensBought) {
+// 	) internal override returns (uint256 sharesBought) {
 // 		vm.prank(owner);
-// 		outcomeTokensBought = routerHarness.buyOutcomeTokens(
+// 		sharesBought = routerHarness.buyShares(
 // 			marketID,
 // 			fundingAmount,
 // 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
+// 			minSharesToBuy,
 // 			buyer
 // 		);
 // 	}

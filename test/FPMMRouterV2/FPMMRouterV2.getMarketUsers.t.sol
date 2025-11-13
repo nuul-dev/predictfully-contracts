@@ -18,8 +18,8 @@
 //         _depositInVault(randomUser, fundingAmount);
 //         _depositInVault(randomUser1, fundingAmount);
 
-//         _buyOutcomeTokens(marketID, randomUser);
-//         _buyOutcomeTokens(marketID, randomUser1);
+//         _buyShares(marketID, randomUser);
+//         _buyShares(marketID, randomUser1);
 
 //         address[] memory users = fpmmRouter.getMarketUsers(marketID);
 

@@ -15,7 +15,7 @@ import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /* ====== LIBRARIES IMPORTS ====== */
-import {VaultStorage, UserData} from "src/libraries/Storages/VaultStorage.sol";
+import {VaultStorage, UserData} from "src/libraries/storages/VaultStorage.sol";
 import {Base} from "src/Base.sol";
 
 contract Vault is IVault, Base {
@@ -133,14 +133,14 @@ contract Vault is IVault, Base {
 		address to,
 		address tokenAddress,
 		uint256 tokensAmount,
-		uint256 outcomeTokensAmount,
+		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 outcomeTokenIndex
+		uint256 shareIndex
 	)
 		external
 		notZeroAddress(user)
 		notZeroAddress(tokenAddress)
-		notZeroAmount(outcomeTokensAmount)
+		notZeroAmount(sharesAmount)
 		notInsufficientAmount(balanceOf(user, tokenAddress), tokensAmount)
 		whenNotPaused
 		onlyWhitelisted
@@ -149,10 +149,10 @@ contract Vault is IVault, Base {
 	{
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[user];
-		uint256[32] storage userOutcomeTokens = userData.outcomeTokens[marketID];
+		uint256[32] storage userShares = userData.shares[marketID];
 
 		userData.balances[tokenAddress] -= tokensAmount;
-		userOutcomeTokens[outcomeTokenIndex] += outcomeTokensAmount;
+		userShares[shareIndex] += sharesAmount;
 
 		IERC20(tokenAddress).safeTransfer(to, tokensAmount);
 
@@ -161,9 +161,9 @@ contract Vault is IVault, Base {
 			to,
 			tokenAddress,
 			tokensAmount,
-			outcomeTokensAmount,
+			sharesAmount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 
 		return tokensAmount;
@@ -173,15 +173,15 @@ contract Vault is IVault, Base {
 		address user,
 		address tokenAddress,
 		uint256 tokensAmount,
-		uint256 outcomeTokensAmount,
+		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 outcomeTokenIndex
+		uint256 shareIndex
 	)
 		external
 		notZeroAddress(user)
 		notZeroAddress(tokenAddress)
 		notZeroAmount(tokensAmount)
-		notZeroAmount(outcomeTokensAmount)
+		notZeroAmount(sharesAmount)
 		whenNotPaused
 		onlyWhitelisted
 		nonReentrant
@@ -189,16 +189,16 @@ contract Vault is IVault, Base {
 	{
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[user];
-		uint256[32] storage userOutcomeTokens = userData.outcomeTokens[marketID];
+		uint256[32] storage userShares = userData.shares[marketID];
 
 		require(
-			userOutcomeTokens[outcomeTokenIndex] >= outcomeTokensAmount,
-			InsufficientAmount(userOutcomeTokens[outcomeTokenIndex], outcomeTokensAmount)
+			userShares[shareIndex] >= sharesAmount,
+			InsufficientAmount(userShares[shareIndex], sharesAmount)
 		);
 
 		userData.balances[tokenAddress] += tokensAmount;
 
-		userOutcomeTokens[outcomeTokenIndex] -= outcomeTokensAmount;
+		userShares[shareIndex] -= sharesAmount;
 
 		IERC20(tokenAddress).safeTransferFrom(msg.sender, address(this), tokensAmount);
 
@@ -206,9 +206,9 @@ contract Vault is IVault, Base {
 			user,
 			tokenAddress,
 			tokensAmount,
-			outcomeTokensAmount,
+			sharesAmount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 
 		return tokensAmount;
@@ -232,17 +232,17 @@ contract Vault is IVault, Base {
 		}
 	}
 
-	function transferOutcomeTokens(
+	function transferShares(
 		address to,
 		uint256 positionID,
-		uint256 outcomeTokensAmount
-	) external notZeroAmount(outcomeTokensAmount) whenNotPaused onlyWhitelisted {
+		uint256 sharesAmount
+	) external notZeroAmount(sharesAmount) whenNotPaused onlyWhitelisted {
 		IAddressesProvider addressesProvider = _getAddressesProvider();
 		IConditionalTokens conditionalTokens = IConditionalTokens(
 			addressesProvider.getConditionalTokens()
 		);
 
-		conditionalTokens.safeTransferFrom(address(this), to, positionID, outcomeTokensAmount, "");
+		conditionalTokens.safeTransferFrom(address(this), to, positionID, sharesAmount, "");
 	}
 
 	function increaseUserPointsBalance(
@@ -332,17 +332,14 @@ contract Vault is IVault, Base {
 		address user,
 		address tokenAddress
 	) public view notZeroAddress(user) notZeroAddress(tokenAddress) returns (uint256 amount) {
-		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
-		UserData storage userData = vs.usersData[user];
-
-		amount = userData.balances[tokenAddress];
+		amount = VaultStorage.getVaultStorage().usersData[user].balances[tokenAddress];
 	}
 
-	function getUserMarketOutcomeTokens(
+	function getUserMarketShares(
 		address user,
 		uint256 marketID
-	) external view notZeroAddress(user) returns (uint256[32] memory outcomeTokens) {
-		outcomeTokens = VaultStorage.getVaultStorage().usersData[user].outcomeTokens[marketID];
+	) external view notZeroAddress(user) returns (uint256[32] memory shares) {
+		shares = VaultStorage.getVaultStorage().usersData[user].shares[marketID];
 	}
 
 	function getAllTokenAddresses() external view returns (address[] memory tokenAddresses) {

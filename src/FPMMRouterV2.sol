@@ -1,4 +1,4 @@
-// SPDX-License-IDentifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
@@ -19,9 +19,9 @@ import {
 } from "src/libraries/storages/MarketsStorage.sol";
 
 import {MarketManagerLib} from "src/libraries/managers/MarketManagerLib.sol";
-import {LiquidityManagerLib} from "src/libraries/Managers/LiquidityManagerLib.sol";
-import {TradingManagerLib} from "src/libraries/Managers/TradingManagerLib.sol";
-import {RewardsManagerLib} from "src/libraries/Managers/RewardsManagerLib.sol";
+import {LiquidityManagerLib} from "src/libraries/managers/LiquidityManagerLib.sol";
+import {TradingManagerLib} from "src/libraries/managers/TradingManagerLib.sol";
+import {RewardsManagerLib} from "src/libraries/managers/RewardsManagerLib.sol";
 import {UtilsLib} from "src/libraries/UtilsLib.sol";
 
 import {Base, BaseStorage} from "src/Base.sol";
@@ -39,7 +39,6 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		emit RouterInitialized(msg.sender, addressesProvider);
 	}
 
-	// TODO: Add modifier to check if market is active in LIB
 	function addLiquidity(
 		uint256 marketID,
 		uint256 fundingAmount,
@@ -66,38 +65,36 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		return LiquidityManagerLib.withdrawMarketFees(marketID);
 	}
 
-	// TODO: Add modifier to check if market is active in LIB
-	function buyOutcomeTokens(
+	function buyShares(
 		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
-		uint256 minOutcomeTokensToBuy,
+		uint256 minSharesToBuy,
 		address buyer
-	) external onlyWhitelisted nonReentrant returns (uint256 outcomeTokensBought) {
+	) external onlyWhitelisted nonReentrant returns (uint256 sharesBought) {
 		return
-			TradingManagerLib.buyOutcomeTokens(
+			TradingManagerLib.buyShares(
 				_getAddressesProvider(),
 				marketID,
 				investmentAmount,
 				outcomeIndex,
-				minOutcomeTokensToBuy,
+				minSharesToBuy,
 				buyer
 			);
 	}
 
-	// TODO: Add modifier to check if market is active in LIB
-	function sellOutcomeTokens(
+	function sellShares(
 		uint256 marketID,
-		uint256 outcomeTokensToSell,
+		uint256 sharesToSell,
 		uint256 outcomeIndex,
 		uint256 minReturnAmount,
 		address seller
-	) external onlyWhitelisted nonReentrant returns (uint256 outcomeTokensSold) {
+	) external onlyWhitelisted nonReentrant returns (uint256 sharesSold) {
 		return
-			TradingManagerLib.sellOutcomeTokens(
+			TradingManagerLib.sellShares(
 				_getAddressesProvider(),
 				marketID,
-				outcomeTokensToSell,
+				sharesToSell,
 				outcomeIndex,
 				minReturnAmount,
 				seller
@@ -194,15 +191,10 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 
 	function calcReturnAmountForTokens(
 		uint256 marketID,
-		uint256 outcomeTokensToSell,
+		uint256 sharesToSell,
 		uint256 outcomeIndex
 	) external view returns (uint256) {
-		return
-			TradingManagerLib.calcReturnAmountForTokens(
-				marketID,
-				outcomeTokensToSell,
-				outcomeIndex
-			);
+		return TradingManagerLib.calcReturnAmountForTokens(marketID, sharesToSell, outcomeIndex);
 	}
 
 	function checkUsersMarketRewards(

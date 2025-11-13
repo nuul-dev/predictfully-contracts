@@ -43,12 +43,12 @@ contract RouterHarness is FPMMRouterV2 {
 
 	function validateSellParams(
 		uint256 marketID,
-		uint256 outcomeTokensToSell,
+		uint256 sharesToSell,
 		uint256 outcomeIndex
 	) public view {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
-		if (outcomeTokensToSell == 0) revert Base.ZeroAmount();
+		if (sharesToSell == 0) revert Base.ZeroAmount();
 		if (s.markets[marketID].marketAddress == address(0)) {
 			revert Errors.MarketDoesNotExist();
 		}
@@ -61,32 +61,32 @@ contract RouterHarness is FPMMRouterV2 {
 		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 outcomeIndex,
-		uint256 minOutcomeTokensToBuy,
+		uint256 minSharesToBuy,
 		address buyer
 	) public returns (uint256) {
 		return
-			TradingManagerLib.buyOutcomeTokens(
+			TradingManagerLib.buyShares(
 				_getAddressesProvider(),
 				marketID,
 				investmentAmount,
 				outcomeIndex,
-				minOutcomeTokensToBuy,
+				minSharesToBuy,
 				buyer
 			);
 	}
 
 	function executeSell(
 		uint256 marketID,
-		uint256 outcomeTokensToSell,
+		uint256 sharesToSell,
 		uint256 outcomeIndex,
 		uint256 returnAmount,
 		address seller
 	) public returns (uint256) {
 		return
-			TradingManagerLib.sellOutcomeTokens(
+			TradingManagerLib.sellShares(
 				_getAddressesProvider(),
 				marketID,
-				outcomeTokensToSell,
+				sharesToSell,
 				outcomeIndex,
 				returnAmount,
 				seller

@@ -1,11 +1,11 @@
-// SPDX-License-IDentifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
-import {MarketsStorage, Market} from "src/libraries/Storages/MarketsStorage.sol";
+import {MarketsStorage, Market} from "src/libraries/storages/MarketsStorage.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 import {IVault} from "src/interfaces/Vault/IVault.sol";
 import {Base} from "src/Base.sol";
@@ -30,10 +30,10 @@ library RewardsManagerLib {
 			revert Base.ZeroAddress();
 		}
 
-		uint256[32] memory userBalance = vault.getUserMarketOutcomeTokens(user, marketID);
+		uint256[32] memory userBalance = vault.getUserMarketShares(user, marketID);
 		if (userBalance[outcomeIndex] == 0) return;
 
-		vault.transferOutcomeTokens(
+		vault.transferShares(
 			address(this),
 			market.positionIDs[outcomeIndex],
 			userBalance[outcomeIndex]

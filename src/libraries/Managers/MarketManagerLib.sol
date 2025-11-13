@@ -1,4 +1,4 @@
-// SPDX-License-IDentifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
@@ -111,7 +111,7 @@ library MarketManagerLib {
 
 		if (collateralAmount > 0) {
 			IERC20(collateralToken).transferFrom(msg.sender, address(this), collateralAmount);
-			IERC20(collateralToken).approve(address(this), collateralAmount);
+			// IERC20(collateralToken).approve(address(this), collateralAmount);
 		}
 
 		for (uint256 i = 0; i < marketsAmount; i++) {

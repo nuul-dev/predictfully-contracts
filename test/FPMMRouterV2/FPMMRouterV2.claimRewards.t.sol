@@ -12,7 +12,7 @@
 
 // 		_depositInVault(randomUser, fundingAmount);
 
-// 		uint256 tokensBought = _buyOutcomeTokens(marketID, randomUser);
+// 		uint256 tokensBought = _buyShares(marketID, randomUser);
 
 // 		assertGt(tokensBought, 0, "Should have bought some tokens");
 

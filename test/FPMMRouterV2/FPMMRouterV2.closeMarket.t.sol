@@ -18,8 +18,8 @@
 // 		_depositInVault(randomUser, fundingAmount);
 // 		_depositInVault(randomUser1, fundingAmount);
 
-// 		_buyOutcomeTokens(marketID, randomUser);
-// 		_buyOutcomeTokens(marketID, randomUser1);
+// 		_buyShares(marketID, randomUser);
+// 		_buyShares(marketID, randomUser1);
 
 // 		uint256 userBalanceBefore = vault.balanceOf(randomUser, collateralToken);
 // 		uint256 user1BalanceBefore = vault.balanceOf(randomUser1, collateralToken);

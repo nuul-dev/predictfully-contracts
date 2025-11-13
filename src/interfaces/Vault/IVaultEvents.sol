@@ -10,17 +10,17 @@ interface IVaultEvents {
 		address indexed to,
 		address indexed tokenAddress,
 		uint256 amount,
-		uint256 outcomeTokensAmount,
+		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 outcomeTokenIndex
+		uint256 shareIndex
 	);
 	event BalancesIncreasedOnSell(
 		address indexed to,
 		address indexed tokenAddress,
 		uint256 amount,
-		uint256 outcomeTokensAmount,
+		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 outcomeTokenIndex
+		uint256 shareIndex
 	);
 
 	event EmergencyWithdrawn(address indexed to, uint256 amount);

@@ -21,12 +21,12 @@
 // 			marketsToClose[i] = ClosingMarketData({outcomeIndexToPayout: 0, marketID: marketIDs[i]});
 // 		}
 
-// 		fpmmRouter.buyOutcomeTokens(marketIDs[0], fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
+// 		fpmmRouter.buyShares(marketIDs[0], fundingAmount, outcomeIndex, minSharesToBuy, randomUser);
 
 // 		fpmmRouter.closeMultiBinaryMarket(marketsToClose);
 
 // 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-// 		fpmmRouter.buyOutcomeTokens(marketIDs[0], fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
+// 		fpmmRouter.buyShares(marketIDs[0], fundingAmount, outcomeIndex, minSharesToBuy, randomUser);
 
 // 		vm.stopPrank();
 // 	}

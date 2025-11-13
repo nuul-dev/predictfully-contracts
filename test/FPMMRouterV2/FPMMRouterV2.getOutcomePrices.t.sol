@@ -26,7 +26,7 @@
 
 // 		_depositInVault(randomUser, fundingAmount);
 
-// 		_buyOutcomeTokens(marketID, randomUser);
+// 		_buyShares(marketID, randomUser);
 
 // 		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketID);
 

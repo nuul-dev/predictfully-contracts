@@ -33,8 +33,8 @@
 // 	uint256 outcomeIndex = 0;
 // 	uint256 outComeSlots = 2;
 // 	uint256 fundingAmount = 1e18;
-// 	uint256 minOutcomeTokensToBuy = 1;
-// 	uint256 outcomeTokensToSell = 1e18;
+// 	uint256 minSharesToBuy = 1;
+// 	uint256 sharesToSell = 1e18;
 
 // 	uint256 invalidMarketID = 9999;
 // 	uint256 invalidOutcomeIndex = 999;
@@ -104,13 +104,13 @@
 // 		vm.stopPrank();
 // 	}
 
-// 	function _buyOutcomeTokens(uint256 marketID, address buyer) internal virtual returns (uint256 outcomeTokensBought) {
+// 	function _buyShares(uint256 marketID, address buyer) internal virtual returns (uint256 sharesBought) {
 // 		vm.prank(owner);
-// 		outcomeTokensBought = fpmmRouter.buyOutcomeTokens(
+// 		sharesBought = fpmmRouter.buyShares(
 // 			marketID,
 // 			fundingAmount / 2,
 // 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
+// 			minSharesToBuy,
 // 			buyer
 // 		);
 // 	}

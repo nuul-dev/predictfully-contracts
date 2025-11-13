@@ -45,34 +45,34 @@
 // 		_depositInVault(randomUser, fundingAmount * 3);
 
 // 		vm.prank(owner);
-// 		fpmmRouter.buyOutcomeTokens(
+// 		fpmmRouter.buyShares(
 // 			marketID,
 // 			fundingAmount / 2,
 // 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
+// 			minSharesToBuy,
 // 			randomUser
 // 		);
 
-// 		uint256[32] memory usersOutcomeTokens = vault.getUserMarketOutcomeTokens(
+// 		uint256[32] memory usersShares = vault.getUserMarketShares(
 // 			randomUser,
 // 			marketID
 // 		);
 
 // 		vm.prank(owner);
-// 		fpmmRouter.sellOutcomeTokens(
+// 		fpmmRouter.sellShares(
 // 			marketID,
-// 			usersOutcomeTokens[outcomeIndex] / 2,
+// 			usersShares[outcomeIndex] / 2,
 // 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
+// 			minSharesToBuy,
 // 			randomUser
 // 		);
 
 // 		vm.prank(owner);
-// 		fpmmRouter.buyOutcomeTokens(
+// 		fpmmRouter.buyShares(
 // 			marketID,
 // 			fundingAmount / 2,
 // 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
+// 			minSharesToBuy,
 // 			randomUser
 // 		);
 // 	}

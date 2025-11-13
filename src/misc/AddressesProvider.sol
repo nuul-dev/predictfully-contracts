@@ -1,4 +1,4 @@
-// SPDX-License-IDentifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
@@ -96,7 +96,7 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 	function setwAvaxAddress(
 		address _wAvaxAddress
 	) external onlyOwner notZeroAddress(_wAvaxAddress) {
-		address oldwAvax = _wAvaxAddress;
+		address oldwAvax = wAvax;
 		wAvax = _wAvaxAddress;
 		emit wAvaxAddressSet(oldwAvax, _wAvaxAddress);
 	}

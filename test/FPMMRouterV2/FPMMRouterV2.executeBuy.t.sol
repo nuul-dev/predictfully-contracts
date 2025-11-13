@@ -16,33 +16,33 @@
 
 // 		_depositInVault(randomUser, fundingAmount);
 
-// 		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketOutcomeTokens(
+// 		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketShares(
 // 			randomUser,
 // 			marketID
 // 		);
 
-// 		uint256 outcomeTokensBought = routerHarness.executeBuy(
+// 		uint256 sharesBought = routerHarness.executeBuy(
 // 			marketID,
 // 			fundingAmount,
 // 			outcomeIndex,
-// 			minOutcomeTokensToBuy,
+// 			minSharesToBuy,
 // 			randomUser
 // 		);
 
-// 		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketOutcomeTokens(
+// 		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketShares(
 // 			randomUser,
 // 			marketID
 // 		);
 
 // 		assertEq(
-// 			userSharesBalanceAfter[outcomeIndex] - outcomeTokensBought,
+// 			userSharesBalanceAfter[outcomeIndex] - sharesBought,
 // 			userSharesBalanceBefore[outcomeIndex]
 // 		);
 // 	}
 
 // 	function test_RevertIf_slippageTooHigh() public {
 // 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
-// 		uint256 invalidMinOutcomeTokensToBuy = 1e20;
+// 		uint256 invalidMinSharesToBuy = 1e20;
 
 // 		_depositInVault(randomUser, fundingAmount);
 
@@ -51,7 +51,7 @@
 // 			marketID,
 // 			fundingAmount,
 // 			outcomeIndex,
-// 			invalidMinOutcomeTokensToBuy,
+// 			invalidMinSharesToBuy,
 // 			randomUser
 // 		);
 // 	}

@@ -46,7 +46,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 	}
 
@@ -59,13 +59,13 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 
 		vm.stopPrank();
 	}
 
-	function test_RevertIf_outcomeTokensZeroAmount() public {
+	function test_RevertIf_sharesZeroAmount() public {
 		vm.expectRevert(Base.ZeroAmount.selector);
 		vault.decreaseBalancesOnBuy(
 			user,
@@ -74,11 +74,11 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			zeroAmount,
 			zeroAmount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 	}
 
-	function test_RevertIf_insufficientOutcomeTokensAmount() public {
+	function test_RevertIf_insufficientSharesAmount() public {
 		_depositAllTokens(user, amount);
 
 		vm.startPrank(ROUTER_ADDRESS);
@@ -94,7 +94,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			invalidAmount,
 			invalidAmount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 
 		vm.stopPrank();
@@ -114,7 +114,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 
 		vm.stopPrank();
@@ -131,7 +131,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			outcomeTokenIndex
+			shareIndex
 		);
 
 		vm.stopPrank();
