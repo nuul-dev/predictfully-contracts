@@ -8,7 +8,7 @@ import {
 import {IVaultErrors} from "src/interfaces/Vault/IVaultErrors.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-
+import {Base} from "src/Base.sol";
 contract WithdrawNativeTest is VaultSetUp {
 	function test_withdrawNative() public {
 		_depositNative(user, 1 ether);
@@ -28,7 +28,7 @@ contract WithdrawNativeTest is VaultSetUp {
 		vm.prank(user);
 		vm.expectRevert(
 			abi.encodeWithSelector(
-				IVaultErrors.InsufficientAmount.selector,
+				Base.InsufficientAmount.selector,
 				vault.balanceOf(user, WAVAX_ADDRESS),
 				invalidAmount
 			)

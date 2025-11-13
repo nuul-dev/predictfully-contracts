@@ -63,7 +63,7 @@ contract WithdrawTest is VaultSetUp {
 	function test_RevertIf_insufficientAmount() public {
 		vm.expectRevert(
 			abi.encodeWithSelector(
-				IVaultErrors.InsufficientAmount.selector,
+				Base.InsufficientAmount.selector,
 				vault.balanceOf(user, WAVAX_ADDRESS),
 				invalidAmount
 			)

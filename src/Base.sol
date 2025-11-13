@@ -47,7 +47,7 @@ abstract contract Base is
 	error ZeroAddress();
 	error ZeroAmount();
 	error NotWhitelisted();
-	error InsufficientBalance(); //TODO: RENAME TOInsufficientAmount and write an modifier
+	error InsufficientAmount(uint256 actualAmount, uint256 minExpectedAmount);
 	error TransferFailed();
 
 	event AddressesProviderSet(address indexed oldProvider, address indexed newProvider);
@@ -67,6 +67,14 @@ abstract contract Base is
 
 	modifier notZeroAmount(uint256 amount) {
 		require((amount > 0), ZeroAmount());
+		_;
+	}
+
+	modifier notInsufficientAmount(uint256 actualAmount, uint256 minExpectedAmount) {
+		require(
+			actualAmount >= minExpectedAmount,
+			InsufficientAmount(actualAmount, minExpectedAmount)
+		);
 		_;
 	}
 

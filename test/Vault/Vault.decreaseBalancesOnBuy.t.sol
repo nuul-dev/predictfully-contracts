@@ -84,7 +84,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 		vm.startPrank(ROUTER_ADDRESS);
 
 		vm.expectRevert(
-			abi.encodeWithSelector(IVaultErrors.InsufficientAmount.selector, amount, invalidAmount)
+			abi.encodeWithSelector(Base.InsufficientAmount.selector, amount, invalidAmount)
 		);
 
 		vault.decreaseBalancesOnBuy(

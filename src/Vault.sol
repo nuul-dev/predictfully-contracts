@@ -22,13 +22,6 @@ contract Vault is IVault, Base {
 	using SafeERC20 for IERC20;
 
 	/* ======== MODIFIERS ======== */
-	// TODO: remove this into BASE.SOL
-	modifier notInsufficientAmount(uint256 actualAmount, uint256 minExpectedAmount) {
-		if (actualAmount < minExpectedAmount) {
-			revert InsufficientAmount(actualAmount, minExpectedAmount);
-		}
-		_;
-	}
 
 	modifier tokenDoesNotExist(address token) {
 		if (_isTokenExists(token)) revert TokenAlreadyExists();

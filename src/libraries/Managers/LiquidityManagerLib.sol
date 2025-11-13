@@ -47,21 +47,24 @@ library LiquidityManagerLib {
 		return sharesMinted;
 	}
 
-	function removeLiquidity(uint256 marketID, uint256 sharesToBurn) internal {
-		require((sharesToBurn > 0), Base.ZeroAmount());
+	function removeLiquidity(uint256 marketID, uint256 tokensToRemove) internal {
+		require((tokensToRemove > 0), Base.ZeroAmount());
 
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		address market = s.markets[marketID].marketAddress;
 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
 		address collateralToken = s.markets[marketID].collateralToken;
 
-		require((fpmm.balanceOf(msg.sender) >= sharesToBurn), Base.InsufficientBalance());
+		require(
+			(fpmm.balanceOf(msg.sender) >= tokensToRemove),
+			Base.InsufficientAmount(fpmm.balanceOf(msg.sender), tokensToRemove)
+		);
 
-		fpmm.transferFrom(msg.sender, address(this), sharesToBurn);
+		fpmm.transferFrom(msg.sender, address(this), tokensToRemove);
 
 		uint256 collateralBefore = IERC20(collateralToken).balanceOf(address(this));
 
-		fpmm.removeFundingToCollateral(sharesToBurn);
+		fpmm.removeFundingToCollateral(tokensToRemove);
 
 		uint256 collateralAfter = IERC20(collateralToken).balanceOf(address(this));
 		uint256 collateralReceived = collateralAfter - collateralBefore;
@@ -71,7 +74,7 @@ library LiquidityManagerLib {
 			Base.TransferFailed()
 		);
 
-		emit Events.LiquidityRemoved(marketID, sharesToBurn);
+		emit Events.LiquidityRemoved(marketID, tokensToRemove);
 	}
 
 	// TODO: fix precition loss

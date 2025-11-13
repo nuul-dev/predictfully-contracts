@@ -44,7 +44,7 @@ contract decreaseUserPointsBalanceTest is VaultSetUp {
 		vm.startPrank(admin);
 
 		vm.expectRevert(
-			abi.encodeWithSelector(IVaultErrors.InsufficientAmount.selector, amount, invalidAmount)
+			abi.encodeWithSelector(Base.InsufficientAmount.selector, amount, invalidAmount)
 		);
 		vault.decreaseUserPointsBalance(user, invalidAmount);
 

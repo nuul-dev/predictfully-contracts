@@ -59,7 +59,7 @@ contract DepositTest is VaultSetUp {
 	function test_RevertIf_insufficientAmount() public {
 		vm.expectRevert(
 			abi.encodeWithSelector(
-				IVaultErrors.InsufficientAmount.selector,
+				Base.InsufficientAmount.selector,
 				IERC20(WAVAX_ADDRESS).balanceOf(msg.sender),
 				invalidAmount
 			)
