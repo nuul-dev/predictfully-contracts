@@ -14,7 +14,7 @@ library UtilsLib {
 		return IFixedProductMarketMaker(market);
 	}
 
-	function getsharePrices(uint256 marketID) internal view returns (uint256[] memory prices) {
+	function getSharePrices(uint256 marketID) internal view returns (uint256[] memory prices) {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		address market = s.markets[marketID].marketAddress;
 		require((market != address(0)), Errors.MarketDoesNotExist());
@@ -32,19 +32,19 @@ library UtilsLib {
 		}
 	}
 
-	function calcshareSharesForCollateral(
+	function calcSharesForCollateral(
 		uint256 marketID,
-		uint256 shareIndex,
+		uint256 optionID,
 		uint256 collateralAmount
 	) internal view returns (uint256 sharesAmount) {
 		IFixedProductMarketMaker fpmm = getFPMM(marketID);
-		return fpmm.calcBuyAmount(collateralAmount, shareIndex);
+		return fpmm.calcBuyAmount(collateralAmount, optionID);
 	}
 
-	function calcCollateralForshareShares(
+	function calcCollateralForShareShares(
 		uint256 marketID,
 		uint256 shareShares,
-		uint256 shareIndex
+		uint256 optionID
 	) internal view returns (uint256 collateralAmount) {
 		require((shareShares > 0), Base.ZeroAmount());
 
@@ -57,7 +57,7 @@ library UtilsLib {
 		for (uint256 i = 0; i < 50; i++) {
 			uint256 mid = (low + high) / 2;
 
-			try fpmm.calcSellAmount(mid, shareIndex) returns (uint256 tokensRequired) {
+			try fpmm.calcSellAmount(mid, optionID) returns (uint256 tokensRequired) {
 				if (tokensRequired <= shareShares) {
 					bestReturn = mid;
 					low = mid + 1;

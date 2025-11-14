@@ -68,7 +68,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 	function buyShares(
 		uint256 marketID,
 		uint256 investmentAmount,
-		uint256 shareIndex,
+		uint256 optionID,
 		uint256 minSharesToBuy,
 		address buyer
 	) external onlyWhitelisted nonReentrant returns (uint256 sharesBought) {
@@ -77,7 +77,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 				_getAddressesProvider(),
 				marketID,
 				investmentAmount,
-				shareIndex,
+				optionID,
 				minSharesToBuy,
 				buyer
 			);
@@ -86,7 +86,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 	function sellShares(
 		uint256 marketID,
 		uint256 sharesToSell,
-		uint256 shareIndex,
+		uint256 optionID,
 		uint256 minReturnAmount,
 		address seller
 	) external onlyWhitelisted nonReentrant returns (uint256 sharesSold) {
@@ -95,7 +95,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 				_getAddressesProvider(),
 				marketID,
 				sharesToSell,
-				shareIndex,
+				optionID,
 				minReturnAmount,
 				seller
 			);
@@ -138,8 +138,8 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 			);
 	}
 
-	function closeMarket(uint256 shareIndex, uint256 marketID) external onlyWhitelisted {
-		MarketManagerLib.closeMarket(_getAddressesProvider(), shareIndex, marketID);
+	function closeMarket(uint256 optionID, uint256 marketID) external onlyWhitelisted {
+		MarketManagerLib.closeMarket(_getAddressesProvider(), optionID, marketID);
 	}
 
 	function closeMultiBinaryMarket(
@@ -149,10 +149,10 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 	}
 	function claimMarketRewards(
 		uint256 marketID,
-		uint256 shareIndex,
+		uint256 optionID,
 		address user
 	) external notZeroAddress(user) {
-		RewardsManagerLib.claimMarketRewards(_getAddressesProvider(), marketID, shareIndex, user);
+		RewardsManagerLib.claimMarketRewards(_getAddressesProvider(), marketID, optionID, user);
 	}
 
 	function setAddressesProvider(
@@ -163,18 +163,18 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 
 	function calculateSharesBuyAmount(
 		uint256 marketID,
-		uint256 shareIndex,
+		uint256 optionID,
 		uint256 amount
 	) external view notZeroAmount(amount) returns (uint256) {
-		return UtilsLib.calcshareSharesForCollateral(marketID, shareIndex, amount);
+		return UtilsLib.calcSharesForCollateral(marketID, optionID, amount);
 	}
 
 	function calcReturnAmountForTokens(
 		uint256 marketID,
 		uint256 sharesToSell,
-		uint256 shareIndex
+		uint256 optionID
 	) external view returns (uint256) {
-		return UtilsLib.calcCollateralForshareShares(marketID, sharesToSell, shareIndex);
+		return UtilsLib.calcCollateralForShareShares(marketID, sharesToSell, optionID);
 	}
 
 	function checkUsersMarketRewards(
@@ -201,7 +201,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		return UtilsLib.getFPMM(marketID);
 	}
 
-	function getsharePrices(uint256 marketID) external view returns (uint256[] memory) {
-		return UtilsLib.getsharePrices(marketID);
+	function getSharePrices(uint256 marketID) external view returns (uint256[] memory) {
+		return UtilsLib.getSharePrices(marketID);
 	}
 }

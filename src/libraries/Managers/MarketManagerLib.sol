@@ -29,7 +29,7 @@ library MarketManagerLib {
 		bool isMultiBinary,
 		bytes calldata data
 	) internal returns (uint256 marketID, address marketAddress) {
-		require(shareSlotCount > 1, Errors.InvalidshareSlotCount());
+		require(shareSlotCount > 1, Errors.InvalidOptionsAmount());
 
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		marketID = s.marketCount++;
@@ -69,19 +69,15 @@ library MarketManagerLib {
 		}
 	}
 
-	function closeMarket(
-		IAddressesProvider provider,
-		uint256 shareIndex,
-		uint256 marketID
-	) internal {
+	function closeMarket(IAddressesProvider provider, uint256 optionID, uint256 marketID) internal {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
 
 		require(!s.markets[marketID].isClosed, Errors.MarketAlreadyClosed());
 		bytes32[] memory conditionIDs = s.markets[marketID].conditionIDs;
 
-		uint256 shareSlotCount = conditionalTokens.getshareSlotCount(conditionIDs[0]);
-		require(shareIndex < shareSlotCount, Errors.InvalidshareIndex());
+		uint256 shareSlotCount = conditionalTokens.getOutcomeSlotCount(conditionIDs[0]);
+		require(optionID < shareSlotCount, Errors.InvalidOptionID());
 
 		s.markets[marketID].isClosed = true;
 
@@ -89,11 +85,11 @@ library MarketManagerLib {
 		for (uint256 i = 0; i < shareSlotCount; i++) {
 			payouts[i] = 0;
 		}
-		payouts[shareIndex] = 1;
+		payouts[optionID] = 1;
 
 		conditionalTokens.reportPayouts(s.markets[marketID].questionID, payouts);
 
-		emit Events.MarketClosed(marketID, shareIndex);
+		emit Events.MarketClosed(marketID, optionID);
 	}
 
 	function createMultiBinaryMarket(
@@ -136,7 +132,7 @@ library MarketManagerLib {
 		ClosingMarketData[] calldata marketsToClose
 	) internal {
 		for (uint256 i = 0; i < marketsToClose.length; i++) {
-			closeMarket(provider, marketsToClose[i].shareIndexToPayout, marketsToClose[i].marketID);
+			closeMarket(provider, marketsToClose[i].optionIDToPayout, marketsToClose[i].marketID);
 		}
 	}
 

@@ -5,14 +5,18 @@ import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {IERC1155} from "@openzeppelin/contracts/interfaces/IERC1155.sol";
 
 interface IConditionalTokens is IERC1155 {
-	function getshareSlotCount(bytes32 conditionId) external view returns (uint256);
+	function getOutcomeSlotCount(bytes32 conditionId) external view returns (uint256);
 
-	function prepareCondition(address oracle, bytes32 questionId, uint256 shareSlotCount) external;
+	function prepareCondition(
+		address oracle,
+		bytes32 questionId,
+		uint256 outcomeSlotCount
+	) external;
 
 	function getConditionId(
 		address oracle,
 		bytes32 questionId,
-		uint256 shareSlotCount
+		uint256 outcomeSlotCount
 	) external view returns (bytes32);
 
 	function setApprovalForAll(address operator, bool approved) external;

@@ -6,8 +6,8 @@ interface IRouterErrors {
 	error MarketDoesNotExist();
 
 	error InvalidQuestionID();
-	error InvalidshareSlotCount();
-	error InvalidshareIndex();
+	error InvalidOptionsAmount();
+	error InvalidOptionID();
 	error InvalidDistributionHintSum();
 	error InvalidDistributionHintLength();
 

@@ -16,25 +16,25 @@ library TradingManagerLib {
 		IAddressesProvider provider,
 		uint256 marketID,
 		uint256 investmentAmount,
-		uint256 shareIndex,
+		uint256 optionID,
 		uint256 minSharesToBuy,
 		address buyer
 	) internal returns (uint256 sharesBought) {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
-		_validateBuyParams(marketID, investmentAmount, shareIndex);
+		_validateBuyParams(marketID, investmentAmount, optionID);
 
 		sharesBought = _executeBuy(
 			provider,
 			marketID,
 			investmentAmount,
-			shareIndex,
+			optionID,
 			minSharesToBuy,
 			buyer
 		);
 
-		emit Events.TokensBought(buyer, marketID, shareIndex, investmentAmount, sharesBought);
+		emit Events.TokensBought(buyer, marketID, optionID, investmentAmount, sharesBought);
 		return sharesBought;
 	}
 
@@ -42,51 +42,44 @@ library TradingManagerLib {
 		IAddressesProvider provider,
 		uint256 marketID,
 		uint256 sharesToSell,
-		uint256 shareIndex,
+		uint256 optionID,
 		uint256 minReturnAmount,
 		address seller
 	) internal returns (uint256 sharesSold) {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
-		_validateSellParams(marketID, sharesToSell, shareIndex);
+		_validateSellParams(marketID, sharesToSell, optionID);
 
-		uint256 returnAmount = UtilsLib.calcCollateralForshareShares(
+		uint256 returnAmount = UtilsLib.calcCollateralForShareShares(
 			marketID,
 			sharesToSell,
-			shareIndex
+			optionID
 		);
 		require((returnAmount >= minReturnAmount), Errors.SlippageTooHigh());
 
-		sharesSold = _executeSell(
-			provider,
-			marketID,
-			sharesToSell,
-			shareIndex,
-			returnAmount,
-			seller
-		);
+		sharesSold = _executeSell(provider, marketID, sharesToSell, optionID, returnAmount, seller);
 
-		emit Events.TokensSold(seller, marketID, shareIndex, sharesSold, returnAmount);
+		emit Events.TokensSold(seller, marketID, optionID, sharesSold, returnAmount);
 		return sharesSold;
 	}
 
 	function _validateSellParams(
 		uint256 marketID,
 		uint256 sharesToSell,
-		uint256 shareIndex
+		uint256 optionID
 	) private view {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
 		require((sharesToSell != 0), Base.ZeroAmount());
 		require((s.markets[marketID].marketAddress != address(0)), Errors.MarketDoesNotExist());
-		require((shareIndex < s.markets[marketID].positionIDs.length), Errors.InvalidshareIndex());
+		require((optionID < s.markets[marketID].positionIDs.length), Errors.InvalidOptionID());
 	}
 
 	function _validateBuyParams(
 		uint256 marketID,
 		uint256 investmentAmount,
-		uint256 shareIndex
+		uint256 optionID
 	) private view {
 		require((investmentAmount != 0), Base.ZeroAmount());
 
@@ -94,14 +87,14 @@ library TradingManagerLib {
 		address market = s.markets[marketID].marketAddress;
 
 		require((market != address(0)), Errors.MarketDoesNotExist());
-		require((shareIndex < s.markets[marketID].positionIDs.length), Errors.InvalidshareIndex());
+		require((optionID < s.markets[marketID].positionIDs.length), Errors.InvalidOptionID());
 	}
 
 	function _executeBuy(
 		IAddressesProvider provider,
 		uint256 marketID,
 		uint256 investmentAmount,
-		uint256 shareIndex,
+		uint256 optionID,
 		uint256 minSharesToBuy,
 		address buyer
 	) private returns (uint256 sharesBought) {
@@ -110,7 +103,7 @@ library TradingManagerLib {
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
 		IVault vault = IVault(provider.getVault());
 
-		sharesBought = fpmm.calcBuyAmount(investmentAmount, shareIndex);
+		sharesBought = fpmm.calcBuyAmount(investmentAmount, optionID);
 		require((sharesBought >= minSharesToBuy), Errors.SlippageTooHigh());
 
 		IERC20 collateralToken = fpmm.collateralToken();
@@ -122,14 +115,14 @@ library TradingManagerLib {
 			investmentAmount,
 			sharesBought,
 			marketID,
-			shareIndex
+			optionID
 		);
-		fpmm.buy(investmentAmount, shareIndex, minSharesToBuy);
+		fpmm.buy(investmentAmount, optionID, minSharesToBuy);
 
 		IConditionalTokens(provider.getConditionalTokens()).safeTransferFrom(
 			address(this),
 			address(vault),
-			market.positionIDs[shareIndex],
+			market.positionIDs[optionID],
 			sharesBought,
 			""
 		);
@@ -139,7 +132,7 @@ library TradingManagerLib {
 		IAddressesProvider provider,
 		uint256 marketID,
 		uint256 sharesToSell,
-		uint256 shareIndex,
+		uint256 optionID,
 		uint256 returnAmount,
 		address seller
 	) private returns (uint256 sharesSold) {
@@ -153,18 +146,18 @@ library TradingManagerLib {
 
 		uint256 routerBalanceBefore = conditionalTokens.balanceOf(
 			address(this),
-			positionIDs[shareIndex]
+			positionIDs[optionID]
 		);
-		vault.transferShares(address(this), positionIDs[shareIndex], sharesToSell);
+		vault.transferShares(address(this), positionIDs[optionID], sharesToSell);
 		uint256 routerBalanceAfter = conditionalTokens.balanceOf(
 			address(this),
-			positionIDs[shareIndex]
+			positionIDs[optionID]
 		);
 
-		fpmm.sell(returnAmount, shareIndex, sharesToSell);
+		fpmm.sell(returnAmount, optionID, sharesToSell);
 		uint256 routerBalanceFinal = conditionalTokens.balanceOf(
 			address(this),
-			positionIDs[shareIndex]
+			positionIDs[optionID]
 		);
 
 		sharesSold = routerBalanceAfter >= routerBalanceFinal
@@ -175,7 +168,7 @@ library TradingManagerLib {
 			conditionalTokens.safeTransferFrom(
 				address(this),
 				address(vault),
-				positionIDs[shareIndex],
+				positionIDs[optionID],
 				routerBalanceFinal - routerBalanceBefore,
 				""
 			);
@@ -187,7 +180,7 @@ library TradingManagerLib {
 			returnAmount,
 			sharesSold,
 			marketID,
-			shareIndex
+			optionID
 		);
 	}
 }

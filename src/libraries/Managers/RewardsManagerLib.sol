@@ -14,7 +14,7 @@ library RewardsManagerLib {
 	function claimMarketRewards(
 		IAddressesProvider addressesProvider,
 		uint256 marketID,
-		uint256 shareIndex,
+		uint256 optionID,
 		address user
 	) internal {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
@@ -31,16 +31,16 @@ library RewardsManagerLib {
 		}
 
 		uint256[32] memory userBalance = vault.getUserMarketShares(user, marketID);
-		if (userBalance[shareIndex] == 0) return;
+		if (userBalance[optionID] == 0) return;
 
 		vault.transferShares(
 			address(this),
-			market.positionIDs[shareIndex],
-			userBalance[shareIndex]
+			market.positionIDs[optionID],
+			userBalance[optionID]
 		);
 
 		uint256[] memory indexSets = new uint256[](1);
-		indexSets[0] = uint256(1) << shareIndex;
+		indexSets[0] = uint256(1) << optionID;
 
 		IERC20 collateralToken = IERC20(market.collateralToken);
 		uint256 balanceBefore = collateralToken.balanceOf(address(this));
@@ -58,12 +58,12 @@ library RewardsManagerLib {
 			user,
 			address(collateralToken),
 			collateralAmount,
-			userBalance[shareIndex],
+			userBalance[optionID],
 			marketID,
-			shareIndex
+			optionID
 		);
 
-		emit Events.RewardsClaimed(user, marketID, shareIndex, collateralAmount);
+		emit Events.RewardsClaimed(user, marketID, optionID, collateralAmount);
 	}
 
 	// TODO: Implement this function
