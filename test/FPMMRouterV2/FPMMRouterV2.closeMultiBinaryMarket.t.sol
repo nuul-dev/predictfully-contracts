@@ -2,7 +2,7 @@
 pragma solidity ^0.8.27;
 
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
-import {ClosingMarketData} from "src/libraries/Storages/MarketsStorage.sol";
+import {ClosingMarketData} from "src/libraries/storages/MarketsStorage.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
@@ -18,10 +18,7 @@ contract CloseMultiBinaryMarketTest is RouterSetUp {
 		vm.startPrank(OWNER);
 		ClosingMarketData[] memory marketsToClose = new ClosingMarketData[](marketIDs.length);
 		for (uint256 i = 0; i < marketIDs.length; i++) {
-			marketsToClose[i] = ClosingMarketData({
-				outcomeIndexToPayout: 0,
-				marketID: marketIDs[i]
-			});
+			marketsToClose[i] = ClosingMarketData({optionIDToPayout: 0, marketID: marketIDs[i]});
 		}
 
 		fpmmRouter.buyShares(marketIDs[0], fundingAmount, optionID, minSharesToBuy, user1);
