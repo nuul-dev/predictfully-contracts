@@ -75,5 +75,5 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 	function markets(uint256 marketID) external view returns (Market memory);
 	function getPositionIDs(uint256 marketID) external view returns (uint256[] memory);
 	function getFPMM(uint256 marketID) external view returns (IFixedProductMarketMaker);
-	function getsharePrices(uint256 marketID) external view returns (uint256[] memory);
+	function getSharePrices(uint256 marketID) external view returns (uint256[] memory);
 }
