@@ -41,24 +41,24 @@ library UtilsLib {
 		return fpmm.calcBuyAmount(collateralAmount, optionID);
 	}
 
-	function calcCollateralForShareShares(
+	function calcCollateralForShares(
 		uint256 marketID,
-		uint256 shareShares,
+		uint256 sharesAmount,
 		uint256 optionID
 	) internal view returns (uint256 collateralAmount) {
-		require((shareShares > 0), Base.ZeroAmount());
+		require((sharesAmount > 0), Base.ZeroAmount());
 
 		IFixedProductMarketMaker fpmm = getFPMM(marketID);
 
 		uint256 low = 1;
-		uint256 high = shareShares * 2;
+		uint256 high = sharesAmount * 2;
 		uint256 bestReturn = 0;
 
 		for (uint256 i = 0; i < 50; i++) {
 			uint256 mid = (low + high) / 2;
 
 			try fpmm.calcSellAmount(mid, optionID) returns (uint256 tokensRequired) {
-				if (tokensRequired <= shareShares) {
+				if (tokensRequired <= sharesAmount) {
 					bestReturn = mid;
 					low = mid + 1;
 				} else {
