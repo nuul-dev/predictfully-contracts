@@ -21,7 +21,12 @@
 // 	function test_createMarketWithZeroCollateral() public {
 // 		vm.prank(owner);
 
-// 		uint256[] memory marketIDs = fpmmRouter.createMultiBinaryMarket(collateralToken, 0, fee, questionIDs);
+// 		uint256[] memory marketIDs = fpmmRouter.createMultiBinaryMarket(
+// 			collateralToken,
+// 			0,
+// 			fee,
+// 			questionIDs
+// 		);
 
 // 		assertEq(marketIDs.length, questionIDs.length);
 

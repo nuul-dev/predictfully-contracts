@@ -5,7 +5,9 @@ import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
 import {
 	OwnableUpgradeable
 } from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
-contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
+import {UUPSUpgradeable} from "@openzeppelin-contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+
+contract AddressesProvider is IAddressesProvider, OwnableUpgradeable, UUPSUpgradeable {
 	address public whitelist;
 	address public vault;
 	address public router;
@@ -17,8 +19,12 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 	error ZeroAddress();
 
 	modifier notZeroAddress(address _address) {
-		if (_address == address(0)) revert ZeroAddress();
+		require(_address != address(0), ZeroAddress());
 		_;
+	}
+
+	constructor() {
+		_disableInitializers();
 	}
 
 	function initialize(
@@ -32,6 +38,7 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 		address _wAvax
 	) public initializer {
 		__Ownable_init(_owner);
+		__UUPSUpgradeable_init();
 
 		whitelist = _whitelist;
 		vault = _vault;
@@ -128,4 +135,6 @@ contract AddressesProvider is IAddressesProvider, OwnableUpgradeable {
 	function getwAvaxAddress() external view returns (address) {
 		return wAvax;
 	}
+
+	function _authorizeUpgrade(address newImplementation) internal virtual override onlyOwner {}
 }

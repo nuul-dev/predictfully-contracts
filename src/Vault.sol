@@ -105,10 +105,8 @@ contract Vault is IVault, Base {
 		IAddressesProvider addressesProvider = _getAddressesProvider();
 		address wAvax = addressesProvider.getwAvaxAddress();
 
-		require(
-			balanceOf(msg.sender, wAvax) >= amount,
-			InsufficientAmount(balanceOf(msg.sender, wAvax), amount)
-		);
+		uint256 userBalance = userData.balances[wAvax];
+		require(userBalance >= amount, InsufficientAmount(userBalance, amount));
 
 		userData.balances[wAvax] -= amount;
 
@@ -210,14 +208,11 @@ contract Vault is IVault, Base {
 	function emergencyWithdraw() external onlyOwner whenPaused {
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		address[] storage tokenAddresses = vs.tokenAddresses;
+		uint256 length = tokenAddresses.length;
 
-		address token = address(0);
-		uint256 totalTokenBalance = 0;
-
-		for (uint256 i = 0; i < tokenAddresses.length; i++) {
-			token = tokenAddresses[i];
-
-			totalTokenBalance = IERC20(token).balanceOf(address(this));
+		for (uint256 i = 0; i < length; i++) {
+			address token = tokenAddresses[i];
+			uint256 totalTokenBalance = IERC20(token).balanceOf(address(this));
 
 			IERC20(token).safeTransfer(msg.sender, totalTokenBalance);
 
@@ -229,7 +224,7 @@ contract Vault is IVault, Base {
 		address to,
 		uint256 positionID,
 		uint256 sharesAmount
-	) external notZeroAmount(sharesAmount) whenNotPaused onlyWhitelisted {
+	) external notZeroAddress(to) notZeroAmount(sharesAmount) whenNotPaused onlyWhitelisted {
 		IAddressesProvider addressesProvider = _getAddressesProvider();
 		IConditionalTokens conditionalTokens = IConditionalTokens(
 			addressesProvider.getConditionalTokens()
@@ -262,11 +257,9 @@ contract Vault is IVault, Base {
 
 		IAddressesProvider addressesProvider = _getAddressesProvider();
 		address points = addressesProvider.getPointsAddress();
+		uint256 userBalance = balanceOf(user, points);
 
-		require(
-			balanceOf(user, points) >= amount,
-			InsufficientAmount(balanceOf(user, points), amount)
-		);
+		require(userBalance >= amount, InsufficientAmount(userBalance, amount));
 
 		userData.balances[points] -= amount;
 
@@ -284,22 +277,23 @@ contract Vault is IVault, Base {
 	}
 
 	function removeTokenFromList(
-		address token
-	) external notZeroAddress(token) onlyWhitelisted returns (address removedToken) {
+		address tokenToRemove
+	) external notZeroAddress(tokenToRemove) onlyWhitelisted returns (address) {
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
-		uint256 length = vs.tokenAddresses.length;
+		address[] storage tokenAddresses = vs.tokenAddresses;
+		uint256 length = tokenAddresses.length;
 
 		for (uint256 i = 0; i < length; i++) {
-			if (vs.tokenAddresses[i] == token) {
-				removedToken = vs.tokenAddresses[i];
-				vs.tokenAddresses[i] = vs.tokenAddresses[length - 1];
-				vs.tokenAddresses.pop();
+			if (tokenAddresses[i] != tokenToRemove) continue;
 
-				break;
-			}
+			tokenAddresses[i] = tokenAddresses[length - 1];
+			tokenAddresses.pop();
+
+			emit TokenRemoved(msg.sender, tokenToRemove);
+			return tokenToRemove;
 		}
 
-		return removedToken;
+		revert TokenNotFound();
 	}
 
 	function setAddressesProvider(
@@ -344,9 +338,10 @@ contract Vault is IVault, Base {
 		address token
 	) internal view notZeroAddress(token) returns (bool success) {
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
+		address[] memory tokenAddresses = vs.tokenAddresses;
 
-		for (uint256 i = 0; i < vs.tokenAddresses.length; i++) {
-			if (vs.tokenAddresses[i] == token) {
+		for (uint256 i = 0; i < tokenAddresses.length; i++) {
+			if (tokenAddresses[i] == token) {
 				return true;
 			}
 		}
@@ -354,7 +349,7 @@ contract Vault is IVault, Base {
 		return false;
 	}
 
-	receive() external payable whenNotPaused {
+	receive() external payable whenNotPaused nonReentrant {
 		IAddressesProvider addressesProvider = _getAddressesProvider();
 		address wAvax = addressesProvider.getwAvaxAddress();
 

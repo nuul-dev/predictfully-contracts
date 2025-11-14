@@ -2,6 +2,7 @@
 pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 import {MarketsStorage} from "src/libraries/storages/MarketsStorage.sol";
 
@@ -13,6 +14,8 @@ import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
 import {UtilsLib} from "src/libraries/UtilsLib.sol";
 
 library LiquidityManagerLib {
+	using SafeERC20 for IERC20;
+
 	function addLiquidity(
 		uint256 marketID,
 		uint256 fundingAmount,
@@ -21,6 +24,7 @@ library LiquidityManagerLib {
 	) internal returns (uint256 sharesMinted) {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 
+		require((s.markets[marketID].marketAddress != address(0)), Errors.MarketDoesNotExist());
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
 		require((fundingAmount > 0), Base.ZeroAmount());
 		uint256 outcomeSlotCount = s.markets[marketID].positionIDs.length;
@@ -33,51 +37,45 @@ library LiquidityManagerLib {
 
 		uint256 balanceBefore = fpmm.balanceOf(address(this));
 
-		IERC20(collateralToken).transferFrom(msg.sender, address(this), fundingAmount);
+		IERC20(collateralToken).safeTransferFrom(msg.sender, address(this), fundingAmount);
 
 		fpmm.addFunding(fundingAmount, distributionHint);
 
 		uint256 balanceAfter = fpmm.balanceOf(address(this));
 		sharesMinted = balanceAfter - balanceBefore;
 
-		fpmm.transfer(msg.sender, sharesMinted);
+		require(fpmm.transfer(msg.sender, sharesMinted), Base.TransferFailed());
 
 		emit Events.LiquidityAdded(marketID, fundingAmount, sharesMinted);
 
 		return sharesMinted;
 	}
 
-	function removeLiquidity(uint256 marketID, uint256 tokensToRemove) internal {
-		require((tokensToRemove > 0), Base.ZeroAmount());
+	function removeLiquidity(
+		uint256 marketID,
+		uint256 collateralToReceive
+	) internal returns (uint256 lpSharesBurned) {
+		require((collateralToReceive > 0), Base.ZeroAmount());
 
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
-		address market = s.markets[marketID].marketAddress;
-		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(market);
-		address collateralToken = s.markets[marketID].collateralToken;
+		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
+
+		uint256 sharesToBurn = UtilsLib.calcLPSharesToRemove(marketID, collateralToReceive);
 
 		require(
-			(fpmm.balanceOf(msg.sender) >= tokensToRemove),
-			Base.InsufficientAmount(fpmm.balanceOf(msg.sender), tokensToRemove)
+			(fpmm.balanceOf(msg.sender) >= sharesToBurn),
+			Base.InsufficientAmount(fpmm.balanceOf(msg.sender), sharesToBurn)
 		);
 
-		fpmm.transferFrom(msg.sender, address(this), tokensToRemove);
+		require(fpmm.transferFrom(msg.sender, address(this), sharesToBurn), Base.TransferFailed());
 
-		uint256 collateralBefore = IERC20(collateralToken).balanceOf(address(this));
+		fpmm.removeFundingToCollateral(sharesToBurn);
 
-		fpmm.removeFundingToCollateral(tokensToRemove);
+		emit Events.LiquidityRemoved(marketID, sharesToBurn);
 
-		uint256 collateralAfter = IERC20(collateralToken).balanceOf(address(this));
-		uint256 collateralReceived = collateralAfter - collateralBefore;
-
-		require(
-			(IERC20(collateralToken).transfer(msg.sender, collateralReceived)),
-			Base.TransferFailed()
-		);
-
-		emit Events.LiquidityRemoved(marketID, tokensToRemove);
+		return sharesToBurn;
 	}
 
-	// TODO: fix precition loss
 	function _addInitialLiquidity(
 		uint256 marketID,
 		uint256 collateralAmount,
@@ -85,7 +83,7 @@ library LiquidityManagerLib {
 		address collateralToken
 	) internal {
 		uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
-		uint256 equalShare = 100 / outcomeSlotCount;
+		uint256 equalShare = 10000 / outcomeSlotCount;
 		for (uint256 i = 0; i < outcomeSlotCount; i++) {
 			distributionHint[i] = equalShare;
 		}

@@ -56,17 +56,17 @@ abstract contract Base is
 		IAddressesProvider provider = _getAddressesProvider();
 		IWhitelist whitelist = IWhitelist(provider.getWhitelist());
 
-		require((whitelist.isWhitelisted(msg.sender)), NotWhitelisted());
+		require(whitelist.isWhitelisted(msg.sender), NotWhitelisted());
 		_;
 	}
 
 	modifier notZeroAddress(address _address) {
-		require((_address != address(0)), ZeroAddress());
+		require(_address != address(0), ZeroAddress());
 		_;
 	}
 
 	modifier notZeroAmount(uint256 amount) {
-		require((amount > 0), ZeroAmount());
+		require(amount > 0, ZeroAmount());
 		_;
 	}
 
@@ -113,8 +113,8 @@ abstract contract Base is
 
 	/* ======== INTERNAL ======== */
 
-	function supportsInterface(bytes4 interfaceId) public pure override returns (bool) {
-		return interfaceId == type(IERC1155Receiver).interfaceId || interfaceId == 0x01ffc9a7; // ERC165 interface ID
+	function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
+		return interfaceId == type(IERC1155Receiver).interfaceId || interfaceId == 0x01ffc9a7;
 	}
 	function _authorizeUpgrade(address newImplementation) internal virtual override onlyOwner {}
 

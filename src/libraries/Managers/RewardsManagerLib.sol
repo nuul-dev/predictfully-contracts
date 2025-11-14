@@ -16,7 +16,7 @@ library RewardsManagerLib {
 		uint256 marketID,
 		uint256 outcomeIndex,
 		address user
-	) public {
+	) internal {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		Market storage market = s.markets[marketID];
 
@@ -44,8 +44,6 @@ library RewardsManagerLib {
 
 		IERC20 collateralToken = IERC20(market.collateralToken);
 		uint256 balanceBefore = collateralToken.balanceOf(address(this));
-
-		collateralToken.approve(address(vault), type(uint256).max);
 
 		conditionalTokens.redeemPositions(
 			collateralToken,

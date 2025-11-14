@@ -29,6 +29,7 @@ interface IVaultEvents {
 	event UserBalanceDecreased(address indexed caller, address indexed to, uint256 amount);
 
 	event NewTokenAdded(address indexed caller, address indexed newToken);
+	event TokenRemoved(address indexed caller, address indexed removedToken);
 
 	event RouterUpdated(
 		address indexed caller,

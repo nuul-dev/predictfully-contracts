@@ -2,6 +2,7 @@
 pragma solidity ^0.8.27;
 
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 import {
 	IFixedProductMarketMakerFactory
@@ -14,7 +15,11 @@ import {RewardsManagerLib} from "./RewardsManagerLib.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
 import {UtilsLib} from "../UtilsLib.sol";
 
+import {Base} from "src/Base.sol";
+
 library MarketManagerLib {
+	using SafeERC20 for IERC20;
+
 	function createMarket(
 		IAddressesProvider provider,
 		address collateralToken,
@@ -79,10 +84,10 @@ library MarketManagerLib {
 		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
 
 		require(!s.markets[marketID].isClosed, Errors.MarketAlreadyClosed());
-
 		bytes32[] memory conditionIDs = s.markets[marketID].conditionIDs;
 
 		uint256 outcomeSlotCount = conditionalTokens.getOutcomeSlotCount(conditionIDs[0]);
+		require(outcomeIndex < outcomeSlotCount, Errors.InvalidOutcomeIndex());
 
 		s.markets[marketID].isClosed = true;
 
@@ -105,13 +110,16 @@ library MarketManagerLib {
 		uint256 marketsAmount,
 		bytes calldata data
 	) internal returns (uint256[] memory marketIDs) {
+		require(address(provider) != address(0), Base.ZeroAddress());
+		require(collateralToken != address(0), Base.ZeroAddress());
+		require(marketsAmount > 0, Base.ZeroAmount());
+
 		marketIDs = new uint256[](marketsAmount);
 		address[] memory marketAddresses = new address[](marketsAmount);
 		uint256 singleMarketCollateralAmount = collateralAmount / marketsAmount;
 
 		if (collateralAmount > 0) {
-			IERC20(collateralToken).transferFrom(msg.sender, address(this), collateralAmount);
-			// IERC20(collateralToken).approve(address(this), collateralAmount);
+			IERC20(collateralToken).safeTransferFrom(msg.sender, address(this), collateralAmount);
 		}
 
 		for (uint256 i = 0; i < marketsAmount; i++) {
@@ -151,12 +159,12 @@ library MarketManagerLib {
 		IFixedProductMarketMakerFactory factory = IFixedProductMarketMakerFactory(
 			provider.getFactory()
 		);
-		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
+		address conditionalTokens = provider.getConditionalTokens();
 		bytes32[] memory conditionIDs = new bytes32[](1);
 		conditionIDs[0] = conditionID;
 		return
 			factory.createFixedProductMarketMaker(
-				address(conditionalTokens),
+				conditionalTokens,
 				collateralToken,
 				conditionIDs,
 				fee
@@ -192,7 +200,8 @@ library MarketManagerLib {
 			false,
 			false
 		);
-
+		address vault = provider.getVault();
+		IERC20(collateralToken).approve(vault, type(uint256).max);
 		IERC20(collateralToken).approve(marketAddress, type(uint256).max);
 		IConditionalTokens(provider.getConditionalTokens()).setApprovalForAll(marketAddress, true);
 	}

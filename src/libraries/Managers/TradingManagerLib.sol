@@ -51,7 +51,11 @@ library TradingManagerLib {
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
 		_validateSellParams(marketID, sharesToSell, outcomeIndex);
 
-		uint256 returnAmount = calcReturnAmountForTokens(marketID, sharesToSell, outcomeIndex);
+		uint256 returnAmount = UtilsLib.calcCollateralForOutcomeShares(
+			marketID,
+			sharesToSell,
+			outcomeIndex
+		);
 		require((returnAmount >= minReturnAmount), Errors.SlippageTooHigh());
 
 		sharesSold = _executeSell(
@@ -65,38 +69,6 @@ library TradingManagerLib {
 
 		emit Events.TokensSold(seller, marketID, outcomeIndex, sharesSold, returnAmount);
 		return sharesSold;
-	}
-
-	function calcReturnAmountForTokens(
-		uint256 marketID,
-		uint256 sharesToSell,
-		uint256 outcomeIndex
-	) internal view returns (uint256 returnAmount) {
-		require((sharesToSell > 0), Base.ZeroAmount());
-
-		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
-
-		uint256 low = 1;
-		uint256 high = sharesToSell * 2;
-		uint256 bestReturn = 0;
-
-		for (uint256 i = 0; i < 50; i++) {
-			uint256 mid = (low + high) / 2;
-
-			try fpmm.calcSellAmount(mid, outcomeIndex) returns (uint256 tokensRequired) {
-				if (tokensRequired <= sharesToSell) {
-					bestReturn = mid;
-					low = mid + 1;
-				} else {
-					high = mid;
-				}
-			} catch {
-				high = mid;
-			}
-			if (low >= high) break;
-		}
-
-		return bestReturn;
 	}
 
 	function _validateSellParams(
@@ -148,7 +120,6 @@ library TradingManagerLib {
 		require((sharesBought >= minSharesToBuy), Errors.SlippageTooHigh());
 
 		IERC20 collateralToken = fpmm.collateralToken();
-		collateralToken.approve(address(vault), investmentAmount);
 
 		vault.decreaseBalancesOnBuy(
 			buyer,
@@ -159,8 +130,6 @@ library TradingManagerLib {
 			marketID,
 			outcomeIndex
 		);
-
-		collateralToken.approve(address(fpmm), investmentAmount);
 		fpmm.buy(investmentAmount, outcomeIndex, minSharesToBuy);
 
 		IConditionalTokens(provider.getConditionalTokens()).safeTransferFrom(
@@ -218,7 +187,6 @@ library TradingManagerLib {
 			);
 		}
 
-		IERC20(collateralToken).approve(address(vault), returnAmount);
 		vault.increaseBalancesOnSell(
 			seller,
 			collateralToken,
