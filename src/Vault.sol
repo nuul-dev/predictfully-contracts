@@ -349,11 +349,18 @@ contract Vault is IVault, Base {
 		return false;
 	}
 
-	receive() external payable whenNotPaused nonReentrant {
+	receive() external payable whenNotPaused {
 		IAddressesProvider addressesProvider = _getAddressesProvider();
 		address wAvax = addressesProvider.getwAvaxAddress();
 
 		if (msg.sender == wAvax) return;
+
+		_depositNative();
+	}
+
+	function _depositNative() internal nonReentrant {
+		IAddressesProvider addressesProvider = _getAddressesProvider();
+		address wAvax = addressesProvider.getwAvaxAddress();
 
 		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
 		UserData storage userData = vs.usersData[msg.sender];
