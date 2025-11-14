@@ -15,7 +15,7 @@ contract CalcReturnAmountForTokensTest is RouterSetUp {
 		uint256 returnAmount = fpmmRouter.calcReturnAmountForTokens(
 			marketID,
 			tokensBought,
-			outcomeTokenIndex
+			optionID
 		);
 
 		assertTrue(returnAmount > 0);
@@ -23,10 +23,6 @@ contract CalcReturnAmountForTokensTest is RouterSetUp {
 
 	function test_RevertIf_marketDoesNotExist() public {
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-		fpmmRouter.calcReturnAmountForTokens(
-			invalidMarketID,
-			outcomeTokensToSell,
-			outcomeTokenIndex
-		);
+		fpmmRouter.calcReturnAmountForTokens(invalidMarketID, sharesToSell, optionID);
 	}
 }

@@ -45,33 +45,30 @@ contract WithdrawMarketFeesTest is RouterSetUp {
 		_depositInVault(randomUser, fundingAmount * 3);
 
 		vm.prank(OWNER);
-		fpmmRouter.buyOutcomeTokens(
+		fpmmRouter.buyShares(
 			marketID,
 			fundingAmount / 2,
-			outcomeTokenIndex,
+			optionID,
 			minOutcomeTokensToBuy,
 			randomUser
 		);
 
-		uint256[32] memory usersOutcomeTokens = vault.getUserMarketOutcomeTokens(
-			randomUser,
-			marketID
-		);
+		uint256[32] memory usersOutcomeTokens = vault.getUserMarketShares(randomUser, marketID);
 
 		vm.prank(OWNER);
-		fpmmRouter.sellOutcomeTokens(
+		fpmmRouter.sellShares(
 			marketID,
-			usersOutcomeTokens[outcomeTokenIndex] / 2,
-			outcomeTokenIndex,
+			usersOutcomeTokens[optionID] / 2,
+			optionID,
 			minOutcomeTokensToBuy,
 			randomUser
 		);
 
 		vm.prank(OWNER);
-		fpmmRouter.buyOutcomeTokens(
+		fpmmRouter.buyShares(
 			marketID,
 			fundingAmount / 2,
-			outcomeTokenIndex,
+			optionID,
 			minOutcomeTokensToBuy,
 			randomUser
 		);

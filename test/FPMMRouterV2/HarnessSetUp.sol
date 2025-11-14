@@ -86,10 +86,10 @@ contract HarnessSetUp is RouterSetUp {
 		address buyer
 	) internal override returns (uint256 outcomeTokensBought) {
 		vm.prank(OWNER);
-		outcomeTokensBought = routerHarness.buyOutcomeTokens(
+		outcomeTokensBought = routerHarness.buyShares(
 			marketID,
 			fundingAmount,
-			outcomeTokenIndex,
+			optionID,
 			minOutcomeTokensToBuy,
 			buyer
 		);

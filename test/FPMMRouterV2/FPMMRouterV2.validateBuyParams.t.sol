@@ -16,14 +16,14 @@ contract ValidateBuyParams is HarnessSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		vm.expectRevert(Base.ZeroAmount.selector);
-		routerHarness.validateBuyParams(marketID, zeroAmount, outcomeTokenIndex);
+		routerHarness.validateBuyParams(marketID, zeroAmount, optionID);
 	}
 
 	function test_RevertIf_marketDoesNotExist() public {
 		_createMarket(fundingAmount);
 
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-		routerHarness.validateBuyParams(invalidMarketID, fundingAmount, outcomeTokenIndex);
+		routerHarness.validateBuyParams(invalidMarketID, fundingAmount, optionID);
 	}
 
 	function test_RevertIf_InvalidOutcomeTokenIndex() public {

@@ -24,16 +24,10 @@ contract ExecuteSell is HarnessSetUp {
 		uint256 returnAmount = routerHarness.calcReturnAmountForTokens(
 			marketID,
 			sharesBought,
-			outcomeTokenIndex
+			optionID
 		);
 
-		routerHarness.executeSell(
-			marketID,
-			sharesBought,
-			outcomeTokenIndex,
-			returnAmount,
-			randomUser
-		);
+		routerHarness.executeSell(marketID, sharesBought, optionID, returnAmount, randomUser);
 
 		uint256 tokensBalanceAfter = vault.balanceOf(randomUser, COLLATERAL_TOKEN);
 

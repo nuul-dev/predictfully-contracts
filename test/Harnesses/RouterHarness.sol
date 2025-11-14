@@ -29,30 +29,31 @@ contract RouterHarness is FPMMRouterV2 {
 	function validateBuyParams(
 		uint256 marketID,
 		uint256 investmentAmount,
-		uint256 outcomeTokenIndex
+		uint256 optionID
 	) public view {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		if (investmentAmount == 0) revert Base.ZeroAmount();
 		if (s.markets[marketID].marketAddress == address(0)) {
 			revert Errors.MarketDoesNotExist();
 		}
-		if (s.markets[marketID].positionIDs.length <= outcomeTokenIndex) {
+		if (s.markets[marketID].positionIDs.length <= optionID) {
 			revert Errors.InvalidOutcomeIndex();
 		}
 	}
 
 	function validateSellParams(
 		uint256 marketID,
-		uint256 outcomeTokensToSell,
-		uint256 outcomeTokenIndex
+		uint256 sharesToSell,
+		uint256 optionID
 	) public view {
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+		Market storage market = s.markets[marketID];
 
 		if (sharesToSell == 0) revert Base.ZeroAmount();
-		if (s.markets[marketID].marketAddress == address(0)) {
+		if (market.marketAddress == address(0)) {
 			revert Errors.MarketDoesNotExist();
 		}
-		if (s.markets[marketID].positionIDs.length <= outcomeTokenIndex) {
+		if (market.positionIDs.length <= optionID) {
 			revert Errors.InvalidOutcomeIndex();
 		}
 	}
@@ -60,7 +61,7 @@ contract RouterHarness is FPMMRouterV2 {
 	function executeBuy(
 		uint256 marketID,
 		uint256 investmentAmount,
-		uint256 outcomeTokenIndex,
+		uint256 optionID,
 		uint256 minOutcomeTokensToBuy,
 		address buyer
 	) public returns (uint256) {
@@ -69,7 +70,7 @@ contract RouterHarness is FPMMRouterV2 {
 				_getAddressesProvider(),
 				marketID,
 				investmentAmount,
-				outcomeTokenIndex,
+				optionID,
 				minOutcomeTokensToBuy,
 				buyer
 			);
@@ -77,8 +78,8 @@ contract RouterHarness is FPMMRouterV2 {
 
 	function executeSell(
 		uint256 marketID,
-		uint256 outcomeTokensToSell,
-		uint256 outcomeTokenIndex,
+		uint256 sharesToSell,
+		uint256 optionID,
 		uint256 returnAmount,
 		address seller
 	) public returns (uint256) {
@@ -86,8 +87,8 @@ contract RouterHarness is FPMMRouterV2 {
 			TradingManagerLib.sellShares(
 				_getAddressesProvider(),
 				marketID,
-				outcomeTokensToSell,
-				outcomeTokenIndex,
+				sharesToSell,
+				optionID,
 				returnAmount,
 				seller
 			);

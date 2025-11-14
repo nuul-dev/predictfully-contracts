@@ -16,11 +16,11 @@ contract CloseMarketTest is RouterSetUp {
 	function test_closeMarket() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketOutcomeTokens(
+		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketShares(
 			randomUser,
 			marketID
 		);
-		uint256[32] memory user1SharesBalanceBefore = vault.getUserMarketOutcomeTokens(
+		uint256[32] memory user1SharesBalanceBefore = vault.getUserMarketShares(
 			randomUser1,
 			marketID
 		);
@@ -31,11 +31,8 @@ contract CloseMarketTest is RouterSetUp {
 		uint256 randomUserOutcomeTokensBought = _buyOutcomeTokens(marketID, randomUser);
 		uint256 randomUser1OutcomeTokensBought = _buyOutcomeTokens(marketID, randomUser1);
 
-		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketOutcomeTokens(
-			randomUser,
-			marketID
-		);
-		uint256[32] memory user1SharesBalanceAfter = vault.getUserMarketOutcomeTokens(
+		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketShares(randomUser, marketID);
+		uint256[32] memory user1SharesBalanceAfter = vault.getUserMarketShares(
 			randomUser1,
 			marketID
 		);
@@ -51,16 +48,10 @@ contract CloseMarketTest is RouterSetUp {
 
 		vm.startPrank(OWNER);
 
-		fpmmRouter.closeMarket(outcomeTokenIndex, marketID);
+		fpmmRouter.closeMarket(optionID, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.buyOutcomeTokens(
-			marketID,
-			fundingAmount,
-			outcomeTokenIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyShares(marketID, fundingAmount, optionID, minOutcomeTokensToBuy, randomUser);
 
 		vm.stopPrank();
 	}
@@ -69,17 +60,17 @@ contract CloseMarketTest is RouterSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 		vm.prank(randomUser);
 		vm.expectRevert(Base.NotWhitelisted.selector);
-		fpmmRouter.closeMarket(outcomeTokenIndex, marketID);
+		fpmmRouter.closeMarket(optionID, marketID);
 	}
 
 	function test_RevertIf_marketAlreadyClose() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		vm.prank(OWNER);
-		fpmmRouter.closeMarket(outcomeTokenIndex, marketID);
+		fpmmRouter.closeMarket(optionID, marketID);
 
 		vm.prank(OWNER);
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.closeMarket(outcomeTokenIndex, marketID);
+		fpmmRouter.closeMarket(optionID, marketID);
 	}
 }

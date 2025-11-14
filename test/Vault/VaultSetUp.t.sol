@@ -103,7 +103,7 @@ contract VaultSetUp is BaseSetUp {
 			_amount,
 			_amount,
 			marketID,
-			shareIndex
+			optionID
 		);
 		vault.decreaseBalancesOnBuy(
 			user,
@@ -112,7 +112,7 @@ contract VaultSetUp is BaseSetUp {
 			_amount,
 			_amount,
 			marketID + 1,
-			shareIndex
+			optionID
 		);
 		vault.decreaseBalancesOnBuy(
 			user,
@@ -121,7 +121,7 @@ contract VaultSetUp is BaseSetUp {
 			_amount,
 			_amount,
 			marketID + 2,
-			shareIndex
+			optionID
 		);
 
 		vm.stopPrank();

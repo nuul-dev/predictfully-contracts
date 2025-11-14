@@ -46,7 +46,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			shareIndex
+			optionID
 		);
 	}
 
@@ -59,7 +59,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			shareIndex
+			optionID
 		);
 
 		vm.stopPrank();
@@ -74,7 +74,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			zeroAmount,
 			zeroAmount,
 			marketID,
-			shareIndex
+			optionID
 		);
 	}
 
@@ -94,7 +94,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			invalidAmount,
 			invalidAmount,
 			marketID,
-			shareIndex
+			optionID
 		);
 
 		vm.stopPrank();
@@ -114,7 +114,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			shareIndex
+			optionID
 		);
 
 		vm.stopPrank();
@@ -131,7 +131,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			amount,
 			amount,
 			marketID,
-			shareIndex
+			optionID
 		);
 
 		vm.stopPrank();

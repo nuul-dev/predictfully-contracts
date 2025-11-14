@@ -11,7 +11,7 @@
 // contract CloseMultiBinaryMarketTest is RouterSetUp {
 // 	function test_closeMultiBinaryMarket() public {
 // 		uint256[] memory marketIDs = _createMarkets();
-// 		outcomeTokenIndex = 1;
+// 		optionID = 1;
 
 // 		_depositInVault(randomUser, fundingAmount);
 
@@ -24,10 +24,10 @@
 // 			});
 // 		}
 
-// 		fpmmRouter.buyOutcomeTokens(
+// 		fpmmRouter.buyShares(
 // 			marketIDs[0],
 // 			fundingAmount,
-// 			outcomeTokenIndex,
+// 			optionID,
 // 			minOutcomeTokensToBuy,
 // 			randomUser
 // 		);
@@ -35,10 +35,10 @@
 // 		fpmmRouter.closeMultiBinaryMarket(marketsToClose);
 
 // 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-// 		fpmmRouter.buyOutcomeTokens(
+// 		fpmmRouter.buyShares(
 // 			marketIDs[0],
 // 			fundingAmount,
-// 			outcomeTokenIndex,
+// 			optionID,
 // 			minOutcomeTokensToBuy,
 // 			randomUser
 // 		);

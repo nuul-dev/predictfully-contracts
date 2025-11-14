@@ -53,6 +53,6 @@ contract ClaimRewardsTest is RouterSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		vm.expectRevert(Errors.MarketNotClosed.selector);
-		fpmmRouter.claimMarketRewards(marketID, outcomeTokenIndex, randomUser);
+		fpmmRouter.claimMarketRewards(marketID, optionID, randomUser);
 	}
 }

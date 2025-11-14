@@ -59,7 +59,7 @@ contract AddLiquidityTest is RouterSetUp {
 		uint256[] memory distributionHint = _getDistributionHint(false);
 
 		vm.prank(OWNER);
-		fpmmRouter.closeMarket(outcomeTokenIndex, marketID);
+		fpmmRouter.closeMarket(optionID, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
 		fpmmRouter.addLiquidity(marketID, fundingAmount, distributionHint, COLLATERAL_TOKEN);

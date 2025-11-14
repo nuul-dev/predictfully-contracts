@@ -10,7 +10,7 @@ contract CalculateBuyAmountTest is RouterSetUp {
 
 		uint256 sharesAmount = fpmmRouter.calculateSharesBuyAmount(
 			marketID,
-			outcomeTokenIndex,
+			optionID,
 			fundingAmount
 		);
 
@@ -22,12 +22,12 @@ contract CalculateBuyAmountTest is RouterSetUp {
 
 	// 	_buyOutcomeTokens(marketID, randomUser);
 
-	// 	uint256[32] memory sharesAmount = vault.getUserMarketOutcomeTokens(randomUser, marketID);
-	// 	assertTrue(sharesAmount[outcomeTokenIndex] > 0);
+	// 	uint256[32] memory sharesAmount = vault.getUserMarketShares(randomUser, marketID);
+	// 	assertTrue(sharesAmount[optionID] > 0);
 	// }
 
 	function test_RevertIf_marketDoesNotExist() public {
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-		fpmmRouter.calculateSharesBuyAmount(invalidMarketID, outcomeTokenIndex, fundingAmount);
+		fpmmRouter.calculateSharesBuyAmount(invalidMarketID, optionID, fundingAmount);
 	}
 }

@@ -24,7 +24,7 @@ contract RouterSetUp is BaseSetUp {
 	uint256 outComeSlots = 2;
 	uint256 fundingAmount = 1e18;
 	uint256 minOutcomeTokensToBuy = 1;
-	uint256 outcomeTokensToSell = 1e18;
+	uint256 sharesToSell = 1e18;
 	uint256 marketAmount = 2;
 
 	uint256 invalidMarketID = 9999;
@@ -82,10 +82,10 @@ contract RouterSetUp is BaseSetUp {
 		address buyer
 	) internal virtual returns (uint256 outcomeTokensBought) {
 		vm.prank(OWNER);
-		outcomeTokensBought = fpmmRouter.buyOutcomeTokens(
+		outcomeTokensBought = fpmmRouter.buyShares(
 			marketID,
 			fundingAmount / 2,
-			outcomeTokenIndex,
+			optionID,
 			minOutcomeTokensToBuy,
 			buyer
 		);

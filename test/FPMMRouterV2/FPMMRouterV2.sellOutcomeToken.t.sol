@@ -21,24 +21,24 @@ contract SellOutcomeTokensTest is RouterSetUp {
 		_buyOutcomeTokens(marketID, randomUser);
 
 		uint256[] memory poolBalances = fpmm.getPoolBalances();
-		uint256 balanceBefore = poolBalances[outcomeTokenIndex];
+		uint256 balanceBefore = poolBalances[optionID];
 
-		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketOutcomeTokens(
+		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketShares(
 			randomUser,
 			marketID
 		);
 
 		vm.prank(OWNER);
-		uint256 tokenSold = fpmmRouter.sellOutcomeTokens(
+		uint256 tokenSold = fpmmRouter.sellShares(
 			marketID,
-			usersOutcomeTokensAmount[outcomeTokenIndex],
-			outcomeTokenIndex,
+			usersOutcomeTokensAmount[optionID],
+			optionID,
 			minOutcomeTokensToBuy,
 			randomUser
 		);
 
 		poolBalances = fpmm.getPoolBalances();
-		uint256 balanceAfter = poolBalances[outcomeTokenIndex];
+		uint256 balanceAfter = poolBalances[optionID];
 
 		assertTrue(tokenSold > 0);
 		assertTrue(balanceAfter > balanceBefore);
@@ -51,16 +51,10 @@ contract SellOutcomeTokensTest is RouterSetUp {
 		_buyOutcomeTokens(marketID, randomUser);
 
 		vm.startPrank(OWNER);
-		fpmmRouter.closeMarket(outcomeTokenIndex, marketID);
+		fpmmRouter.closeMarket(optionID, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.sellOutcomeTokens(
-			marketID,
-			outcomeTokensToSell,
-			outcomeTokenIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.sellShares(marketID, sharesToSell, optionID, minOutcomeTokensToBuy, randomUser);
 	}
 
 	function test_RevertIf_notWhitelisted() public {
@@ -70,13 +64,7 @@ contract SellOutcomeTokensTest is RouterSetUp {
 		_buyOutcomeTokens(marketID, randomUser);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
-		fpmmRouter.sellOutcomeTokens(
-			marketID,
-			outcomeTokensToSell,
-			outcomeTokenIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.sellShares(marketID, sharesToSell, optionID, minOutcomeTokensToBuy, randomUser);
 	}
 
 	function test_RevertIf_slippageTooHigh() public {
@@ -85,7 +73,7 @@ contract SellOutcomeTokensTest is RouterSetUp {
 		_depositInVault(randomUser, fundingAmount);
 		_buyOutcomeTokens(marketID, randomUser);
 
-		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketOutcomeTokens(
+		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketShares(
 			randomUser,
 			marketID
 		);
@@ -94,10 +82,10 @@ contract SellOutcomeTokensTest is RouterSetUp {
 
 		vm.startPrank(OWNER);
 		vm.expectRevert(Errors.SlippageTooHigh.selector);
-		fpmmRouter.sellOutcomeTokens(
+		fpmmRouter.sellShares(
 			marketID,
-			usersOutcomeTokensAmount[outcomeTokenIndex],
-			outcomeTokenIndex,
+			usersOutcomeTokensAmount[optionID],
+			optionID,
 			invalidMinReturnAmount,
 			randomUser
 		);

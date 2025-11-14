@@ -37,8 +37,7 @@ contract BaseSetUp is Test {
 
 	uint256 public amount = 200e18;
 	uint256 public zeroAmount = 0;
-	// TODO: rename to optionID
-	uint256 public outcomeTokenIndex = 0;
+	uint256 public optionID = 0;
 
 	string public rpcUrl = DevConfig.RPC_URL;
 

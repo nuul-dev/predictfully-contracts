@@ -13,22 +13,19 @@ contract BuyOutcomeTokensTest is RouterSetUp {
 		_depositInVault(randomUser, fundingAmount);
 
 		vm.prank(OWNER);
-		uint256 tokensBought = fpmmRouter.buyOutcomeTokens(
+		uint256 tokensBought = fpmmRouter.buyShares(
 			marketID,
 			fundingAmount,
-			outcomeTokenIndex,
+			optionID,
 			minOutcomeTokensToBuy,
 			randomUser
 		);
 
-		uint256[32] memory userBalanceOnRewarder = vault.getUserMarketOutcomeTokens(
-			randomUser,
-			marketID
-		);
+		uint256[32] memory userBalanceOnRewarder = vault.getUserMarketShares(randomUser, marketID);
 
 		assertGt(tokensBought, 0, "Should receive outcome tokens");
 		assertEq(
-			userBalanceOnRewarder[outcomeTokenIndex],
+			userBalanceOnRewarder[optionID],
 			tokensBought,
 			"Rewarder should have received outcome tokens"
 		);
@@ -42,13 +39,7 @@ contract BuyOutcomeTokensTest is RouterSetUp {
 		fpmmRouter.closeMarket(0, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.buyOutcomeTokens(
-			marketID,
-			fundingAmount,
-			outcomeTokenIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyShares(marketID, fundingAmount, optionID, minOutcomeTokensToBuy, randomUser);
 
 		vm.stopPrank();
 	}
@@ -57,12 +48,6 @@ contract BuyOutcomeTokensTest is RouterSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		vm.expectRevert(Base.NotWhitelisted.selector);
-		fpmmRouter.buyOutcomeTokens(
-			marketID,
-			fundingAmount,
-			outcomeTokenIndex,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyShares(marketID, fundingAmount, optionID, minOutcomeTokensToBuy, randomUser);
 	}
 }
