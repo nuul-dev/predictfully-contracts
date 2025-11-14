@@ -7,47 +7,60 @@
 // import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 // contract SetupMarketTest is HarnessSetUp {
-//     function test_setupMarket() public {
-//         bytes32 conditionID = _getConditionID();
+// 	function test_setupMarket() public {
+// 		bytes32 conditionID = _getConditionID();
 
-//         vm.prank(owner);
-//         address marketAddress =
-//             routerHarness.createMarketContract(collateralToken, conditionID, fee);
+// 		vm.prank(OWNER);
+// 		address marketAddress = routerHarness.createMarketContract(
+// 			COLLATERAL_TOKEN,
+// 			conditionID,
+// 			fee
+// 		);
 
-//         uint256 testMarketID = 999;
+// 		uint256 testMarketID = 999;
 
-//         vm.prank(owner);
-//         routerHarness.setupMarket(
-//             testMarketID, marketAddress, questionIDs[0], conditionID, outComeSlots, collateralToken
-//         );
+// 		vm.prank(OWNER);
+// 		routerHarness.setupMarket(
+// 			testMarketID,
+// 			marketAddress,
+// 			questionIDs[0],
+// 			conditionID,
+// 			outComeSlots,
+// 			COLLATERAL_TOKEN
+// 		);
 
-//         uint256[] memory positionIDs = routerHarness.markets(testMarketID).positionIDs;
+// 		uint256[] memory positionIDs = routerHarness.markets(testMarketID).positionIDs;
 
-//         assertEq(positionIDs.length, outComeSlots);
-//         assertEq(address(routerHarness.getFPMM(testMarketID)), marketAddress);
+// 		assertEq(positionIDs.length, outComeSlots);
+// 		assertEq(address(routerHarness.getFPMM(testMarketID)), marketAddress);
 
-//         assertEq(
-//             IERC20(collateralToken).allowance(address(routerHarness), marketAddress),
-//             type(uint256).max
-//         );
-//         assertTrue(
-//             IConditionalTokens(conditionalTokens).isApprovedForAll(
-//                 address(routerHarness), marketAddress
-//             )
-//         );
-//     }
+// 		assertEq(
+// 			IERC20(COLLATERAL_TOKEN).allowance(address(routerHarness), marketAddress),
+// 			type(uint256).max
+// 		);
+// 		assertTrue(
+// 			IConditionalTokens(CONDITIONAL_TOKENS).isApprovedForAll(
+// 				address(routerHarness),
+// 				marketAddress
+// 			)
+// 		);
+// 	}
 
-//     function _getConditionID() internal returns (bytes32 conditionID) {
-//         vm.startPrank(address(routerHarness));
+// 	function _getConditionID() internal returns (bytes32 conditionID) {
+// 		vm.startPrank(address(routerHarness));
 
-//         IConditionalTokens(conditionalTokens).prepareCondition(
-//             address(routerHarness), questionIDs[0], outComeSlots
-//         );
+// 		IConditionalTokens(CONDITIONAL_TOKENS).prepareCondition(
+// 			address(routerHarness),
+// 			questionIDs[0],
+// 			outComeSlots
+// 		);
 
-//         conditionID = IConditionalTokens(conditionalTokens).getConditionId(
-//             address(routerHarness), questionIDs[0], outComeSlots
-//         );
+// 		conditionID = IConditionalTokens(CONDITIONAL_TOKENS).getConditionId(
+// 			address(routerHarness),
+// 			questionIDs[0],
+// 			outComeSlots
+// 		);
 
-//         vm.stopPrank();
-//     }
+// 		vm.stopPrank();
+// 	}
 // }

@@ -10,7 +10,10 @@ library DevConfig {
 	address public constant COLLATERAL_TOKEN = 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38;
 	address public constant POINTS_ADDRESS = 0x8FF6696a952ba4c579D0278Dd0e9eCEF48dFad38;
 	address public constant CONDITIONAL_TOKENS = 0xf45C9a731f04dbF1E2ca8cb9e5F90ee6D1A781fE;
+
 	address public constant WAVAX_ADDRESS = 0xd00ae08403B9bbb9124bB305C09058E32C39A48c;
+	address public constant USDT_ADDRESS = 0x02823f9B469960Bb3b1de0B3746D4b95B7E35543;
+	address public constant UNISWAP_TOKEN_ADDRESS = 0x8eBAf22B6F053dFFeaf46f4Dd9eFA95D89ba8580;
 
 	address public constant FACTORY = 0xA0bEf6Bdb7E432be208dCbc1Dc80A8734F05Ba40;
 	address public constant WHITELIST_ADDRESS = 0x0008496E2f6862e4fA69805BfC2a27D267dfeB23;

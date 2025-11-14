@@ -2,26 +2,33 @@
 pragma solidity ^0.8.27;
 
 import {Test} from "forge-std/Test.sol";
-
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-
 import {DevConfig} from "test/DevConfig.sol";
+import {AddressesProvider} from "src/misc/AddressesProvider.sol";
+import {Vault} from "src/Vault.sol";
+
+import {console} from "forge-std/console.sol";
 
 import {IWhitelist} from "helpers/src/interfaces/IWhitelist.sol";
-
-import {AddressesProvider} from "src/misc/AddressesProvider.sol";
 
 contract BaseSetUp is Test {
 	address public constant WHITELIST_ADDRESS = DevConfig.WHITELIST_ADDRESS;
 	address public constant VAULT_ADDRESS = DevConfig.VAULT_ADDRESS;
 	address public constant ROUTER_ADDRESS = DevConfig.ROUTER_ADDRESS;
 	address public constant CONDITIONAL_TOKENS = DevConfig.CONDITIONAL_TOKENS;
+	address public constant COLLATERAL_TOKEN = DevConfig.COLLATERAL_TOKEN;
 	address public constant FACTORY = DevConfig.FACTORY;
 	address public constant POINTS_ADDRESS = DevConfig.POINTS_ADDRESS;
-	address public constant WAVAX_ADDRESS = DevConfig.WAVAX_ADDRESS;
 	address public constant OWNER = DevConfig.OWNER;
 
+	address public constant WAVAX_ADDRESS = DevConfig.WAVAX_ADDRESS;
+	address public constant USDT_ADDRESS = DevConfig.USDT_ADDRESS;
+	address public constant UNISWAP_TOKEN_ADDRESS = DevConfig.UNISWAP_TOKEN_ADDRESS;
+
+	Vault public vault;
 	AddressesProvider public addressesProvider;
+
+	ERC1967Proxy public proxyVault;
 	ERC1967Proxy public proxyAddressesProvider;
 
 	IWhitelist public whitelist;
@@ -29,6 +36,9 @@ contract BaseSetUp is Test {
 	address public user = makeAddr("user");
 
 	uint256 public amount = 200e18;
+	uint256 public zeroAmount = 0;
+	// TODO: rename to optionID
+	uint256 public outcomeTokenIndex = 0;
 
 	string public rpcUrl = DevConfig.RPC_URL;
 
@@ -54,7 +64,19 @@ contract BaseSetUp is Test {
 
 		addressesProvider = AddressesProvider(address(proxyAddressesProvider));
 
+		Vault vaultImpl = new Vault();
+
+		bytes memory initDataVault = abi.encodeWithSelector(
+			Vault.initialize.selector,
+			OWNER,
+			address(addressesProvider)
+		);
+		proxyVault = new ERC1967Proxy(address(vaultImpl), initDataVault);
+
+		vault = Vault(payable(address(proxyVault)));
+
 		_addToWhitelist(ROUTER_ADDRESS);
+		addressesProvider.setVault(address(vault));
 
 		vm.stopPrank();
 
@@ -69,8 +91,8 @@ contract BaseSetUp is Test {
 	function _setLabels() internal virtual {
 		vm.label(user, "user");
 		vm.label(OWNER, "OWNER");
+		vm.label(address(vault), "vault");
 		vm.label(WHITELIST_ADDRESS, "whitelist");
-		vm.label(VAULT_ADDRESS, "vault");
 		vm.label(ROUTER_ADDRESS, "ROUTER_ADDRESS");
 		vm.label(CONDITIONAL_TOKENS, "conditionalTokens");
 		vm.label(FACTORY, "factory");

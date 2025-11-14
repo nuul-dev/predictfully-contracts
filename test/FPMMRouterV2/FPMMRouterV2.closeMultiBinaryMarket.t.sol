@@ -6,39 +6,60 @@
 
 // import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-// import {TestHelper} from "test/FpmmRouterV2/_TestHelper.sol";
+// import {RouterSetUp} from "test/FpmmRouterV2/RouterSetUp.sol";
 
-// contract CloseMultiBinaryMarketTest is TestHelper {
+// contract CloseMultiBinaryMarketTest is RouterSetUp {
 // 	function test_closeMultiBinaryMarket() public {
 // 		uint256[] memory marketIDs = _createMarkets();
-// 		outcomeIndex = 1;
+// 		outcomeTokenIndex = 1;
 
 // 		_depositInVault(randomUser, fundingAmount);
 
-// 		vm.startPrank(owner);
+// 		vm.startPrank(OWNER);
 // 		ClosingMarketData[] memory marketsToClose = new ClosingMarketData[](marketIDs.length);
 // 		for (uint256 i = 0; i < marketIDs.length; i++) {
-// 			marketsToClose[i] = ClosingMarketData({outcomeIndexToPayout: 0, marketID: marketIDs[i]});
+// 			marketsToClose[i] = ClosingMarketData({
+// 				outcomeIndexToPayout: 0,
+// 				marketID: marketIDs[i]
+// 			});
 // 		}
 
-// 		fpmmRouter.buyOutcomeTokens(marketIDs[0], fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
+// 		fpmmRouter.buyOutcomeTokens(
+// 			marketIDs[0],
+// 			fundingAmount,
+// 			outcomeTokenIndex,
+// 			minOutcomeTokensToBuy,
+// 			randomUser
+// 		);
 
 // 		fpmmRouter.closeMultiBinaryMarket(marketsToClose);
 
 // 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-// 		fpmmRouter.buyOutcomeTokens(marketIDs[0], fundingAmount, outcomeIndex, minOutcomeTokensToBuy, randomUser);
+// 		fpmmRouter.buyOutcomeTokens(
+// 			marketIDs[0],
+// 			fundingAmount,
+// 			outcomeTokenIndex,
+// 			minOutcomeTokensToBuy,
+// 			randomUser
+// 		);
 
 // 		vm.stopPrank();
 // 	}
 
 // 	function _createMarkets() internal returns (uint256[] memory marketIDs) {
-// 		deal(collateralToken, owner, fundingAmount);
+// 		deal(COLLATERAL_TOKEN, OWNER, fundingAmount);
 
-// 		vm.startPrank(owner);
+// 		vm.startPrank(OWNER);
 
-// 		IERC20(collateralToken).approve(address(fpmmRouter), type(uint256).max);
+// 		IERC20(COLLATERAL_TOKEN).approve(address(fpmmRouter), type(uint256).max);
 
-// 		marketIDs = fpmmRouter.createMultiBinaryMarket(collateralToken, fundingAmount / 2, fee, questionIDs);
+// 		marketIDs = fpmmRouter.createMultiBinaryMarket(
+// 			COLLATERAL_TOKEN,
+// 			fundingAmount / 2,
+// 			fee,
+// 			2,
+// 			""
+// 		);
 
 // 		vm.stopPrank();
 // 	}

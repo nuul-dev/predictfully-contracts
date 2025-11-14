@@ -7,24 +7,24 @@
 
 // import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-// import {TestHelper} from "test/FPMMRouterV2/_TestHelper.sol";
+// import {RouterSetUp} from "test/FPMMRouterV2/RouterSetUp.sol";
 
 // import {console} from "forge-std/console.sol";
 
-// contract RemoveLiquidityTest is TestHelper {
+// contract RemoveLiquidityTest is RouterSetUp {
 // 	function test_removeLiquidity() public {
-// 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(question, 0);
-// 		uint256 sharesMinted = _addLiquidity(marketID, owner);
+// 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket( 0);
+// 		uint256 sharesMinted = _addLiquidity(marketID, OWNER);
 
-// 		vm.startPrank(owner);
+// 		vm.startPrank(OWNER);
 
-// 		uint256 balanceBefore = IERC20(collateralToken).balanceOf(owner);
+// 		uint256 balanceBefore = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
 
 // 		fpmm.approve(address(fpmmRouter), sharesMinted);
 
 // 		fpmmRouter.removeLiquidity(marketID, sharesMinted);
 
-// 		uint256 balanceAfter = IERC20(collateralToken).balanceOf(owner);
+// 		uint256 balanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
 
 // 		assertGt(balanceAfter, balanceBefore);
 
@@ -32,16 +32,16 @@
 // 	}
 
 // 	function test_removeLiquidity_closedMarket() public {
-// 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(question, 0);
-// 		uint256 sharesMinted = _addLiquidity(marketID, owner);
+// 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket( 0);
+// 		uint256 sharesMinted = _addLiquidity(marketID, OWNER);
 
-// 		vm.startPrank(owner);
+// 		vm.startPrank(OWNER);
 
-// 		uint256 balanceBefore = IERC20(collateralToken).balanceOf(owner);
+// 		uint256 balanceBefore = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
 
 // 		fpmm.approve(address(fpmmRouter), sharesMinted);
 
-// 		bytes32 questionID = keccak256(abi.encodePacked(address(owner), question));
+// 		bytes32 questionID = keccak256(abi.encodePacked(address(OWNER), question));
 
 // 		uint256[] memory payouts = new uint256[](2);
 // 		payouts[0] = 1;
@@ -50,13 +50,13 @@
 // 		vm.stopPrank();
 
 // 		vm.prank(address(fpmmRouter));
-// 		IConditionalTokens(conditionalTokens).reportPayouts(questionID, payouts);
+// 		IConditionalTokens(CONDITIONAL_TOKENS).reportPayouts(questionID, payouts);
 
-// 		vm.startPrank(owner);
+// 		vm.startPrank(OWNER);
 
 // 		fpmmRouter.removeLiquidity(marketID, sharesMinted);
 
-// 		uint256 balanceAfter = IERC20(collateralToken).balanceOf(owner);
+// 		uint256 balanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
 
 // 		assertGt(balanceAfter, balanceBefore);
 
@@ -66,19 +66,19 @@
 // 	function test_RevertIf_sharesZeroAmount() public {
 // 		uint256 invalidSharesToBurn = 0;
 
-// 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+// 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 // 		vm.expectRevert(Errors.ZeroAmount.selector);
 // 		fpmmRouter.removeLiquidity(marketID, invalidSharesToBurn);
 // 	}
 
 // 	function test_RevertIf_insufficientBalance() public {
-// 		(uint256 marketID, ) = _createMarket(question, 0);
-// 		uint256 sharesMinted = _addLiquidity(marketID, owner);
+// 		(uint256 marketID, ) = _createMarket( 0);
+// 		uint256 sharesMinted = _addLiquidity(marketID, OWNER);
 
 // 		uint256 excessiveShares = sharesMinted + 1e18;
 
-// 		vm.startPrank(owner);
+// 		vm.startPrank(OWNER);
 
 // 		vm.expectRevert(Errors.InsufficientBalance.selector);
 // 		fpmmRouter.removeLiquidity(marketID, excessiveShares);
