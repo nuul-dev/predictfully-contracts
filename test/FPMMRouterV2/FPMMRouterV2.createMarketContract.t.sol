@@ -6,25 +6,32 @@
 // import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 
 // contract CreateMarketContractTest is HarnessSetUp {
-//     function test_createMarketContract() public {
-//         vm.startPrank(address(routerHarness));
-//         IConditionalTokens(conditionalTokens).prepareCondition(
-//             address(routerHarness), questionIDs[0], outComeSlots
-//         );
+// 	function test_createMarketContract() public {
+// 		vm.startPrank(address(routerHarness));
+// 		IConditionalTokens(CONDITIONAL_TOKENS).prepareCondition(
+// 			address(routerHarness),
+// 			questionIDs[0],
+// 			outComeSlots
+// 		);
 
-//         bytes32 conditionID = IConditionalTokens(conditionalTokens).getConditionId(
-//             address(routerHarness), questionIDs[0], outComeSlots
-//         );
-//         vm.stopPrank();
+// 		bytes32 conditionID = IConditionalTokens(CONDITIONAL_TOKENS).getConditionId(
+// 			address(routerHarness),
+// 			questionIDs[0],
+// 			outComeSlots
+// 		);
+// 		vm.stopPrank();
 
-//         vm.prank(owner);
-//         address marketAddress =
-//             routerHarness.createMarketContract(collateralToken, conditionID, fee);
+// 		vm.prank(OWNER);
+// 		address marketAddress = routerHarness.createMarketContract(
+// 			COLLATERAL_TOKEN,
+// 			conditionID,
+// 			fee
+// 		);
 
-//         assertTrue(marketAddress != address(0));
+// 		assertTrue(marketAddress != address(0));
 
-//         IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(marketAddress);
-//         assertEq(address(fpmm.collateralToken()), collateralToken);
-//         assertEq(fpmm.fee(), fee);
-//     }
+// 		IFixedProductMarketMaker fpmm = IFixedProductMarketMaker(marketAddress);
+// 		assertEq(address(fpmm.collateralToken()), COLLATERAL_TOKEN);
+// 		assertEq(fpmm.fee(), fee);
+// 	}
 // }

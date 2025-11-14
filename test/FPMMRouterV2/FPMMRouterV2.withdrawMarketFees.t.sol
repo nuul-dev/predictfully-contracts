@@ -1,79 +1,79 @@
- // // SPDX-License-IDentifier: UNLICENSED
-// pragma solidity ^0.8.27;
+// SPDX-License-IDentifier: UNLICENSED
+pragma solidity ^0.8.27;
 
-// import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 
-// import {TestHelper} from "test/FPMMRouterV2/_TestHelper.sol";
+import {RouterSetUp} from "test/FPMMRouterV2/RouterSetUp.sol";
 
-// import {
-// 	OwnableUpgradeable
-// } from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {
+	OwnableUpgradeable
+} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 
-// contract WithdrawMarketFeesTest is TestHelper {
-// 	function test_withdrawMarketFees() public {
-// 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+contract WithdrawMarketFeesTest is RouterSetUp {
+	function test_withdrawMarketFees() public {
+		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-// 		_generateFee(marketID);
+		_generateFee(marketID);
 
-// 		vm.prank(owner);
-// 		uint256 feeAmount = fpmmRouter.withdrawMarketFees(marketID);
+		vm.prank(OWNER);
+		uint256 feeAmount = fpmmRouter.withdrawMarketFees(marketID);
 
-// 		assertGt(feeAmount, 0);
-// 	}
+		assertGt(feeAmount, 0);
+	}
 
-// 	function test_revertIf_marketDoesNotExist() public {
-// 		vm.prank(owner);
-// 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-// 		fpmmRouter.withdrawMarketFees(invalidMarketID);
-// 	}
+	function test_revertIf_marketDoesNotExist() public {
+		vm.prank(OWNER);
+		vm.expectRevert(Errors.MarketDoesNotExist.selector);
+		fpmmRouter.withdrawMarketFees(invalidMarketID);
+	}
 
-// 	function test_RevertIf_notOwner() public {
-// 		vm.startPrank(randomUser);
+	function test_RevertIf_notOwner() public {
+		vm.startPrank(randomUser);
 
-// 		vm.expectRevert(
-// 			abi.encodeWithSelector(
-// 				OwnableUpgradeable.OwnableUnauthorizedAccount.selector,
-// 				randomUser
-// 			)
-// 		);
-// 		fpmmRouter.withdrawMarketFees(invalidMarketID);
+		vm.expectRevert(
+			abi.encodeWithSelector(
+				OwnableUpgradeable.OwnableUnauthorizedAccount.selector,
+				randomUser
+			)
+		);
+		fpmmRouter.withdrawMarketFees(invalidMarketID);
 
-// 		vm.stopPrank();
-// 	}
+		vm.stopPrank();
+	}
 
-// 	function _generateFee(uint256 marketID) internal {
-// 		_depositInVault(randomUser, fundingAmount * 3);
+	function _generateFee(uint256 marketID) internal {
+		_depositInVault(randomUser, fundingAmount * 3);
 
-// 		vm.prank(owner);
-// 		fpmmRouter.buyShares(
-// 			marketID,
-// 			fundingAmount / 2,
-// 			outcomeIndex,
-// 			minSharesToBuy,
-// 			randomUser
-// 		);
+		vm.prank(OWNER);
+		fpmmRouter.buyOutcomeTokens(
+			marketID,
+			fundingAmount / 2,
+			outcomeTokenIndex,
+			minOutcomeTokensToBuy,
+			randomUser
+		);
 
-// 		uint256[32] memory usersShares = vault.getUserMarketShares(
-// 			randomUser,
-// 			marketID
-// 		);
+		uint256[32] memory usersOutcomeTokens = vault.getUserMarketOutcomeTokens(
+			randomUser,
+			marketID
+		);
 
-// 		vm.prank(owner);
-// 		fpmmRouter.sellShares(
-// 			marketID,
-// 			usersShares[outcomeIndex] / 2,
-// 			outcomeIndex,
-// 			minSharesToBuy,
-// 			randomUser
-// 		);
+		vm.prank(OWNER);
+		fpmmRouter.sellOutcomeTokens(
+			marketID,
+			usersOutcomeTokens[outcomeTokenIndex] / 2,
+			outcomeTokenIndex,
+			minOutcomeTokensToBuy,
+			randomUser
+		);
 
-// 		vm.prank(owner);
-// 		fpmmRouter.buyShares(
-// 			marketID,
-// 			fundingAmount / 2,
-// 			outcomeIndex,
-// 			minSharesToBuy,
-// 			randomUser
-// 		);
-// 	}
-// }
+		vm.prank(OWNER);
+		fpmmRouter.buyOutcomeTokens(
+			marketID,
+			fundingAmount / 2,
+			outcomeTokenIndex,
+			minOutcomeTokensToBuy,
+			randomUser
+		);
+	}
+}

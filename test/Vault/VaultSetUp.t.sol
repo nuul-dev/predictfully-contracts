@@ -10,38 +10,19 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 contract VaultSetUp is BaseSetUp {
-	address public constant USDT_ADDRESS = 0x02823f9B469960Bb3b1de0B3746D4b95B7E35543;
-	address public constant UNISWAP_TOKEN_ADDRESS = 0x8eBAf22B6F053dFFeaf46f4Dd9eFA95D89ba8580;
-
-	Vault public vault;
 	VaultHarness public vaultHarness;
 
-	ERC1967Proxy public proxyVault;
 	ERC1967Proxy public proxyVaultHarness;
 
 	address public admin = makeAddr("admin");
 
 	uint256 public marketID = 0;
-	uint256 public shareIndex = 0;
 	uint256 public invalidAmount = amount * 2;
-	uint256 public zeroAmount = 0;
 
 	function setUp() public virtual override {
 		super.setUp();
 
 		vm.startPrank(OWNER);
-
-		Vault vaultImpl = new Vault();
-
-		bytes memory initDataVault = abi.encodeWithSelector(
-			Vault.initialize.selector,
-			OWNER,
-			address(proxyAddressesProvider)
-		);
-
-		proxyVault = new ERC1967Proxy(address(vaultImpl), initDataVault);
-
-		vault = Vault(payable(address(proxyVault)));
 
 		VaultHarness vaultHarnessImpl = new VaultHarness();
 

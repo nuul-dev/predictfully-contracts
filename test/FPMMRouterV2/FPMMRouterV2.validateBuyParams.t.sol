@@ -1,33 +1,35 @@
- // // SPDX-License-IDentifier: UNLICENSED
-// pragma solidity ^0.8.27;
+// SPDX-License-IDentifier: UNLICENSED
+pragma solidity ^0.8.27;
 
-// import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 
-// import {TestHelper} from "test/FPMMRouterV2/_TestHelper.sol";
-// import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
-// import {
-// 	OwnableUpgradeable
-// } from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {RouterSetUp} from "test/FPMMRouterV2/RouterSetUp.sol";
+import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
+import {
+	OwnableUpgradeable
+} from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 
-// contract ValidateBuyParams is HarnessSetUp {
-// 	function test_RevertIf_sharesZeroAmount() public {
-// 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+import {Base} from "src/Base.sol";
 
-// 		vm.expectRevert(Errors.ZeroAmount.selector);
-// 		routerHarness.validateBuyParams(marketID, zeroAmount, outcomeIndex);
-// 	}
+contract ValidateBuyParams is HarnessSetUp {
+	function test_RevertIf_sharesZeroAmount() public {
+		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-// 	function test_RevertIf_marketDoesNotExist() public {
-// 		_createMarket(question, fundingAmount);
+		vm.expectRevert(Base.ZeroAmount.selector);
+		routerHarness.validateBuyParams(marketID, zeroAmount, outcomeTokenIndex);
+	}
 
-// 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-// 		routerHarness.validateBuyParams(invalidMarketID, fundingAmount, outcomeIndex);
-// 	}
+	function test_RevertIf_marketDoesNotExist() public {
+		_createMarket(fundingAmount);
 
-// 	function test_RevertIf_InvalidOutcomeIndex() public {
-// 		(uint256 marketID, ) = _createMarket(question, fundingAmount);
+		vm.expectRevert(Errors.MarketDoesNotExist.selector);
+		routerHarness.validateBuyParams(invalidMarketID, fundingAmount, outcomeTokenIndex);
+	}
 
-// 		vm.expectRevert(Errors.InvalidOutcomeIndex.selector);
-// 		routerHarness.validateBuyParams(marketID, fundingAmount, invalidOutcomeIndex);
-// 	}
-// }
+	function test_RevertIf_InvalidOutcomeTokenIndex() public {
+		(uint256 marketID, ) = _createMarket(fundingAmount);
+
+		vm.expectRevert(Errors.InvalidOutcomeIndex.selector);
+		routerHarness.validateBuyParams(marketID, fundingAmount, invalidOutcomeIndex);
+	}
+}

@@ -1,35 +1,35 @@
- // // SPDX-License-IDentifier: UNLICENSED
+// SPDX-License-IDentifier: UNLICENSED
 
-// pragma solidity ^0.8.27;
+pragma solidity ^0.8.27;
 
-// import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
-// import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
-// import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
-// import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-// import {console} from "forge-std/console.sol";
+import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {console} from "forge-std/console.sol";
 
-// contract AddInitialLiquidityTest is HarnessSetUp {
-// 	function test_addInitialLiquidity_Success() public {
-// 		(uint256 marketID, ) = _createMarket(question, 0);
+contract AddInitialLiquidityTest is HarnessSetUp {
+	function test_addInitialLiquidity_Success() public {
+		(uint256 marketID, ) = _createMarket(0);
 
-// 		IFixedProductMarketMaker fpmm = routerHarness.getFPMM(marketID);
+		IFixedProductMarketMaker fpmm = routerHarness.getFPMM(marketID);
 
-// 		uint256 ownerBalanceBefore = IERC20(collateralToken).balanceOf(owner);
-// 		uint256 lpTokensBefore = fpmm.balanceOf(owner);
+		uint256 ownerBalanceBefore = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+		uint256 lpTokensBefore = fpmm.balanceOf(OWNER);
 
-// 		vm.startPrank(owner);
+		vm.startPrank(OWNER);
 
-// 		IERC20(collateralToken).approve(address(routerHarness), fundingAmount);
+		IERC20(COLLATERAL_TOKEN).approve(address(routerHarness), fundingAmount);
 
-// 		routerHarness.addInitialLiquidity(marketID, fundingAmount, outComeSlots, collateralToken);
+		routerHarness.addInitialLiquidity(marketID, fundingAmount, outComeSlots, COLLATERAL_TOKEN);
 
-// 		vm.stopPrank();
+		vm.stopPrank();
 
-// 		uint256 ownerBalanceAfter = IERC20(collateralToken).balanceOf(owner);
-// 		uint256 lpTokensAfter = fpmm.balanceOf(owner);
+		uint256 ownerBalanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+		uint256 lpTokensAfter = fpmm.balanceOf(OWNER);
 
-// 		assertEq(ownerBalanceBefore - ownerBalanceAfter, fundingAmount);
+		assertEq(ownerBalanceBefore - ownerBalanceAfter, fundingAmount);
 
-// 		assertGt(lpTokensAfter, lpTokensBefore);
-// 	}
-// }
+		assertGt(lpTokensAfter, lpTokensBefore);
+	}
+}
