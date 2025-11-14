@@ -174,7 +174,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		uint256 sharesToSell,
 		uint256 optionID
 	) external view returns (uint256) {
-		return UtilsLib.calcCollateralForShareShares(marketID, sharesToSell, optionID);
+		return UtilsLib.calcCollateralForShares(marketID, sharesToSell, optionID);
 	}
 
 	function checkUsersMarketRewards(

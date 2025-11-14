@@ -51,11 +51,7 @@ library TradingManagerLib {
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
 		_validateSellParams(marketID, sharesToSell, optionID);
 
-		uint256 returnAmount = UtilsLib.calcCollateralForShareShares(
-			marketID,
-			sharesToSell,
-			optionID
-		);
+		uint256 returnAmount = UtilsLib.calcCollateralForShares(marketID, sharesToSell, optionID);
 		require((returnAmount >= minReturnAmount), Errors.SlippageTooHigh());
 
 		sharesSold = _executeSell(provider, marketID, sharesToSell, optionID, returnAmount, seller);

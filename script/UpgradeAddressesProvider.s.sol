@@ -9,7 +9,7 @@ import {DeployConfig} from "./deployConfig.sol";
 contract UpgradeAddressesProvider is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");
-		address proxyAddress = vm.envAddress("ADDRESSES_PROVIDER_PROXY_ADDRESS");
+		address proxyAddress = DeployConfig.ADDRESSES_PROVIDER_PROXY_ADDRESS;
 
 		console.log("Owner:", DeployConfig.OWNER);
 		console.log("Upgrading AddressesProvider proxy at:", proxyAddress);

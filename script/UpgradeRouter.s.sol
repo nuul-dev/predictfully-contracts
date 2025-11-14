@@ -9,7 +9,7 @@ import {DeployConfig} from "./deployConfig.sol";
 contract UpgradeRouter is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");
-		address proxyAddress = vm.envAddress("ROUTER_PROXY_ADDRESS");
+		address proxyAddress = DeployConfig.ROUTER_PROXY_ADDRESS;
 
 		console.log("Owner:", DeployConfig.OWNER);
 		console.log("Upgrading Router proxy at:", proxyAddress);

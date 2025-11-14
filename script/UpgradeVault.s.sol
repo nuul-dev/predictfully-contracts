@@ -9,7 +9,7 @@ import {DeployConfig} from "./deployConfig.sol";
 contract UpgradeVault is Script {
 	function run() external {
 		uint256 privateKey = vm.envUint("OWNER_PRIVATE_KEY");
-		address proxyAddress = vm.envAddress("VAULT_PROXY_ADDRESS");
+		address proxyAddress = DeployConfig.VAULT_PROXY_ADDRESS;
 
 		console.log("Owner:", DeployConfig.OWNER);
 		console.log("Upgrading Vault proxy at:", proxyAddress);

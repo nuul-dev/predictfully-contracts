@@ -1,3 +1,3 @@
-Proxy upgraded at block: 47502147
-Proxy address: 0xf7d04160a40a14564ec6DE5ecdA6960D338ccD63
-New implementation: 0xA6f8eecCe2008c539CE25dBc519ec68C2C2d0fa8
+Router upgraded at block: 47690181
+Proxy address: 0xE49145Eb37181a56e03D30Ba63050875f8C8B994
+New implementation: 0x10443960ae8fE3606DBd76F7Aad9c91d93920F4a
