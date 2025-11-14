@@ -18,7 +18,10 @@
 // 		vm.startPrank(owner);
 // 		ClosingMarketData[] memory marketsToClose = new ClosingMarketData[](marketIDs.length);
 // 		for (uint256 i = 0; i < marketIDs.length; i++) {
-// 			marketsToClose[i] = ClosingMarketData({outcomeIndexToPayout: 0, marketID: marketIDs[i]});
+// 			marketsToClose[i] = ClosingMarketData({
+// 				outcomeIndexToPayout: 0,
+// 				marketID: marketIDs[i]
+// 			});
 // 		}
 
 // 		fpmmRouter.buyShares(marketIDs[0], fundingAmount, outcomeIndex, minSharesToBuy, randomUser);
@@ -38,7 +41,12 @@
 
 // 		IERC20(collateralToken).approve(address(fpmmRouter), type(uint256).max);
 
-// 		marketIDs = fpmmRouter.createMultiBinaryMarket(collateralToken, fundingAmount / 2, fee, questionIDs);
+// 		marketIDs = fpmmRouter.createMultiBinaryMarket(
+// 			collateralToken,
+// 			fundingAmount / 2,
+// 			fee,
+// 			questionIDs
+// 		);
 
 // 		vm.stopPrank();
 // 	}
