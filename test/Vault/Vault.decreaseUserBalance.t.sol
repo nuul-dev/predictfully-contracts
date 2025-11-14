@@ -16,14 +16,14 @@ contract decreaseUserPointsBalanceTest is VaultSetUp {
 	function testFuzz_decreaseUserPointsBalance(uint256 amountFuzz) public {
 		vm.assume(amountFuzz > 0);
 
-		_depositAllTokens(user, amountFuzz);
+		_depositAllTokens(user1, amountFuzz);
 
-		uint256 userPointsBalanceBefore = vault.balanceOf(user, POINTS_ADDRESS);
+		uint256 userPointsBalanceBefore = vault.balanceOf(user1, POINTS_ADDRESS);
 
 		vm.prank(admin);
-		vault.decreaseUserPointsBalance(user, amountFuzz);
+		vault.decreaseUserPointsBalance(user1, amountFuzz);
 
-		uint256 userPointsBalanceAfter = vault.balanceOf(user, POINTS_ADDRESS);
+		uint256 userPointsBalanceAfter = vault.balanceOf(user1, POINTS_ADDRESS);
 
 		assertEq(userPointsBalanceAfter + amountFuzz, userPointsBalanceBefore);
 	}
@@ -35,18 +35,18 @@ contract decreaseUserPointsBalanceTest is VaultSetUp {
 
 	function test_RevertIf_zeroAmount() public {
 		vm.expectRevert(Base.ZeroAmount.selector);
-		vault.decreaseUserPointsBalance(user, zeroAmount);
+		vault.decreaseUserPointsBalance(user1, zeroAmount);
 	}
 
 	function test_RevertIf_userInsufficientAmount() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 
 		vm.startPrank(admin);
 
 		vm.expectRevert(
 			abi.encodeWithSelector(Base.InsufficientAmount.selector, amount, invalidAmount)
 		);
-		vault.decreaseUserPointsBalance(user, invalidAmount);
+		vault.decreaseUserPointsBalance(user1, invalidAmount);
 
 		vm.stopPrank();
 	}
@@ -54,23 +54,23 @@ contract decreaseUserPointsBalanceTest is VaultSetUp {
 	function test_RevertIf_contractIsPaused() public {
 		vm.startPrank(OWNER);
 
-		vault.increaseUserPointsBalance(user, amount);
+		vault.increaseUserPointsBalance(user1, amount);
 
 		vault.pause();
 
 		vm.expectRevert(PausableUpgradeable.EnforcedPause.selector);
-		vault.decreaseUserPointsBalance(user, amount);
+		vault.decreaseUserPointsBalance(user1, amount);
 
 		vm.stopPrank();
 	}
 
 	function test_RevertIf_notInWhitelist() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 
-		vm.startPrank(user);
+		vm.startPrank(user1);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
-		vault.decreaseUserPointsBalance(user, amount);
+		vault.decreaseUserPointsBalance(user1, amount);
 
 		vm.stopPrank();
 	}

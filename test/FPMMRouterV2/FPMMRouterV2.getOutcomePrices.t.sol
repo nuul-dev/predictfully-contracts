@@ -9,7 +9,7 @@ contract GetOutcomePrices is RouterSetUp {
 	function test_ReturnsCorrectPricesForBalancedMarket() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketID);
+		uint256[] memory prices = fpmmRouter.getSharePrices(marketID);
 
 		assertEq(prices.length, 2, "Should return 2 prices for binary market");
 
@@ -22,11 +22,11 @@ contract GetOutcomePrices is RouterSetUp {
 	function test_ReturnsCorrectPricesAfterTrade() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
+		_depositInVault(user1, fundingAmount);
 
-		_buyOutcomeTokens(marketID, randomUser);
+		_buyOutcomeTokens(marketID, user1);
 
-		uint256[] memory prices = fpmmRouter.getOutcomePrices(marketID);
+		uint256[] memory prices = fpmmRouter.getSharePrices(marketID);
 
 		assertGt(prices[0], 5e17, "Outcome 0 price should increase after buying");
 		assertLt(prices[1], 5e17, "Outcome 1 price should decrease after buying outcome 0");
@@ -36,6 +36,6 @@ contract GetOutcomePrices is RouterSetUp {
 
 	function test_RevertWhen_MarketDoesNotExist() public {
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-		fpmmRouter.getOutcomePrices(invalidMarketID);
+		fpmmRouter.getSharePrices(invalidMarketID);
 	}
 }

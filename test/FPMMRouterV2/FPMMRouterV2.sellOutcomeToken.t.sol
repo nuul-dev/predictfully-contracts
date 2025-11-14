@@ -16,25 +16,22 @@ contract SellOutcomeTokensTest is RouterSetUp {
 	function test_sellOutcomeTokens_Success() public {
 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
+		_depositInVault(user1, fundingAmount);
 
-		_buyOutcomeTokens(marketID, randomUser);
+		_buyOutcomeTokens(marketID, user1);
 
 		uint256[] memory poolBalances = fpmm.getPoolBalances();
 		uint256 balanceBefore = poolBalances[optionID];
 
-		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketShares(
-			randomUser,
-			marketID
-		);
+		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketShares(user1, marketID);
 
 		vm.prank(OWNER);
 		uint256 tokenSold = fpmmRouter.sellShares(
 			marketID,
 			usersOutcomeTokensAmount[optionID],
 			optionID,
-			minOutcomeTokensToBuy,
-			randomUser
+			minSharesToBuy,
+			user1
 		);
 
 		poolBalances = fpmm.getPoolBalances();
@@ -47,36 +44,33 @@ contract SellOutcomeTokensTest is RouterSetUp {
 	function test_RevertIf_marketClosed() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
-		_buyOutcomeTokens(marketID, randomUser);
+		_depositInVault(user1, fundingAmount);
+		_buyOutcomeTokens(marketID, user1);
 
 		vm.startPrank(OWNER);
 		fpmmRouter.closeMarket(optionID, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.sellShares(marketID, sharesToSell, optionID, minOutcomeTokensToBuy, randomUser);
+		fpmmRouter.sellShares(marketID, sharesToSell, optionID, minSharesToBuy, user1);
 	}
 
 	function test_RevertIf_notWhitelisted() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
-		_buyOutcomeTokens(marketID, randomUser);
+		_depositInVault(user1, fundingAmount);
+		_buyOutcomeTokens(marketID, user1);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
-		fpmmRouter.sellShares(marketID, sharesToSell, optionID, minOutcomeTokensToBuy, randomUser);
+		fpmmRouter.sellShares(marketID, sharesToSell, optionID, minSharesToBuy, user1);
 	}
 
 	function test_RevertIf_slippageTooHigh() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
-		_buyOutcomeTokens(marketID, randomUser);
+		_depositInVault(user1, fundingAmount);
+		_buyOutcomeTokens(marketID, user1);
 
-		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketShares(
-			randomUser,
-			marketID
-		);
+		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketShares(user1, marketID);
 
 		uint256 invalidMinReturnAmount = 1e20;
 
@@ -87,7 +81,7 @@ contract SellOutcomeTokensTest is RouterSetUp {
 			usersOutcomeTokensAmount[optionID],
 			optionID,
 			invalidMinReturnAmount,
-			randomUser
+			user1
 		);
 		vm.stopPrank();
 	}

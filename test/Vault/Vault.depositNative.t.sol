@@ -15,25 +15,23 @@ contract DepositNativeTest is VaultSetUp {
 	function test_depositNative() public {
 		uint256 depositAmount = 1 ether;
 
-		vm.deal(user, depositAmount);
+		vm.deal(user1, depositAmount);
 
-		uint256 avaxUserBalanceBefore = user.balance;
-		uint256 wAvaxUserBalanceBefore = vault.balanceOf(user, WAVAX_ADDRESS);
+		uint256 avaxUserBalanceBefore = user1.balance;
+		uint256 wAvaxUserBalanceBefore = vault.balanceOf(user1, WAVAX_ADDRESS);
 
-		vm.prank(user);
+		vm.prank(user1);
 		(bool success, ) = address(vault).call{value: depositAmount}("");
 
-		assertTrue(success);
-
-		uint256 avaxUserBalanceAfter = user.balance;
-		uint256 wAvaxUserBalanceAfter = vault.balanceOf(user, WAVAX_ADDRESS);
+		uint256 avaxUserBalanceAfter = user1.balance;
+		uint256 wAvaxUserBalanceAfter = vault.balanceOf(user1, WAVAX_ADDRESS);
 
 		assertEq(avaxUserBalanceBefore - depositAmount, avaxUserBalanceAfter);
 		assertEq(wAvaxUserBalanceAfter - depositAmount, wAvaxUserBalanceBefore);
 	}
 
 	function test_RevertIf_contractIsPaused() public {
-		vm.deal(user, 1 ether);
+		vm.deal(user1, 1 ether);
 
 		vm.startPrank(OWNER);
 		vault.pause();

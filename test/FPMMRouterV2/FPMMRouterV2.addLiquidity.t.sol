@@ -47,10 +47,10 @@ contract AddLiquidityTest is RouterSetUp {
 	function test_RevertIf_invalidDistributionHintLength() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		uint256[] memory distributionHint = _getDistributionHint(true);
+		uint256[] memory invalidDistributionHint = _getDistributionHint(true);
 
 		vm.expectRevert(Errors.InvalidDistributionHintLength.selector);
-		fpmmRouter.addLiquidity(marketID, fundingAmount, distributionHint, COLLATERAL_TOKEN);
+		fpmmRouter.addLiquidity(marketID, fundingAmount, invalidDistributionHint, COLLATERAL_TOKEN);
 	}
 
 	function test_RevertIf_marketClose() public {

@@ -28,7 +28,7 @@ contract ValidateSellParams is HarnessSetUp {
 	function test_RevertIf_InvalidOutcomeTokenIndex() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		vm.expectRevert(Errors.InvalidOutcomeIndex.selector);
-		routerHarness.validateSellParams(marketID, fundingAmount, invalidOutcomeIndex);
+		vm.expectRevert(Errors.InvalidOptionID.selector);
+		routerHarness.validateSellParams(marketID, fundingAmount, invalidOptionID);
 	}
 }

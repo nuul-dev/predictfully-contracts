@@ -61,7 +61,13 @@ contract HarnessSetUp is RouterSetUp {
 			IERC20(COLLATERAL_TOKEN).approve(address(routerHarness), funding);
 		}
 
-		(marketID, ) = routerHarness.createMarket(COLLATERAL_TOKEN, funding, fee, outComeSlots, "");
+		(marketID, ) = routerHarness.createMarket(
+			COLLATERAL_TOKEN,
+			funding,
+			fee,
+			optionsAmount,
+			""
+		);
 		fpmm = routerHarness.getFPMM(marketID);
 
 		vm.stopPrank();
@@ -90,7 +96,7 @@ contract HarnessSetUp is RouterSetUp {
 			marketID,
 			fundingAmount,
 			optionID,
-			minOutcomeTokensToBuy,
+			minSharesToBuy,
 			buyer
 		);
 	}

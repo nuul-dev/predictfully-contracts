@@ -16,7 +16,7 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 	function testFuzz_increaseBalancesOnSell(uint256 amountFuzz) public {
 		vm.assume((amountFuzz > 0));
 
-		_depositAllTokens(user, amountFuzz);
+		_depositAllTokens(user1, amountFuzz);
 
 		_decreaseBalancesOnBuyForAllTokens(amountFuzz);
 
@@ -24,7 +24,7 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 			uint256[32] memory wAvaxSharesBefore,
 			uint256[32] memory pointsSharesBefore,
 			uint256[32] memory usdtSharesBefore
-		) = _getUserSharesBalances(user);
+		) = _getUserSharesBalances(user1);
 
 		_increaseBalancesOnSellAllTokens(amountFuzz);
 
@@ -32,7 +32,7 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 			uint256[32] memory wAvaxSharesAfter,
 			uint256[32] memory pointsSharesAfter,
 			uint256[32] memory usdtSharesAfter
-		) = _getUserSharesBalances(user);
+		) = _getUserSharesBalances(user1);
 
 		assertEq(wAvaxSharesAfter[marketID] + amountFuzz, wAvaxSharesBefore[marketID]);
 		assertEq(pointsSharesAfter[marketID] + amountFuzz, pointsSharesBefore[marketID]);
@@ -46,21 +46,21 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 
 	function test_RevertIf_tokenZeroAddress() public {
 		vm.expectRevert(Base.ZeroAddress.selector);
-		vault.increaseBalancesOnSell(user, address(0), amount, amount, marketID, optionID);
+		vault.increaseBalancesOnSell(user1, address(0), amount, amount, marketID, optionID);
 	}
 
 	function test_RevertIf_tokensZeroAmount() public {
 		vm.expectRevert(Base.ZeroAmount.selector);
-		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, zeroAmount, amount, marketID, optionID);
+		vault.increaseBalancesOnSell(user1, WAVAX_ADDRESS, zeroAmount, amount, marketID, optionID);
 	}
 
 	function test_RevertIf_sharesZeroAmount() public {
 		vm.expectRevert(Base.ZeroAmount.selector);
-		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, amount, zeroAmount, marketID, optionID);
+		vault.increaseBalancesOnSell(user1, WAVAX_ADDRESS, amount, zeroAmount, marketID, optionID);
 	}
 
 	function test_RevertIf_contractIsPaused() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 		_decreaseBalancesOnBuyForAllTokens(amount);
 
 		vm.prank(OWNER);
@@ -69,19 +69,19 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 		vm.startPrank(ROUTER_ADDRESS);
 
 		vm.expectRevert(PausableUpgradeable.EnforcedPause.selector);
-		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, amount, amount, marketID, optionID);
+		vault.increaseBalancesOnSell(user1, WAVAX_ADDRESS, amount, amount, marketID, optionID);
 
 		vm.stopPrank();
 	}
 
 	function test_RevertIf_notInWhitelist() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 		_decreaseBalancesOnBuyForAllTokens(amount);
 
-		vm.startPrank(user);
+		vm.startPrank(user1);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
-		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, amount, amount, marketID, optionID);
+		vault.increaseBalancesOnSell(user1, WAVAX_ADDRESS, amount, amount, marketID, optionID);
 
 		vm.stopPrank();
 	}
@@ -91,16 +91,16 @@ contract IncreaseBalancesOnSellTest is VaultSetUp {
 
 		_approveAllTokens(_amount);
 
-		vault.increaseBalancesOnSell(user, WAVAX_ADDRESS, _amount, _amount, marketID, optionID);
+		vault.increaseBalancesOnSell(user1, WAVAX_ADDRESS, _amount, _amount, marketID, optionID);
 		vault.increaseBalancesOnSell(
-			user,
+			user1,
 			POINTS_ADDRESS,
 			_amount,
 			_amount,
 			marketID + 1,
 			optionID
 		);
-		vault.increaseBalancesOnSell(user, USDT_ADDRESS, _amount, _amount, marketID + 2, optionID);
+		vault.increaseBalancesOnSell(user1, USDT_ADDRESS, _amount, _amount, marketID + 2, optionID);
 
 		vm.stopPrank();
 	}

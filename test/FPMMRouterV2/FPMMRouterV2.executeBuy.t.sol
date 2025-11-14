@@ -14,22 +14,19 @@ contract ExecuteBuy is HarnessSetUp {
 	function test_executeBuy() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
+		_depositInVault(user1, fundingAmount);
 
-		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketShares(
-			randomUser,
-			marketID
-		);
+		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketShares(user1, marketID);
 
 		uint256 outcomeTokensBought = routerHarness.executeBuy(
 			marketID,
 			fundingAmount,
 			optionID,
-			minOutcomeTokensToBuy,
-			randomUser
+			minSharesToBuy,
+			user1
 		);
 
-		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketShares(randomUser, marketID);
+		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketShares(user1, marketID);
 
 		assertEq(
 			userSharesBalanceAfter[optionID] - outcomeTokensBought,
@@ -41,7 +38,7 @@ contract ExecuteBuy is HarnessSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 		uint256 invalidMinOutcomeTokensToBuy = 1e20;
 
-		_depositInVault(randomUser, fundingAmount);
+		_depositInVault(user1, fundingAmount);
 
 		vm.expectRevert(Errors.SlippageTooHigh.selector);
 		routerHarness.executeBuy(
@@ -49,7 +46,7 @@ contract ExecuteBuy is HarnessSetUp {
 			fundingAmount,
 			optionID,
 			invalidMinOutcomeTokensToBuy,
-			randomUser
+			user1
 		);
 	}
 }

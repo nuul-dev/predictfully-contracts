@@ -97,7 +97,7 @@ contract VaultSetUp is BaseSetUp {
 		vm.startPrank(ROUTER_ADDRESS);
 
 		vault.decreaseBalancesOnBuy(
-			user,
+			user1,
 			ROUTER_ADDRESS,
 			WAVAX_ADDRESS,
 			_amount,
@@ -106,7 +106,7 @@ contract VaultSetUp is BaseSetUp {
 			optionID
 		);
 		vault.decreaseBalancesOnBuy(
-			user,
+			user1,
 			ROUTER_ADDRESS,
 			POINTS_ADDRESS,
 			_amount,
@@ -115,7 +115,7 @@ contract VaultSetUp is BaseSetUp {
 			optionID
 		);
 		vault.decreaseBalancesOnBuy(
-			user,
+			user1,
 			ROUTER_ADDRESS,
 			USDT_ADDRESS,
 			_amount,

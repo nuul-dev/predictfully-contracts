@@ -31,7 +31,7 @@ contract AddNewTokenTest is VaultSetUp {
 	}
 
 	function test_RevertIf_notWhitelisted() public {
-		vm.prank(user);
+		vm.prank(user1);
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
 		vault.addNewToken(UNISWAP_TOKEN_ADDRESS);
 	}

@@ -68,6 +68,8 @@ library LiquidityManagerLib {
 
 		fpmm.removeFundingToCollateral(sharesToBurn);
 
+		IERC20(fpmm.collateralToken()).safeTransfer(msg.sender, collateralToReceive);
+
 		emit Events.LiquidityRemoved(marketID, sharesToBurn);
 
 		return sharesToBurn;

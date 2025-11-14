@@ -1,66 +1,70 @@
- // // SPDX-License-IDentifier: UNLICENSED
-// pragma solidity ^0.8.27;
+// SPDX-License-IDentifier: UNLICENSED
+pragma solidity ^0.8.27;
 
-// import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
-// import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
-// import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
-// import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
+import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-// contract SetupMarketTest is HarnessSetUp {
-// 	function test_setupMarket() public {
-// 		bytes32 conditionID = _getConditionID();
+contract SetupMarketTest is HarnessSetUp {
+	function test_setupMarket() public {
+		bytes32 conditionID = _getConditionID();
 
-// 		vm.prank(OWNER);
-// 		address marketAddress = routerHarness.createMarketContract(
-// 			COLLATERAL_TOKEN,
-// 			conditionID,
-// 			fee
-// 		);
+		vm.prank(OWNER);
+		address marketAddress = routerHarness.createMarketContract(
+			COLLATERAL_TOKEN,
+			conditionID,
+			fee
+		);
 
-// 		uint256 testMarketID = 999;
+		uint256 testMarketID = 999;
 
-// 		vm.prank(OWNER);
-// 		routerHarness.setupMarket(
-// 			testMarketID,
-// 			marketAddress,
-// 			questionIDs[0],
-// 			conditionID,
-// 			outComeSlots,
-// 			COLLATERAL_TOKEN
-// 		);
+		bytes32 questionID = _getQuestionID(testMarketID);
 
-// 		uint256[] memory positionIDs = routerHarness.markets(testMarketID).positionIDs;
+		vm.prank(OWNER);
+		routerHarness.setupMarket(
+			testMarketID,
+			marketAddress,
+			questionID,
+			conditionID,
+			optionsAmount,
+			COLLATERAL_TOKEN
+		);
 
-// 		assertEq(positionIDs.length, outComeSlots);
-// 		assertEq(address(routerHarness.getFPMM(testMarketID)), marketAddress);
+		uint256[] memory positionIDs = routerHarness.markets(testMarketID).positionIDs;
 
-// 		assertEq(
-// 			IERC20(COLLATERAL_TOKEN).allowance(address(routerHarness), marketAddress),
-// 			type(uint256).max
-// 		);
-// 		assertTrue(
-// 			IConditionalTokens(CONDITIONAL_TOKENS).isApprovedForAll(
-// 				address(routerHarness),
-// 				marketAddress
-// 			)
-// 		);
-// 	}
+		assertEq(positionIDs.length, optionsAmount);
+		assertEq(address(routerHarness.getFPMM(testMarketID)), marketAddress);
 
-// 	function _getConditionID() internal returns (bytes32 conditionID) {
-// 		vm.startPrank(address(routerHarness));
+		assertEq(
+			IERC20(COLLATERAL_TOKEN).allowance(address(routerHarness), marketAddress),
+			type(uint256).max
+		);
+		assertTrue(
+			IConditionalTokens(CONDITIONAL_TOKENS).isApprovedForAll(
+				address(routerHarness),
+				marketAddress
+			)
+		);
+	}
 
-// 		IConditionalTokens(CONDITIONAL_TOKENS).prepareCondition(
-// 			address(routerHarness),
-// 			questionIDs[0],
-// 			outComeSlots
-// 		);
+	function _getConditionID() internal returns (bytes32 conditionID) {
+		bytes32 questionID = _getQuestionID(0);
 
-// 		conditionID = IConditionalTokens(CONDITIONAL_TOKENS).getConditionId(
-// 			address(routerHarness),
-// 			questionIDs[0],
-// 			outComeSlots
-// 		);
+		vm.startPrank(address(routerHarness));
 
-// 		vm.stopPrank();
-// 	}
-// }
+		IConditionalTokens(CONDITIONAL_TOKENS).prepareCondition(
+			address(routerHarness),
+			questionID,
+			optionsAmount
+		);
+
+		conditionID = IConditionalTokens(CONDITIONAL_TOKENS).getConditionId(
+			address(routerHarness),
+			questionID,
+			optionsAmount
+		);
+
+		vm.stopPrank();
+	}
+}

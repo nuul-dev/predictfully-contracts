@@ -8,9 +8,9 @@ contract CalcReturnAmountForTokensTest is RouterSetUp {
 	function test_calcReturnAmountForTokens() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
+		_depositInVault(user1, fundingAmount);
 
-		uint256 tokensBought = _buyOutcomeTokens(marketID, randomUser);
+		uint256 tokensBought = _buyOutcomeTokens(marketID, user1);
 
 		uint256 returnAmount = fpmmRouter.calcReturnAmountForTokens(
 			marketID,

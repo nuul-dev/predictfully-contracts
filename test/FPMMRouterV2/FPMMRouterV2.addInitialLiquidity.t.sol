@@ -21,7 +21,7 @@ contract AddInitialLiquidityTest is HarnessSetUp {
 
 		IERC20(COLLATERAL_TOKEN).approve(address(routerHarness), fundingAmount);
 
-		routerHarness.addInitialLiquidity(marketID, fundingAmount, outComeSlots, COLLATERAL_TOKEN);
+		routerHarness.addInitialLiquidity(marketID, fundingAmount, optionsAmount, COLLATERAL_TOKEN);
 
 		vm.stopPrank();
 

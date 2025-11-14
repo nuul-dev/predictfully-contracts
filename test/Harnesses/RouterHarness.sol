@@ -37,7 +37,7 @@ contract RouterHarness is FPMMRouterV2 {
 			revert Errors.MarketDoesNotExist();
 		}
 		if (s.markets[marketID].positionIDs.length <= optionID) {
-			revert Errors.InvalidOutcomeIndex();
+			revert Errors.InvalidOptionID();
 		}
 	}
 
@@ -54,7 +54,7 @@ contract RouterHarness is FPMMRouterV2 {
 			revert Errors.MarketDoesNotExist();
 		}
 		if (market.positionIDs.length <= optionID) {
-			revert Errors.InvalidOutcomeIndex();
+			revert Errors.InvalidOptionID();
 		}
 	}
 
@@ -62,7 +62,7 @@ contract RouterHarness is FPMMRouterV2 {
 		uint256 marketID,
 		uint256 investmentAmount,
 		uint256 optionID,
-		uint256 minOutcomeTokensToBuy,
+		uint256 minSharesToBuy,
 		address buyer
 	) public returns (uint256) {
 		return
@@ -71,7 +71,7 @@ contract RouterHarness is FPMMRouterV2 {
 				marketID,
 				investmentAmount,
 				optionID,
-				minOutcomeTokensToBuy,
+				minSharesToBuy,
 				buyer
 			);
 	}

@@ -15,15 +15,15 @@ contract WithdrawTest is VaultSetUp {
 	function testFuzz_withdraw(uint256 amountFuzz) public {
 		vm.assume(amountFuzz > 0);
 
-		_depositAllTokens(user, amountFuzz);
+		_depositAllTokens(user1, amountFuzz);
 
 		(
 			uint256 wAvaxBalanceBefore,
 			uint256 pointsBalanceBefore,
 			uint256 usdtBalanceBefore
-		) = _getUserTokenBalancesOnVault(user);
+		) = _getUserTokenBalancesOnVault(user1);
 
-		vm.startPrank(user);
+		vm.startPrank(user1);
 
 		vault.withdraw(amountFuzz, WAVAX_ADDRESS);
 		vault.withdraw(amountFuzz, POINTS_ADDRESS);
@@ -35,11 +35,11 @@ contract WithdrawTest is VaultSetUp {
 			uint256 wAvaxBalanceAfter,
 			uint256 pointsBalanceAfter,
 			uint256 usdtBalanceAfter
-		) = _getUserTokenBalancesOnVault(user);
+		) = _getUserTokenBalancesOnVault(user1);
 
-		uint256 wAvaxBalanceOfVault = IERC20(WAVAX_ADDRESS).balanceOf(user);
-		uint256 pointsBalanceOfVault = IERC20(POINTS_ADDRESS).balanceOf(user);
-		uint256 usdtBalanceOfVault = IERC20(USDT_ADDRESS).balanceOf(user);
+		uint256 wAvaxBalanceOfVault = IERC20(WAVAX_ADDRESS).balanceOf(user1);
+		uint256 pointsBalanceOfVault = IERC20(POINTS_ADDRESS).balanceOf(user1);
+		uint256 usdtBalanceOfVault = IERC20(USDT_ADDRESS).balanceOf(user1);
 
 		assertEq(wAvaxBalanceAfter + amountFuzz, wAvaxBalanceBefore);
 		assertEq(pointsBalanceAfter + amountFuzz, pointsBalanceBefore);
@@ -64,7 +64,7 @@ contract WithdrawTest is VaultSetUp {
 		vm.expectRevert(
 			abi.encodeWithSelector(
 				Base.InsufficientAmount.selector,
-				vault.balanceOf(user, WAVAX_ADDRESS),
+				vault.balanceOf(user1, WAVAX_ADDRESS),
 				invalidAmount
 			)
 		);
@@ -72,12 +72,12 @@ contract WithdrawTest is VaultSetUp {
 	}
 
 	function test_RevertIf_contractIsPaused() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 
 		vm.prank(OWNER);
 		vault.pause();
 
-		vm.startPrank(user);
+		vm.startPrank(user1);
 
 		vm.expectRevert(PausableUpgradeable.EnforcedPause.selector);
 		vault.withdraw(amount, WAVAX_ADDRESS);

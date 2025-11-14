@@ -10,9 +10,9 @@ contract ClaimRewardsTest is RouterSetUp {
 	function test_claimRewards() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
+		_depositInVault(user1, fundingAmount);
 
-		uint256 tokensBought = _buyOutcomeTokens(marketID, randomUser);
+		uint256 tokensBought = _buyOutcomeTokens(marketID, user1);
 
 		assertGt(tokensBought, 0, "Should have bought some tokens");
 
@@ -24,7 +24,7 @@ contract ClaimRewardsTest is RouterSetUp {
 
 		vm.mockCall(
 			CONDITIONAL_TOKENS,
-			abi.encodeWithSignature("balanceOf(address,uint256)", randomUser, uint256(0)),
+			abi.encodeWithSignature("balanceOf(address,uint256)", user1, uint256(0)),
 			abi.encode(tokensBought)
 		);
 
@@ -44,7 +44,7 @@ contract ClaimRewardsTest is RouterSetUp {
 		vm.startPrank(OWNER);
 
 		vm.expectRevert();
-		fpmmRouter.claimMarketRewards(marketID, invalidOutcomeIndex, randomUser);
+		fpmmRouter.claimMarketRewards(marketID, invalidOptionID, user1);
 
 		vm.stopPrank();
 	}
@@ -53,6 +53,6 @@ contract ClaimRewardsTest is RouterSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		vm.expectRevert(Errors.MarketNotClosed.selector);
-		fpmmRouter.claimMarketRewards(marketID, optionID, randomUser);
+		fpmmRouter.claimMarketRewards(marketID, optionID, user1);
 	}
 }

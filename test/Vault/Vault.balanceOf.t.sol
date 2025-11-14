@@ -11,15 +11,15 @@ contract BalanceOfTest is VaultSetUp {
 	function testFuzz_balanceOf(uint256 amountFuzz) public {
 		vm.assume(amountFuzz > 0);
 
-		uint256 wAvaxBalanceBefore = vault.balanceOf(user, WAVAX_ADDRESS);
-		uint256 pointsBalanceBefore = vault.balanceOf(user, POINTS_ADDRESS);
-		uint256 usdtBalanceBefore = vault.balanceOf(user, USDT_ADDRESS);
+		uint256 wAvaxBalanceBefore = vault.balanceOf(user1, WAVAX_ADDRESS);
+		uint256 pointsBalanceBefore = vault.balanceOf(user1, POINTS_ADDRESS);
+		uint256 usdtBalanceBefore = vault.balanceOf(user1, USDT_ADDRESS);
 
-		_depositAllTokens(user, amountFuzz);
+		_depositAllTokens(user1, amountFuzz);
 
-		uint256 wAvaxBalanceAfter = vault.balanceOf(user, WAVAX_ADDRESS);
-		uint256 pointsBalanceAfter = vault.balanceOf(user, POINTS_ADDRESS);
-		uint256 usdtBalanceAfter = vault.balanceOf(user, USDT_ADDRESS);
+		uint256 wAvaxBalanceAfter = vault.balanceOf(user1, WAVAX_ADDRESS);
+		uint256 pointsBalanceAfter = vault.balanceOf(user1, POINTS_ADDRESS);
+		uint256 usdtBalanceAfter = vault.balanceOf(user1, USDT_ADDRESS);
 
 		assertEq(wAvaxBalanceAfter - amountFuzz, wAvaxBalanceBefore);
 		assertEq(pointsBalanceAfter - amountFuzz, pointsBalanceBefore);
@@ -33,6 +33,6 @@ contract BalanceOfTest is VaultSetUp {
 
 	function test_RevertIf_tokenZeroAddress() public {
 		vm.expectRevert(Base.ZeroAddress.selector);
-		vault.balanceOf(user, address(0));
+		vault.balanceOf(user1, address(0));
 	}
 }

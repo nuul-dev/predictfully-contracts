@@ -16,26 +16,17 @@ contract CloseMarketTest is RouterSetUp {
 	function test_closeMarket() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketShares(
-			randomUser,
-			marketID
-		);
-		uint256[32] memory user1SharesBalanceBefore = vault.getUserMarketShares(
-			randomUser1,
-			marketID
-		);
+		uint256[32] memory userSharesBalanceBefore = vault.getUserMarketShares(user1, marketID);
+		uint256[32] memory user1SharesBalanceBefore = vault.getUserMarketShares(user2, marketID);
 
-		_depositInVault(randomUser, fundingAmount);
-		_depositInVault(randomUser1, fundingAmount);
+		_depositInVault(user1, fundingAmount);
+		_depositInVault(user2, fundingAmount);
 
-		uint256 randomUserOutcomeTokensBought = _buyOutcomeTokens(marketID, randomUser);
-		uint256 randomUser1OutcomeTokensBought = _buyOutcomeTokens(marketID, randomUser1);
+		uint256 randomUserOutcomeTokensBought = _buyOutcomeTokens(marketID, user1);
+		uint256 randomUser1OutcomeTokensBought = _buyOutcomeTokens(marketID, user2);
 
-		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketShares(randomUser, marketID);
-		uint256[32] memory user1SharesBalanceAfter = vault.getUserMarketShares(
-			randomUser1,
-			marketID
-		);
+		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketShares(user1, marketID);
+		uint256[32] memory user1SharesBalanceAfter = vault.getUserMarketShares(user2, marketID);
 
 		assertEq(
 			userSharesBalanceAfter[0] - randomUserOutcomeTokensBought,
@@ -51,14 +42,14 @@ contract CloseMarketTest is RouterSetUp {
 		fpmmRouter.closeMarket(optionID, marketID);
 
 		vm.expectRevert(Errors.MarketAlreadyClosed.selector);
-		fpmmRouter.buyShares(marketID, fundingAmount, optionID, minOutcomeTokensToBuy, randomUser);
+		fpmmRouter.buyShares(marketID, fundingAmount, optionID, minSharesToBuy, user1);
 
 		vm.stopPrank();
 	}
 
 	function test_RevertIf_notWhitelisted() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
-		vm.prank(randomUser);
+		vm.prank(user1);
 		vm.expectRevert(Base.NotWhitelisted.selector);
 		fpmmRouter.closeMarket(optionID, marketID);
 	}

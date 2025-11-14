@@ -17,12 +17,12 @@ contract increaseUserPointsBalanceTest is VaultSetUp {
 	function testFuzz_increaseUserPointsBalance(uint256 amountFuzz) public {
 		vm.assume(amountFuzz > 0);
 
-		uint256 userBalanceBefore = vault.balanceOf(user, POINTS_ADDRESS);
+		uint256 userBalanceBefore = vault.balanceOf(user1, POINTS_ADDRESS);
 
 		vm.prank(admin);
-		vault.increaseUserPointsBalance(user, amountFuzz);
+		vault.increaseUserPointsBalance(user1, amountFuzz);
 
-		uint256 userBalanceAfter = vault.balanceOf(user, POINTS_ADDRESS);
+		uint256 userBalanceAfter = vault.balanceOf(user1, POINTS_ADDRESS);
 
 		assertEq(userBalanceAfter - amountFuzz, userBalanceBefore);
 	}
@@ -34,7 +34,7 @@ contract increaseUserPointsBalanceTest is VaultSetUp {
 
 	function test_RevertIf_zeroAmount() public {
 		vm.expectRevert(Base.ZeroAmount.selector);
-		vault.increaseUserPointsBalance(user, zeroAmount);
+		vault.increaseUserPointsBalance(user1, zeroAmount);
 	}
 
 	function test_RevertIf_contractIsPaused() public {
@@ -44,13 +44,13 @@ contract increaseUserPointsBalanceTest is VaultSetUp {
 		vm.startPrank(admin);
 
 		vm.expectRevert(PausableUpgradeable.EnforcedPause.selector);
-		vault.increaseUserPointsBalance(user, amount);
+		vault.increaseUserPointsBalance(user1, amount);
 
 		vm.stopPrank();
 	}
 
 	function test_RevertIf_notInWhitelist() public {
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
-		vault.increaseUserPointsBalance(user, amount);
+		vault.increaseUserPointsBalance(user1, amount);
 	}
 }

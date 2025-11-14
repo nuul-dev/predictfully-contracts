@@ -21,11 +21,11 @@ contract DepositTest is VaultSetUp {
 			uint256 wAvaxBalanceBefore,
 			uint256 pointsBalanceBefore,
 			uint256 usdtBalanceBefore
-		) = _getUserTokenBalancesOnVault(user);
+		) = _getUserTokenBalancesOnVault(user1);
 
-		_dealAllTokens(user, amountFuzz);
+		_dealAllTokens(user1, amountFuzz);
 
-		vm.startPrank(user);
+		vm.startPrank(user1);
 
 		_approveAllTokens(amountFuzz);
 
@@ -39,7 +39,7 @@ contract DepositTest is VaultSetUp {
 			uint256 wAvaxBalanceAfter,
 			uint256 pointsBalanceAfter,
 			uint256 usdtBalanceAfter
-		) = _getUserTokenBalancesOnVault(user);
+		) = _getUserTokenBalancesOnVault(user1);
 
 		assertEq(wAvaxBalanceAfter - amountFuzz, wAvaxBalanceBefore);
 		assertEq(pointsBalanceAfter - amountFuzz, pointsBalanceBefore);
@@ -70,12 +70,12 @@ contract DepositTest is VaultSetUp {
 	}
 
 	function test_RevertIf_contractIsPaused() public {
-		_dealAllTokens(user, amount);
+		_dealAllTokens(user1, amount);
 
 		vm.prank(OWNER);
 		vault.pause();
 
-		vm.startPrank(user);
+		vm.startPrank(user1);
 
 		vm.expectRevert(PausableUpgradeable.EnforcedPause.selector);
 		vault.deposit(amount, WAVAX_ADDRESS);

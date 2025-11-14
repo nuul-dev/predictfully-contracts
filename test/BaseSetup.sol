@@ -33,7 +33,8 @@ contract BaseSetUp is Test {
 
 	IWhitelist public whitelist;
 
-	address public user = makeAddr("user");
+	address public user1 = makeAddr("user1");
+	address public user2 = makeAddr("user2");
 
 	uint256 public amount = 200e18;
 	uint256 public zeroAmount = 0;
@@ -88,9 +89,10 @@ contract BaseSetUp is Test {
 	}
 
 	function _setLabels() internal virtual {
-		vm.label(user, "user");
-		vm.label(OWNER, "OWNER");
+		vm.label(user1, "user1");
+		vm.label(user2, "user2");
 		vm.label(address(vault), "vault");
+		vm.label(OWNER, "OWNER");
 		vm.label(WHITELIST_ADDRESS, "whitelist");
 		vm.label(ROUTER_ADDRESS, "ROUTER_ADDRESS");
 		vm.label(CONDITIONAL_TOKENS, "conditionalTokens");

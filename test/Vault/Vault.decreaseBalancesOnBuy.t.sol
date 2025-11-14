@@ -16,13 +16,13 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 	function testFuzz_decreaseBalancesOnBuy(uint256 amountFuzz) public {
 		vm.assume(amountFuzz > 0);
 
-		_depositAllTokens(user, amountFuzz);
+		_depositAllTokens(user1, amountFuzz);
 
 		(
 			uint256[32] memory wAvaxSharesBefore,
 			uint256[32] memory pointsSharesBefore,
 			uint256[32] memory usdtSharesBefore
-		) = _getUserSharesBalances(user);
+		) = _getUserSharesBalances(user1);
 
 		_decreaseBalancesOnBuyForAllTokens(amountFuzz);
 
@@ -30,7 +30,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 			uint256[32] memory wAvaxSharesAfter,
 			uint256[32] memory pointsSharesAfter,
 			uint256[32] memory usdtSharesAfter
-		) = _getUserSharesBalances(user);
+		) = _getUserSharesBalances(user1);
 
 		assertEq(wAvaxSharesAfter[marketID] - amountFuzz, wAvaxSharesBefore[marketID]);
 		assertEq(pointsSharesAfter[marketID] - amountFuzz, pointsSharesBefore[marketID]);
@@ -53,7 +53,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 	function test_RevertIf_tokenZeroAddress() public {
 		vm.expectRevert(Base.ZeroAddress.selector);
 		vault.decreaseBalancesOnBuy(
-			user,
+			user1,
 			ROUTER_ADDRESS,
 			address(0),
 			amount,
@@ -68,7 +68,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 	function test_RevertIf_sharesZeroAmount() public {
 		vm.expectRevert(Base.ZeroAmount.selector);
 		vault.decreaseBalancesOnBuy(
-			user,
+			user1,
 			ROUTER_ADDRESS,
 			WAVAX_ADDRESS,
 			zeroAmount,
@@ -79,7 +79,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 	}
 
 	function test_RevertIf_insufficientSharesAmount() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 
 		vm.startPrank(ROUTER_ADDRESS);
 
@@ -88,7 +88,7 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 		);
 
 		vault.decreaseBalancesOnBuy(
-			user,
+			user1,
 			ROUTER_ADDRESS,
 			WAVAX_ADDRESS,
 			invalidAmount,
@@ -101,14 +101,14 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 	}
 
 	function test_RevertIf_contractIsPaused() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 
 		vm.startPrank(OWNER);
 		vault.pause();
 
 		vm.expectRevert(PausableUpgradeable.EnforcedPause.selector);
 		vault.decreaseBalancesOnBuy(
-			user,
+			user1,
 			ROUTER_ADDRESS,
 			WAVAX_ADDRESS,
 			amount,
@@ -121,11 +121,11 @@ contract DecreaseBalancesOnBuyTest is VaultSetUp {
 	}
 
 	function test_RevertIf_notInWhitelist() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
 		vault.decreaseBalancesOnBuy(
-			user,
+			user1,
 			ROUTER_ADDRESS,
 			WAVAX_ADDRESS,
 			amount,

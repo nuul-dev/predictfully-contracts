@@ -15,11 +15,11 @@ contract ExecuteSell is HarnessSetUp {
 	function test_executeSell() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
-		_depositInVault(randomUser, fundingAmount);
+		_depositInVault(user1, fundingAmount);
 
-		uint256 sharesBought = _buyOutcomeTokens(marketID, randomUser);
+		uint256 sharesBought = _buyOutcomeTokens(marketID, user1);
 
-		uint256 tokensBalanceBefore = vault.balanceOf(randomUser, COLLATERAL_TOKEN);
+		uint256 tokensBalanceBefore = vault.balanceOf(user1, COLLATERAL_TOKEN);
 
 		uint256 returnAmount = routerHarness.calcReturnAmountForTokens(
 			marketID,
@@ -27,9 +27,9 @@ contract ExecuteSell is HarnessSetUp {
 			optionID
 		);
 
-		routerHarness.executeSell(marketID, sharesBought, optionID, returnAmount, randomUser);
+		routerHarness.executeSell(marketID, sharesBought, optionID, returnAmount, user1);
 
-		uint256 tokensBalanceAfter = vault.balanceOf(randomUser, COLLATERAL_TOKEN);
+		uint256 tokensBalanceAfter = vault.balanceOf(user1, COLLATERAL_TOKEN);
 
 		assertEq(tokensBalanceAfter - returnAmount, tokensBalanceBefore);
 	}

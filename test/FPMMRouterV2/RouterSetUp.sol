@@ -8,6 +8,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
 import {FPMMRouterV2} from "src/FPMMRouterV2.sol";
 import {RouterHarness} from "test/Harnesses/RouterHarness.sol";
 import {BaseSetUp} from "test/BaseSetUp.sol";
+import {UtilsLib} from "src/libraries/UtilsLib.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
@@ -16,19 +17,15 @@ import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol
 contract RouterSetUp is BaseSetUp {
 	FPMMRouterV2 fpmmRouter;
 
-	// TODO: to be moved to base later
-	address randomUser = DevConfig.RANDOM_USER;
-	address randomUser1 = makeAddr("randomUser1");
-
 	uint256 fee = 500;
-	uint256 outComeSlots = 2;
+	uint256 optionsAmount = 2;
 	uint256 fundingAmount = 1e18;
-	uint256 minOutcomeTokensToBuy = 1;
+	uint256 minSharesToBuy = 1;
 	uint256 sharesToSell = 1e18;
 	uint256 marketAmount = 2;
 
 	uint256 invalidMarketID = 9999;
-	uint256 invalidOutcomeIndex = 999;
+	uint256 invalidOptionID = 999;
 
 	function setUp() public virtual override {
 		super.setUp();
@@ -72,7 +69,7 @@ contract RouterSetUp is BaseSetUp {
 			IERC20(COLLATERAL_TOKEN).approve(address(fpmmRouter), funding);
 		}
 
-		(marketID, ) = fpmmRouter.createMarket(COLLATERAL_TOKEN, funding, fee, outComeSlots, "");
+		(marketID, ) = fpmmRouter.createMarket(COLLATERAL_TOKEN, funding, fee, optionsAmount, "");
 		fpmm = fpmmRouter.getFPMM(marketID);
 		vm.stopPrank();
 	}
@@ -86,7 +83,7 @@ contract RouterSetUp is BaseSetUp {
 			marketID,
 			fundingAmount / 2,
 			optionID,
-			minOutcomeTokensToBuy,
+			minSharesToBuy,
 			buyer
 		);
 	}
@@ -145,8 +142,14 @@ contract RouterSetUp is BaseSetUp {
 		return distributionHint;
 	}
 
+	function _getQuestionID(uint256 marketID) internal pure returns (bytes32 questionID) {
+		questionID = UtilsLib.hashUint256(marketID);
+	}
+
 	function _setLabels() internal virtual override {
 		vm.label(COLLATERAL_TOKEN, "CollateralToken");
-		vm.label(randomUser, "randomUser");
+		vm.label(address(fpmmRouter), "fpmmRouter");
+
+		super._setLabels();
 	}
 }

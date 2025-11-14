@@ -20,9 +20,9 @@ contract CalculateBuyAmountTest is RouterSetUp {
 	// function test_calculateSharesBuyAmount_with_zero_liquidity() public {
 	// 	(uint256 marketID, ) = _createMarket( 0);
 
-	// 	_buyOutcomeTokens(marketID, randomUser);
+	// 	_buyOutcomeTokens(marketID, user1);
 
-	// 	uint256[32] memory sharesAmount = vault.getUserMarketShares(randomUser, marketID);
+	// 	uint256[32] memory sharesAmount = vault.getUserMarketShares(user1, marketID);
 	// 	assertTrue(sharesAmount[optionID] > 0);
 	// }
 

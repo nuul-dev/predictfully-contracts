@@ -28,13 +28,10 @@ contract WithdrawMarketFeesTest is RouterSetUp {
 	}
 
 	function test_RevertIf_notOwner() public {
-		vm.startPrank(randomUser);
+		vm.startPrank(user1);
 
 		vm.expectRevert(
-			abi.encodeWithSelector(
-				OwnableUpgradeable.OwnableUnauthorizedAccount.selector,
-				randomUser
-			)
+			abi.encodeWithSelector(OwnableUpgradeable.OwnableUnauthorizedAccount.selector, user1)
 		);
 		fpmmRouter.withdrawMarketFees(invalidMarketID);
 
@@ -42,35 +39,23 @@ contract WithdrawMarketFeesTest is RouterSetUp {
 	}
 
 	function _generateFee(uint256 marketID) internal {
-		_depositInVault(randomUser, fundingAmount * 3);
+		_depositInVault(user1, fundingAmount * 3);
 
 		vm.prank(OWNER);
-		fpmmRouter.buyShares(
-			marketID,
-			fundingAmount / 2,
-			optionID,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyShares(marketID, fundingAmount / 2, optionID, minSharesToBuy, user1);
 
-		uint256[32] memory usersOutcomeTokens = vault.getUserMarketShares(randomUser, marketID);
+		uint256[32] memory usersOutcomeTokens = vault.getUserMarketShares(user1, marketID);
 
 		vm.prank(OWNER);
 		fpmmRouter.sellShares(
 			marketID,
 			usersOutcomeTokens[optionID] / 2,
 			optionID,
-			minOutcomeTokensToBuy,
-			randomUser
+			minSharesToBuy,
+			user1
 		);
 
 		vm.prank(OWNER);
-		fpmmRouter.buyShares(
-			marketID,
-			fundingAmount / 2,
-			optionID,
-			minOutcomeTokensToBuy,
-			randomUser
-		);
+		fpmmRouter.buyShares(marketID, fundingAmount / 2, optionID, minSharesToBuy, user1);
 	}
 }

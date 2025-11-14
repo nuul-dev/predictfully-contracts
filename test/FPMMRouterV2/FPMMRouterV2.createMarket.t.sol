@@ -21,7 +21,7 @@ contract CreateMarketTest is RouterSetUp {
 			COLLATERAL_TOKEN,
 			fundingAmount,
 			fee,
-			outComeSlots,
+			optionsAmount,
 			""
 		);
 
@@ -49,7 +49,7 @@ contract CreateMarketTest is RouterSetUp {
 			COLLATERAL_TOKEN,
 			fundingAmount,
 			fee,
-			outComeSlots,
+			optionsAmount,
 			""
 		);
 
@@ -65,7 +65,7 @@ contract CreateMarketTest is RouterSetUp {
 
 		vm.startPrank(OWNER);
 
-		vm.expectRevert(Errors.InvalidOutcomeSlotCount.selector);
+		vm.expectRevert(Errors.InvalidOptionsAmount.selector);
 		fpmmRouter.createMarket(COLLATERAL_TOKEN, fundingAmount, fee, invalidOutcomeSlotCount, "");
 
 		vm.stopPrank();

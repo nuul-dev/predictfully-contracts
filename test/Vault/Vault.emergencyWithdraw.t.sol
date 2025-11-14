@@ -15,7 +15,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 // TODO: impliment new logic and tests on main case
 contract EmergencyWithdrawTest is VaultSetUp {
 	function test_emergencyWithdraw() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 
 		uint256 wAvaxBalanceBefore = IERC20(WAVAX_ADDRESS).balanceOf(OWNER);
 		uint256 pointsBalanceBefore = IERC20(POINTS_ADDRESS).balanceOf(OWNER);
@@ -39,7 +39,7 @@ contract EmergencyWithdrawTest is VaultSetUp {
 	}
 
 	function test_RevertIf_contractIsNotPaused() public {
-		_depositAllTokens(user, amount);
+		_depositAllTokens(user1, amount);
 
 		vm.startPrank(OWNER);
 
@@ -53,10 +53,10 @@ contract EmergencyWithdrawTest is VaultSetUp {
 		vm.prank(OWNER);
 		vault.pause();
 
-		vm.startPrank(user);
+		vm.startPrank(user1);
 
 		vm.expectRevert(
-			abi.encodeWithSelector(OwnableUpgradeable.OwnableUnauthorizedAccount.selector, user)
+			abi.encodeWithSelector(OwnableUpgradeable.OwnableUnauthorizedAccount.selector, user1)
 		);
 		vault.emergencyWithdraw();
 
