@@ -12,7 +12,7 @@ interface IVaultEvents {
 		uint256 amount,
 		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 shareIndex
+		uint256 optionID
 	);
 	event BalancesIncreasedOnSell(
 		address indexed to,
@@ -20,7 +20,7 @@ interface IVaultEvents {
 		uint256 amount,
 		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 shareIndex
+		uint256 optionID
 	);
 
 	event EmergencyWithdrawn(address indexed to, uint256 amount);

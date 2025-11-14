@@ -16,7 +16,7 @@ interface IVault is IVaultErrors, IVaultEvents {
 		uint256 amount,
 		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 shareIndex
+		uint256 optionID
 	) external returns (uint256);
 
 	function increaseBalancesOnSell(
@@ -25,7 +25,7 @@ interface IVault is IVaultErrors, IVaultEvents {
 		uint256 amount,
 		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 shareIndex
+		uint256 optionID
 	) external returns (uint256);
 
 	function emergencyWithdraw() external;

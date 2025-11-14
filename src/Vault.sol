@@ -126,7 +126,7 @@ contract Vault is IVault, Base {
 		uint256 tokensAmount,
 		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 shareIndex
+		uint256 optionID
 	)
 		external
 		notZeroAddress(user)
@@ -143,7 +143,7 @@ contract Vault is IVault, Base {
 		uint256[32] storage userShares = userData.shares[marketID];
 
 		userData.balances[tokenAddress] -= tokensAmount;
-		userShares[shareIndex] += sharesAmount;
+		userShares[optionID] += sharesAmount;
 
 		IERC20(tokenAddress).safeTransfer(to, tokensAmount);
 
@@ -154,7 +154,7 @@ contract Vault is IVault, Base {
 			tokensAmount,
 			sharesAmount,
 			marketID,
-			shareIndex
+			optionID
 		);
 
 		return tokensAmount;
@@ -166,7 +166,7 @@ contract Vault is IVault, Base {
 		uint256 tokensAmount,
 		uint256 sharesAmount,
 		uint256 marketID,
-		uint256 shareIndex
+		uint256 optionID
 	)
 		external
 		notZeroAddress(user)
@@ -183,13 +183,13 @@ contract Vault is IVault, Base {
 		uint256[32] storage userShares = userData.shares[marketID];
 
 		require(
-			userShares[shareIndex] >= sharesAmount,
-			InsufficientAmount(userShares[shareIndex], sharesAmount)
+			userShares[optionID] >= sharesAmount,
+			InsufficientAmount(userShares[optionID], sharesAmount)
 		);
 
 		userData.balances[tokenAddress] += tokensAmount;
 
-		userShares[shareIndex] -= sharesAmount;
+		userShares[optionID] -= sharesAmount;
 
 		IERC20(tokenAddress).safeTransferFrom(msg.sender, address(this), tokensAmount);
 
@@ -199,7 +199,7 @@ contract Vault is IVault, Base {
 			tokensAmount,
 			sharesAmount,
 			marketID,
-			shareIndex
+			optionID
 		);
 
 		return tokensAmount;
