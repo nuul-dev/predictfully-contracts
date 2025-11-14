@@ -20,14 +20,14 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 	function buyShares(
 		uint256 marketID,
 		uint256 investmentAmount,
-		uint256 outcomeIndex,
+		uint256 shareIndex,
 		uint256 minSharesToBuy,
 		address buyer
 	) external returns (uint256 sharesBought);
 	function sellShares(
 		uint256 marketID,
 		uint256 sharesToSell,
-		uint256 outcomeIndex,
+		uint256 shareIndex,
 		uint256 minReturnAmount,
 		address seller
 	) external returns (uint256 sharesSold);
@@ -36,7 +36,7 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 		address collateralToken,
 		uint256 collateralAmount,
 		uint256 fee,
-		uint256 outcomeSlotCount,
+		uint256 shareSlotCount,
 		bytes calldata data
 	) external returns (uint256 marketID, address marketAddress);
 	function createMultiBinaryMarket(
@@ -47,22 +47,22 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 		bytes calldata data
 	) external returns (uint256[] memory marketIDs);
 
-	function closeMarket(uint256 outcomeIndex, uint256 marketID) external;
-	function closeMultiBinaryMarket(ClosingMarketData[] calldata marketsToClose) external; 
+	function closeMarket(uint256 shareIndex, uint256 marketID) external;
+	function closeMultiBinaryMarket(ClosingMarketData[] calldata marketsToClose) external;
 
-	function claimMarketRewards(uint256 marketID, uint256 outcomeIndex, address user) external;
+	function claimMarketRewards(uint256 marketID, uint256 shareIndex, address user) external;
 
 	function setAddressesProvider(address _addressesProvider) external;
 
 	function calculateSharesBuyAmount(
 		uint256 marketID,
-		uint256 outcomeIndex,
+		uint256 shareIndex,
 		uint256 amount
 	) external view returns (uint256);
 	function calcReturnAmountForTokens(
 		uint256 marketID,
 		uint256 sharesToSell,
-		uint256 outcomeIndex
+		uint256 shareIndex
 	) external view returns (uint256);
 
 	function checkUsersMarketRewards(
@@ -75,5 +75,5 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 	function markets(uint256 marketID) external view returns (Market memory);
 	function getPositionIDs(uint256 marketID) external view returns (uint256[] memory);
 	function getFPMM(uint256 marketID) external view returns (IFixedProductMarketMaker);
-	function getOutcomePrices(uint256 marketID) external view returns (uint256[] memory);
+	function getsharePrices(uint256 marketID) external view returns (uint256[] memory);
 }

@@ -20,7 +20,7 @@ struct Market {
 }
 
 struct ClosingMarketData {
-	uint256 outcomeIndexToPayout;
+	uint256 shareIndexToPayout;
 	uint256 marketID;
 }
 

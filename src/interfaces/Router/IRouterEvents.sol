@@ -17,7 +17,7 @@ interface IRouterEvents {
 	event TokensBought(
 		address buyer,
 		uint256 indexed marketID,
-		uint256 outcomeIndex,
+		uint256 shareIndex,
 		uint256 investment,
 		uint256 tokensBought
 	);
@@ -25,7 +25,7 @@ interface IRouterEvents {
 	event TokensSold(
 		address seller,
 		uint256 indexed marketID,
-		uint256 outcomeIndex,
+		uint256 shareIndex,
 		uint256 tokensSold,
 		uint256 returnAmount
 	);
@@ -33,11 +33,11 @@ interface IRouterEvents {
 	event RewardsClaimed(
 		address indexed user,
 		uint256 indexed marketID,
-		uint256 indexed outcomeIndex,
+		uint256 indexed shareIndex,
 		uint256 collateralAmount
 	);
 
-	event MarketClosed(uint256 indexed marketID, uint256 outcomeIndexOfWinner);
+	event MarketClosed(uint256 indexed marketID, uint256 shareIndexOfWinner);
 
 	event MultiBinaryMarketCreated(uint256[] marketIDs);
 

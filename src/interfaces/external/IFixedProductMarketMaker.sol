@@ -8,15 +8,15 @@ interface IFixedProductMarketMaker is IERC20 {
 	function addFunding(uint256 addedFunds, uint256[] memory distributionHint) external;
 	function removeFunding(uint256 sharesToBurn) external;
 	function removeFundingToCollateral(uint256 sharesToBurn) external;
-	function buy(uint256 investmentAmount, uint256 outcomeIndex, uint256 minSharesToBuy) external;
-	function sell(uint256 returnAmount, uint256 outcomeIndex, uint256 maxSharesToSell) external;
+	function buy(uint256 investmentAmount, uint256 shareIndex, uint256 minSharesToBuy) external;
+	function sell(uint256 returnAmount, uint256 shareIndex, uint256 maxSharesToSell) external;
 	function calcBuyAmount(
 		uint256 investmentAmount,
-		uint256 outcomeIndex
+		uint256 shareIndex
 	) external view returns (uint256);
 	function calcSellAmount(
 		uint256 returnAmount,
-		uint256 outcomeIndex
+		uint256 shareIndex
 	) external view returns (uint256);
 	function balanceOf(address account) external view returns (uint256);
 	function withdrawFees(address account) external;

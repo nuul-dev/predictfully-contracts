@@ -27,11 +27,8 @@ library LiquidityManagerLib {
 		require((s.markets[marketID].marketAddress != address(0)), Errors.MarketDoesNotExist());
 		require(!(s.markets[marketID].isClosed), Errors.MarketAlreadyClosed());
 		require((fundingAmount > 0), Base.ZeroAmount());
-		uint256 outcomeSlotCount = s.markets[marketID].positionIDs.length;
-		require(
-			distributionHint.length == outcomeSlotCount,
-			Errors.InvalidDistributionHintLength()
-		);
+		uint256 shareSlotCount = s.markets[marketID].positionIDs.length;
+		require(distributionHint.length == shareSlotCount, Errors.InvalidDistributionHintLength());
 
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
 
@@ -79,12 +76,12 @@ library LiquidityManagerLib {
 	function _addInitialLiquidity(
 		uint256 marketID,
 		uint256 collateralAmount,
-		uint256 outcomeSlotCount,
+		uint256 shareSlotCount,
 		address collateralToken
 	) internal {
-		uint256[] memory distributionHint = new uint256[](outcomeSlotCount);
-		uint256 equalShare = 10000 / outcomeSlotCount;
-		for (uint256 i = 0; i < outcomeSlotCount; i++) {
+		uint256[] memory distributionHint = new uint256[](shareSlotCount);
+		uint256 equalShare = 10000 / shareSlotCount;
+		for (uint256 i = 0; i < shareSlotCount; i++) {
 			distributionHint[i] = equalShare;
 		}
 		addLiquidity(marketID, collateralAmount, distributionHint, collateralToken);

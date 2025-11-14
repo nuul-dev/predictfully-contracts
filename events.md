@@ -4,7 +4,7 @@
 ```solidity
 event TokensBought(
     uint256 indexed marketId,
-    uint256 outcomeIndex,
+    uint256 shareIndex,
     uint256 investment,
     uint256 tokensBought
 );
@@ -14,7 +14,7 @@ event TokensBought(
 ```solidity
 event TokensSold(
     uint256 indexed marketId,
-    uint256 outcomeIndex,
+    uint256 shareIndex,
     uint256 tokensSold,
     uint256 returnAmount
 );
@@ -47,7 +47,7 @@ event LiquidityRemoved(uint256 indexed marketId, uint256 sharesRemoved);
 event RewardsClaimed(
     address indexed user,
     uint256 indexed marketId,
-    uint256 indexed outcomeIndex,
+    uint256 indexed shareIndex,
     uint256 collateralAmount
 );
 
