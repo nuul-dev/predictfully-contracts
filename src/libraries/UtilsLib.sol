@@ -107,21 +107,21 @@ library UtilsLib {
 
 		uint256 low = 1;
 		uint256 high = maxShares;
-		uint256 bestShares = 0;
+		uint256 bestShares = maxShares;
 
 		for (uint256 i = 0; i < 50; i++) {
 			uint256 mid = (low + high) / 2;
 
 			uint256 estimatedCollateral = calcCollateralForLPShares(marketID, mid);
 
-			if (estimatedCollateral <= desiredCollateral) {
+			if (estimatedCollateral >= desiredCollateral) {
 				bestShares = mid;
-				low = mid + 1;
+				high = mid - 1;
 			} else {
-				high = mid;
+				low = mid + 1;
 			}
 
-			if (low >= high) break;
+			if (low > high) break;
 		}
 
 		require((bestShares > 0), Base.ZeroAmount());

@@ -14,7 +14,7 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 		uint256[] calldata distributionHint,
 		address collateralToken
 	) external returns (uint256 sharesMinted);
-	function removeLiquidity(uint256 marketID, uint256 collateralToReceive) external;
+	function removeLiquidity(uint256 marketID, uint256 minCollateralToReceive) external;
 	function withdrawMarketFees(uint256 marketID) external returns (uint256 feeAmount);
 
 	function buyShares(

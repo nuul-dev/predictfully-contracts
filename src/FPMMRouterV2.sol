@@ -56,9 +56,13 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 
 	function removeLiquidity(
 		uint256 marketID,
-		uint256 collateralToReceive
-	) external notZeroAmount(collateralToReceive) {
-		LiquidityManagerLib.removeLiquidity(marketID, collateralToReceive);
+		uint256 minCollateralToReceive
+	) external notZeroAmount(minCollateralToReceive) onlyWhitelisted {
+		LiquidityManagerLib.removeLiquidity(
+			_getAddressesProvider(),
+			marketID,
+			minCollateralToReceive
+		);
 	}
 
 	function withdrawMarketFees(uint256 marketID) external onlyOwner returns (uint256 feeAmount) {

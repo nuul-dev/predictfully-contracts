@@ -12,6 +12,7 @@ import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
 import {IAddressesProvider} from "src/interfaces/misc/IAddressesProvider.sol";
 
 import {UtilsLib} from "src/libraries/UtilsLib.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 
 library LiquidityManagerLib {
 	using SafeERC20 for IERC20;
@@ -49,15 +50,17 @@ library LiquidityManagerLib {
 	}
 
 	function removeLiquidity(
+		IAddressesProvider provider,
 		uint256 marketID,
-		uint256 collateralToReceive
+		uint256 minCollateralToReceive
 	) internal returns (uint256 lpSharesBurned) {
-		require((collateralToReceive > 0), Base.ZeroAmount());
+		require((minCollateralToReceive > 0), Base.ZeroAmount());
 
 		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
 		IFixedProductMarketMaker fpmm = UtilsLib.getFPMM(marketID);
+		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
 
-		uint256 sharesToBurn = UtilsLib.calcLPSharesToRemove(marketID, collateralToReceive);
+		uint256 sharesToBurn = UtilsLib.calcLPSharesToRemove(marketID, minCollateralToReceive);
 
 		require(
 			(fpmm.balanceOf(msg.sender) >= sharesToBurn),
@@ -66,9 +69,45 @@ library LiquidityManagerLib {
 
 		require(fpmm.transferFrom(msg.sender, address(this), sharesToBurn), Base.TransferFailed());
 
+		uint256 collateralBefore = IERC20(fpmm.collateralToken()).balanceOf(address(this));
+
+		uint256[] memory positionIDs = s.markets[marketID].positionIDs;
+		uint256[] memory outcomeBalancesBefore = new uint256[](positionIDs.length);
+		for (uint256 i = 0; i < positionIDs.length; i++) {
+			outcomeBalancesBefore[i] = conditionalTokens.balanceOf(address(this), positionIDs[i]);
+		}
+
 		fpmm.removeFundingToCollateral(sharesToBurn);
 
-		IERC20(fpmm.collateralToken()).safeTransfer(msg.sender, collateralToReceive);
+		uint256 collateralAfter = IERC20(fpmm.collateralToken()).balanceOf(address(this));
+		uint256 actualCollateralReceived = collateralAfter - collateralBefore;
+
+		require(
+			actualCollateralReceived >= minCollateralToReceive,
+			Base.InsufficientAmount(actualCollateralReceived, minCollateralToReceive)
+		);
+
+		if (actualCollateralReceived > 0) {
+			IERC20(fpmm.collateralToken()).safeTransfer(msg.sender, actualCollateralReceived);
+		}
+
+		for (uint256 i = 0; i < positionIDs.length; i++) {
+			uint256 outcomeBalanceAfter = conditionalTokens.balanceOf(
+				address(this),
+				positionIDs[i]
+			);
+			uint256 outcomeReceived = outcomeBalanceAfter - outcomeBalancesBefore[i];
+
+			if (outcomeReceived > 0) {
+				conditionalTokens.safeTransferFrom(
+					address(this),
+					msg.sender,
+					positionIDs[i],
+					outcomeReceived,
+					""
+				);
+			}
+		}
 
 		emit Events.LiquidityRemoved(marketID, sharesToBurn);
 

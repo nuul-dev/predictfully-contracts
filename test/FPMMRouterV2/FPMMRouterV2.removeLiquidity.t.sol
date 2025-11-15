@@ -1,4 +1,4 @@
-// SPDX-License-IDentifier: UNLICENSED
+// SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.27;
 
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
@@ -12,33 +12,41 @@ import {Base} from "src/Base.sol";
 
 import {console} from "forge-std/console.sol";
 
-contract RemoveLiquidityTest is RouterSetUp {
-	function test_removeLiquidity() public {
+contract RemoveLiquidity is RouterSetUp {
+	function test_RemovesLiquidityAndReturnsCollateral() public {
 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(0);
 		uint256 sharesMinted = _addLiquidity(marketID, OWNER);
 
 		vm.startPrank(OWNER);
 
-		uint256 balanceBefore = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+		uint256 collateralBalanceBefore = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+
+		uint256 minCollateralToReceive = (fundingAmount * 95) / 100;
 
 		fpmm.approve(address(fpmmRouter), sharesMinted);
 
-		fpmmRouter.removeLiquidity(marketID, sharesMinted);
+		fpmmRouter.removeLiquidity(marketID, minCollateralToReceive);
 
-		uint256 balanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+		uint256 collateralBalanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
 
-		assertGt(balanceAfter, balanceBefore);
+		// Проверяем что получили минимум то что запросили
+		assertGe(collateralBalanceAfter, collateralBalanceBefore + minCollateralToReceive);
+		// Проверяем что получили примерно столько же сколько вложили (95-100%)
+		assertGe(collateralBalanceAfter - collateralBalanceBefore, (fundingAmount * 95) / 100);
+		assertLe(collateralBalanceAfter - collateralBalanceBefore, fundingAmount);
 
 		vm.stopPrank();
 	}
 
-	function test_removeLiquidity_closedMarket() public {
+	function test_RemovesLiquidityFromClosedMarket() public {
 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(0);
 		uint256 sharesMinted = _addLiquidity(marketID, OWNER);
 
 		vm.startPrank(OWNER);
 
-		uint256 balanceBefore = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+		uint256 collateralBalanceBefore = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+
+		uint256 minCollateralToReceive = (fundingAmount * 95) / 100;
 
 		fpmm.approve(address(fpmmRouter), sharesMinted);
 
@@ -55,37 +63,121 @@ contract RemoveLiquidityTest is RouterSetUp {
 
 		vm.startPrank(OWNER);
 
-		fpmmRouter.removeLiquidity(marketID, sharesMinted);
+		fpmmRouter.removeLiquidity(marketID, minCollateralToReceive);
 
-		uint256 balanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+		uint256 collateralBalanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
 
-		assertGt(balanceAfter, balanceBefore);
+		assertGe(collateralBalanceAfter, collateralBalanceBefore + minCollateralToReceive);
+		assertGe(collateralBalanceAfter - collateralBalanceBefore, (fundingAmount * 95) / 100);
+		assertLe(collateralBalanceAfter - collateralBalanceBefore, fundingAmount);
 
 		vm.stopPrank();
 	}
 
-	function test_RevertIf_sharesZeroAmount() public {
-		uint256 invalidSharesToBurn = 0;
+	function test_RemovesLiquidityWithUnbalancedPool() public {
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(fundingAmount);
+		uint256 sharesMinted = fpmm.balanceOf(OWNER);
+
+		vm.startPrank(OWNER);
+		deal(COLLATERAL_TOKEN, OWNER, fundingAmount * 2);
+		IERC20(COLLATERAL_TOKEN).approve(address(vault), fundingAmount * 2);
+		vault.deposit(fundingAmount * 2, COLLATERAL_TOKEN);
+		fpmmRouter.buyShares(marketID, fundingAmount, 0, 1, OWNER);
+		vm.stopPrank();
+
+		vm.startPrank(OWNER);
+
+		uint256 collateralBalanceBefore = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+		uint256[] memory positionIDs = fpmmRouter.getPositionIDs(marketID);
+		uint256[] memory outcomeBalancesBefore = new uint256[](positionIDs.length);
+
+		for (uint256 i = 0; i < positionIDs.length; i++) {
+			outcomeBalancesBefore[i] = IConditionalTokens(CONDITIONAL_TOKENS).balanceOf(
+				OWNER,
+				positionIDs[i]
+			);
+		}
+
+		uint256 minCollateralToReceive = 1;
+
+		fpmm.approve(address(fpmmRouter), sharesMinted);
+
+		fpmmRouter.removeLiquidity(marketID, minCollateralToReceive);
+
+		uint256 collateralBalanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
+
+		assertGe(collateralBalanceAfter, collateralBalanceBefore + minCollateralToReceive);
+		assertGt(collateralBalanceAfter, collateralBalanceBefore);
+
+		bool receivedOutcomeTokens = false;
+		for (uint256 i = 0; i < positionIDs.length; i++) {
+			uint256 outcomeBalanceAfter = IConditionalTokens(CONDITIONAL_TOKENS).balanceOf(
+				OWNER,
+				positionIDs[i]
+			);
+			if (outcomeBalanceAfter > outcomeBalancesBefore[i]) {
+				receivedOutcomeTokens = true;
+				break;
+			}
+		}
+
+		assertTrue(receivedOutcomeTokens, "Should receive outcome tokens from unbalanced pool");
+
+		vm.stopPrank();
+	}
+
+	function test_RevertIf_CollateralZeroAmount() public {
+		uint256 invalidCollateral = 0;
 
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		vm.expectRevert(Base.ZeroAmount.selector);
-		fpmmRouter.removeLiquidity(marketID, invalidSharesToBurn);
+		fpmmRouter.removeLiquidity(marketID, invalidCollateral);
 	}
 
-	// function test_RevertIf_insufficientBalance() public {
-	// 	(uint256 marketID, ) = _createMarket(0);
-	// 	uint256 sharesMinted = _addLiquidity(marketID, OWNER);
+	function test_RevertIf_InsufficientLPBalance() public {
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(0);
+		uint256 sharesMinted = _addLiquidity(marketID, OWNER);
 
-	// 	uint256 excessiveShares = sharesMinted + 1e18;
+		vm.startPrank(OWNER);
 
-	// 	vm.startPrank(OWNER);
+		uint256 excessiveShares = sharesMinted + 1e18;
 
-	// 	vm.expectRevert(
-	// 		abi.encodeWithSelector(Base.InsufficientAmount.selector, sharesMinted, excessiveShares)
-	// 	);
-	// 	fpmmRouter.removeLiquidity(marketID, excessiveShares);
+		fpmm.approve(address(fpmmRouter), excessiveShares);
 
-	// 	vm.stopPrank();
-	// }
+		vm.expectRevert();
+		fpmmRouter.removeLiquidity(marketID, fundingAmount * 10);
+
+		vm.stopPrank();
+	}
+
+	function test_RevertIf_NoApproval() public {
+		(uint256 marketID, ) = _createMarket(0);
+		_addLiquidity(marketID, OWNER);
+
+		vm.startPrank(OWNER);
+
+		uint256 minCollateralToReceive = (fundingAmount * 95) / 100;
+
+		vm.expectRevert();
+		fpmmRouter.removeLiquidity(marketID, minCollateralToReceive);
+
+		vm.stopPrank();
+	}
+
+	function test_RevertIf_InsufficientCollateralReceived() public {
+		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(0);
+		uint256 sharesMinted = _addLiquidity(marketID, OWNER);
+
+		vm.startPrank(OWNER);
+
+		uint256 tooMuchCollateral = fundingAmount * 2;
+
+		fpmm.approve(address(fpmmRouter), sharesMinted);
+
+		vm.expectRevert();
+		fpmmRouter.removeLiquidity(marketID, tooMuchCollateral);
+
+		vm.stopPrank();
+	}
 }
