@@ -22,8 +22,8 @@ contract CloseMarketTest is RouterSetUp {
 		_depositInVault(user1, fundingAmount);
 		_depositInVault(user2, fundingAmount);
 
-		uint256 randomUserOutcomeTokensBought = _buyOutcomeTokens(marketID, user1);
-		uint256 randomUser1OutcomeTokensBought = _buyOutcomeTokens(marketID, user2);
+		uint256 randomUserOutcomeTokensBought = _buyOutcomeTokens(marketID, user1, 0);
+		uint256 randomUser1OutcomeTokensBought = _buyOutcomeTokens(marketID, user2, 0);
 
 		uint256[32] memory userSharesBalanceAfter = vault.getUserMarketShares(user1, marketID);
 		uint256[32] memory user1SharesBalanceAfter = vault.getUserMarketShares(user2, marketID);

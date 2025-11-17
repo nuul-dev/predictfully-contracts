@@ -76,13 +76,14 @@ contract RouterSetUp is BaseSetUp {
 
 	function _buyOutcomeTokens(
 		uint256 marketID,
-		address buyer
+		address buyer,
+		uint256 _optionID
 	) internal virtual returns (uint256 outcomeTokensBought) {
 		vm.prank(OWNER);
 		outcomeTokensBought = fpmmRouter.buyShares(
 			marketID,
 			fundingAmount / 2,
-			optionID,
+			_optionID,
 			minSharesToBuy,
 			buyer
 		);

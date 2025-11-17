@@ -89,13 +89,14 @@ contract RouterHarnessSetUp is RouterSetUp {
 
 	function _buyOutcomeTokens(
 		uint256 marketID,
-		address buyer
+		address buyer,
+		uint256 _optionID
 	) internal override returns (uint256 outcomeTokensBought) {
 		vm.prank(OWNER);
 		outcomeTokensBought = routerHarness.buyShares(
 			marketID,
 			fundingAmount,
-			optionID,
+			_optionID,
 			minSharesToBuy,
 			buyer
 		);

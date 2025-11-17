@@ -17,15 +17,6 @@ contract CalculateBuyAmountTest is RouterSetUp {
 		assertTrue(sharesAmount > 0);
 	}
 
-	// function test_calculateSharesBuyAmount_with_zero_liquidity() public {
-	// 	(uint256 marketID, ) = _createMarket( 0);
-
-	// 	_buyOutcomeTokens(marketID, user1);
-
-	// 	uint256[32] memory sharesAmount = vault.getUserMarketShares(user1, marketID);
-	// 	assertTrue(sharesAmount[optionID] > 0);
-	// }
-
 	function test_RevertIf_marketDoesNotExist() public {
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
 		fpmmRouter.calculateSharesBuyAmount(invalidMarketID, optionID, fundingAmount);

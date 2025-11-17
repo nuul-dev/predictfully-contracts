@@ -142,6 +142,14 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 			);
 	}
 
+	function cancelMarket(uint256 marketID) external onlyWhitelisted {
+		MarketManagerLib.cancelMarket(_getAddressesProvider(), marketID);
+	}
+
+	function cancelMultiBinaryMarket(uint256[] calldata marketIDs) external onlyWhitelisted {
+		MarketManagerLib.cancelMultiBinaryMarket(_getAddressesProvider(), marketIDs);
+	}
+
 	function closeMarket(uint256 optionID, uint256 marketID) external onlyWhitelisted {
 		MarketManagerLib.closeMarket(_getAddressesProvider(), optionID, marketID);
 	}
@@ -173,7 +181,7 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		return UtilsLib.calcSharesForCollateral(marketID, optionID, amount);
 	}
 
-	function calcReturnAmountForTokens(
+	function calcCollateralForShares(
 		uint256 marketID,
 		uint256 sharesToSell,
 		uint256 optionID
@@ -185,8 +193,14 @@ contract FPMMRouterV2 is IFPMMRouterV2, Base {
 		address user,
 		uint256 marketID,
 		uint256 optionID
-	) external view returns (bool, uint256) {
-		return RewardsManagerLib.checkUsersMarketRewards(user, marketID, optionID);
+	) external view returns (bool isWinner, uint256 tokensAmount) {
+		return
+			RewardsManagerLib.checkUsersMarketRewards(
+				_getAddressesProvider(),
+				user,
+				marketID,
+				optionID
+			);
 	}
 
 	function getAddressesProvider() external view returns (address) {

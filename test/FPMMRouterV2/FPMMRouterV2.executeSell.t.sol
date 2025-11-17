@@ -17,11 +17,11 @@ contract ExecuteSell is RouterHarnessSetUp {
 
 		_depositInVault(user1, fundingAmount);
 
-		uint256 sharesBought = _buyOutcomeTokens(marketID, user1);
+		uint256 sharesBought = _buyOutcomeTokens(marketID, user1, 0);
 
 		uint256 tokensBalanceBefore = vault.balanceOf(user1, COLLATERAL_TOKEN);
 
-		uint256 returnAmount = routerHarness.calcReturnAmountForTokens(
+		uint256 returnAmount = routerHarness.calcCollateralForShares(
 			marketID,
 			sharesBought,
 			optionID

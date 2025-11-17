@@ -7,6 +7,8 @@ import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol
 import {
 	IFixedProductMarketMakerFactory
 } from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
+import {IVault} from "src/interfaces/Vault/IVault.sol";
+import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 import {MarketsStorage, Market, ClosingMarketData} from "src/libraries/storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IRouterEvents as Events} from "src/interfaces/Router/IRouterEvents.sol";
@@ -25,17 +27,16 @@ library MarketManagerLib {
 		address collateralToken,
 		uint256 collateralAmount,
 		uint256 fee,
-		uint256 shareSlotCount,
+		uint256 outcomeSlotCount,
 		bool isMultiBinary,
 		bytes calldata data
 	) internal returns (uint256 marketID, address marketAddress) {
-		require(shareSlotCount > 1, Errors.InvalidOptionsAmount());
+		require(outcomeSlotCount > 1, Errors.InvalidOptionsAmount());
 
-		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
-		marketID = s.marketCount++;
+		marketID = MarketsStorage.getMarketsStorage().marketCount++;
 		bytes32 questionID = UtilsLib.hashUint256(marketID);
 
-		bytes32 conditionID = _prepareCondition(provider, questionID, shareSlotCount);
+		bytes32 conditionID = _prepareCondition(provider, questionID, outcomeSlotCount);
 		marketAddress = _createMarketContract(provider, collateralToken, conditionID, fee);
 
 		_setupMarket(
@@ -44,9 +45,12 @@ library MarketManagerLib {
 			marketAddress,
 			questionID,
 			conditionID,
-			shareSlotCount,
+			outcomeSlotCount,
 			collateralToken
 		);
+
+		bytes32[] memory conditionIDs = new bytes32[](1);
+		conditionIDs[0] = conditionID;
 
 		uint256[] memory marketIDs = new uint256[](1);
 		marketIDs[0] = marketID;
@@ -54,42 +58,25 @@ library MarketManagerLib {
 		marketAddresses[0] = marketAddress;
 
 		string memory marketType = "binary";
-		if (shareSlotCount > 2) marketType = "multi-choice";
+		if (outcomeSlotCount > 2) marketType = "multi-choice";
 
 		if (!isMultiBinary)
-			emit Events.MarketCreated(marketIDs, marketAddresses, marketType, shareSlotCount, data);
+			emit Events.MarketCreated(
+				marketIDs,
+				marketAddresses,
+				marketType,
+				outcomeSlotCount,
+				data
+			);
 
 		if (collateralAmount > 0) {
 			LiquidityManagerLib._addInitialLiquidity(
 				marketID,
 				collateralAmount,
-				shareSlotCount,
+				outcomeSlotCount,
 				collateralToken
 			);
 		}
-	}
-
-	function closeMarket(IAddressesProvider provider, uint256 optionID, uint256 marketID) internal {
-		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
-		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
-
-		require(!s.markets[marketID].isClosed, Errors.MarketAlreadyClosed());
-		bytes32[] memory conditionIDs = s.markets[marketID].conditionIDs;
-
-		uint256 shareSlotCount = conditionalTokens.getOutcomeSlotCount(conditionIDs[0]);
-		require(optionID < shareSlotCount, Errors.InvalidOptionID());
-
-		s.markets[marketID].isClosed = true;
-
-		uint256[] memory payouts = new uint256[](shareSlotCount);
-		for (uint256 i = 0; i < shareSlotCount; i++) {
-			payouts[i] = 0;
-		}
-		payouts[optionID] = 1;
-
-		conditionalTokens.reportPayouts(s.markets[marketID].questionID, payouts);
-
-		emit Events.MarketClosed(marketID, optionID);
 	}
 
 	function createMultiBinaryMarket(
@@ -127,12 +114,67 @@ library MarketManagerLib {
 		emit Events.MarketCreated(marketIDs, marketAddresses, "multi-binary", 2, data);
 	}
 
+	function closeMarket(IAddressesProvider provider, uint256 optionID, uint256 marketID) internal {
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
+
+		require(!s.markets[marketID].isClosed, Errors.MarketAlreadyClosed());
+		bytes32[] memory conditionIDs = s.markets[marketID].conditionIDs;
+
+		uint256 shareSlotCount = conditionalTokens.getOutcomeSlotCount(conditionIDs[0]);
+		require(optionID < shareSlotCount, Errors.InvalidOptionID());
+
+		s.markets[marketID].isClosed = true;
+
+		uint256[] memory payouts = new uint256[](shareSlotCount);
+		for (uint256 i = 0; i < shareSlotCount; i++) {
+			payouts[i] = 0;
+		}
+		payouts[optionID] = 1;
+
+		conditionalTokens.reportPayouts(s.markets[marketID].questionID, payouts);
+
+		emit Events.MarketClosed(marketID, optionID);
+	}
+
 	function closeMultiBinaryMarket(
 		IAddressesProvider provider,
 		ClosingMarketData[] calldata marketsToClose
 	) internal {
 		for (uint256 i = 0; i < marketsToClose.length; i++) {
 			closeMarket(provider, marketsToClose[i].optionIDToPayout, marketsToClose[i].marketID);
+		}
+	}
+
+	function cancelMarket(IAddressesProvider provider, uint256 marketID) internal {
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+		Market storage market = s.markets[marketID];
+		uint256 optionsCount = market.positionIDs.length;
+
+		require(market.marketAddress != address(0), Errors.MarketDoesNotExist());
+		require(!market.isClosed, Errors.MarketAlreadyClosed());
+
+		market.isClosed = true;
+
+		uint256[] memory payouts = new uint256[](optionsCount);
+		for (uint256 i = 0; i < optionsCount; i++) {
+			payouts[i] = 1;
+		}
+
+		IConditionalTokens(provider.getConditionalTokens()).reportPayouts(
+			s.markets[marketID].questionID,
+			payouts
+		);
+
+		emit Events.MarketCancelled(marketID);
+	}
+
+	function cancelMultiBinaryMarket(
+		IAddressesProvider provider,
+		uint256[] calldata marketIDs
+	) internal {
+		for (uint256 i = 0; i < marketIDs.length; i++) {
+			cancelMarket(provider, marketIDs[i]);
 		}
 	}
 

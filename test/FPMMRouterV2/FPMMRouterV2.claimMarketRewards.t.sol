@@ -12,7 +12,7 @@ contract ClaimMarketRewardsTest is RouterSetUp {
 
 		_depositInVault(user1, fundingAmount);
 
-		uint256 tokensBought = _buyOutcomeTokens(marketID, user1);
+		uint256 tokensBought = _buyOutcomeTokens(marketID, user1, 0);
 
 		assertGt(tokensBought, 0, "Should have bought some tokens");
 
@@ -29,6 +29,39 @@ contract ClaimMarketRewardsTest is RouterSetUp {
 		);
 
 		assertTrue(tokensBought > 0, "Setup should be successful");
+	}
+
+	function test_claimRewards_if_draw() public {
+		(uint256 marketID, ) = _createMarket(fundingAmount);
+
+		_depositInVault(user1, fundingAmount);
+		_depositInVault(user2, fundingAmount);
+
+		uint256 tokensBought1 = _buyOutcomeTokens(marketID, user1, 0);
+		uint256 tokensBought2 = _buyOutcomeTokens(marketID, user2, 1);
+
+		vm.startPrank(OWNER);
+		fpmmRouter.cancelMarket(marketID);
+
+		(bool isWinner1, uint256 tokensAmount1) = fpmmRouter.checkUsersMarketRewards(
+			user1,
+			marketID,
+			0
+		);
+
+		(bool isWinner2, uint256 tokensAmount2) = fpmmRouter.checkUsersMarketRewards(
+			user2,
+			marketID,
+			1
+		);
+
+		vm.stopPrank();
+
+		assertTrue(isWinner1);
+		assertTrue(tokensAmount1 > fpmmRouter.calcCollateralForShares(marketID, tokensBought1, 0));
+
+		assertTrue(isWinner2);
+		assertTrue(tokensAmount2 > fpmmRouter.calcCollateralForShares(marketID, tokensBought2, 1));
 	}
 
 	function test_isConditionResolved_returnsFalse() public {

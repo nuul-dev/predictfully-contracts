@@ -18,7 +18,7 @@ contract SellSharesTest is RouterSetUp {
 
 		_depositInVault(user1, fundingAmount);
 
-		_buyOutcomeTokens(marketID, user1);
+		_buyOutcomeTokens(marketID, user1, 0);
 
 		uint256[] memory poolBalances = fpmm.getPoolBalances();
 		uint256 balanceBefore = poolBalances[optionID];
@@ -45,7 +45,7 @@ contract SellSharesTest is RouterSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		_depositInVault(user1, fundingAmount);
-		_buyOutcomeTokens(marketID, user1);
+		_buyOutcomeTokens(marketID, user1, 0);
 
 		vm.startPrank(OWNER);
 		fpmmRouter.closeMarket(optionID, marketID);
@@ -58,7 +58,7 @@ contract SellSharesTest is RouterSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		_depositInVault(user1, fundingAmount);
-		_buyOutcomeTokens(marketID, user1);
+		_buyOutcomeTokens(marketID, user1, 0);
 
 		vm.expectRevert(IWhitelist.NotWhitelisted.selector);
 		fpmmRouter.sellShares(marketID, sharesToSell, optionID, minSharesToBuy, user1);
@@ -68,7 +68,7 @@ contract SellSharesTest is RouterSetUp {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		_depositInVault(user1, fundingAmount);
-		_buyOutcomeTokens(marketID, user1);
+		_buyOutcomeTokens(marketID, user1, 0);
 
 		uint256[32] memory usersOutcomeTokensAmount = vault.getUserMarketShares(user1, marketID);
 

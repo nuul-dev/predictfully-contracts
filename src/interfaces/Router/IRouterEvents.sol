@@ -37,9 +37,9 @@ interface IRouterEvents {
 		uint256 collateralAmount
 	);
 
-	event MarketClosed(uint256 indexed marketID, uint256 optionIDOfWinner);
-
 	event MultiBinaryMarketCreated(uint256[] marketIDs);
+	event MarketClosed(uint256 indexed marketID, uint256 outcomeIndexOfWinner);
+	event MarketCancelled(uint256 indexed marketID);
 
 	event RouterInitialized(address indexed owner, address indexed addressesProvider);
 }

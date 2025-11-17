@@ -50,6 +50,9 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 	function closeMarket(uint256 optionID, uint256 marketID) external;
 	function closeMultiBinaryMarket(ClosingMarketData[] calldata marketsToClose) external;
 
+	function cancelMarket(uint256 marketID) external;
+	function cancelMultiBinaryMarket(uint256[] calldata marketIDs) external;
+
 	function claimMarketRewards(uint256 marketID, uint256 optionID, address user) external;
 
 	function setAddressesProvider(address _addressesProvider) external;
@@ -59,7 +62,7 @@ interface IFPMMRouterV2 is IRouterEvents, IRouterErrors {
 		uint256 optionID,
 		uint256 amount
 	) external view returns (uint256);
-	function calcReturnAmountForTokens(
+	function calcCollateralForShares(
 		uint256 marketID,
 		uint256 sharesToSell,
 		uint256 optionID

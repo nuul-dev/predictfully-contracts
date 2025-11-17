@@ -24,7 +24,7 @@ contract GetOutcomePrices is RouterSetUp {
 
 		_depositInVault(user1, fundingAmount);
 
-		_buyOutcomeTokens(marketID, user1);
+		_buyOutcomeTokens(marketID, user1, 0);
 
 		uint256[] memory prices = fpmmRouter.getSharePrices(marketID);
 

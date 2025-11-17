@@ -4,25 +4,21 @@ pragma solidity ^0.8.27;
 import {RouterSetUp} from "test/FpmmRouterV2/RouterSetUp.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 
-contract CalcReturnAmountForTokensTest is RouterSetUp {
+contract CalcCollateralForSharesTest is RouterSetUp {
 	function test_calcReturnAmountForTokens() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 
 		_depositInVault(user1, fundingAmount);
 
-		uint256 tokensBought = _buyOutcomeTokens(marketID, user1);
+		uint256 tokensBought = _buyOutcomeTokens(marketID, user1, 0);
 
-		uint256 returnAmount = fpmmRouter.calcReturnAmountForTokens(
-			marketID,
-			tokensBought,
-			optionID
-		);
+		uint256 returnAmount = fpmmRouter.calcCollateralForShares(marketID, tokensBought, optionID);
 
 		assertTrue(returnAmount > 0);
 	}
 
 	function test_RevertIf_marketDoesNotExist() public {
 		vm.expectRevert(Errors.MarketDoesNotExist.selector);
-		fpmmRouter.calcReturnAmountForTokens(invalidMarketID, sharesToSell, optionID);
+		fpmmRouter.calcCollateralForShares(invalidMarketID, sharesToSell, optionID);
 	}
 }
