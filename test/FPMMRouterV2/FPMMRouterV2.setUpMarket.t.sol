@@ -1,12 +1,12 @@
 // SPDX-License-IDentifier: UNLICENSED
 pragma solidity ^0.8.27;
 
-import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
+import {RouterHarnessSetUp} from "test/FPMMRouterV2/RouterHarnessSetUp.sol";
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-contract SetupMarketTest is HarnessSetUp {
+contract SetupMarketTest is RouterHarnessSetUp {
 	function test_setupMarket() public {
 		bytes32 conditionID = _getConditionID();
 

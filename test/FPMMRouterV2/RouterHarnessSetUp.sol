@@ -19,7 +19,7 @@ import {RouterHarness} from "test/Harnesses/RouterHarness.sol";
 
 import {RouterSetUp} from "test/FPMMRouterV2/RouterSetUp.sol";
 
-contract HarnessSetUp is RouterSetUp {
+contract RouterHarnessSetUp is RouterSetUp {
 	RouterHarness routerHarness;
 
 	function setUp() public override {
@@ -99,6 +99,28 @@ contract HarnessSetUp is RouterSetUp {
 			minSharesToBuy,
 			buyer
 		);
+	}
+
+	function _addLiquidity(
+		uint256 marketID,
+		address provider
+	) internal override returns (uint256 sharesMinted) {
+		uint256[] memory distributionHint = _getDistributionHint(false);
+
+		deal(COLLATERAL_TOKEN, provider, fundingAmount);
+
+		vm.startPrank(provider);
+
+		IERC20(COLLATERAL_TOKEN).approve(address(routerHarness), fundingAmount);
+
+		sharesMinted = routerHarness.addLiquidity(
+			marketID,
+			fundingAmount,
+			distributionHint,
+			COLLATERAL_TOKEN
+		);
+
+		vm.stopPrank();
 	}
 
 	function _setLabels() internal override {

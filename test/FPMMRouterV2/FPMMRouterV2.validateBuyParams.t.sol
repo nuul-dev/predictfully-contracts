@@ -4,14 +4,14 @@ pragma solidity ^0.8.27;
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 
 import {RouterSetUp} from "test/FPMMRouterV2/RouterSetUp.sol";
-import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
+import {RouterHarnessSetUp} from "test/FPMMRouterV2/RouterHarnessSetUp.sol";
 import {
 	OwnableUpgradeable
 } from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 import {Base} from "src/Base.sol";
 
-contract ValidateBuyParams is HarnessSetUp {
+contract ValidateBuyParams is RouterHarnessSetUp {
 	function test_RevertIf_sharesZeroAmount() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 

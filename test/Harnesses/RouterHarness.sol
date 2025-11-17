@@ -8,6 +8,7 @@ import {TradingManagerLib} from "src/libraries/managers/TradingManagerLib.sol";
 import {LiquidityManagerLib} from "src/libraries/managers/LiquidityManagerLib.sol";
 import {MarketsStorage, Market} from "src/libraries/storages/MarketsStorage.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
+import {UtilsLib} from "src/libraries/UtilsLib.sol";
 import {
 	IFixedProductMarketMakerFactory
 } from "src/interfaces/external/IFixedProductMarketMakerFactory.sol";
@@ -181,5 +182,12 @@ contract RouterHarness is FPMMRouterV2 {
 			outcomeSlotCount,
 			COLLATERAL_TOKEN
 		);
+	}
+
+	function calcCollateralForLPShares(
+		uint256 marketID,
+		uint256 lpShares
+	) public view returns (uint256) {
+		return UtilsLib.calcCollateralForLPShares(marketID, lpShares);
 	}
 }

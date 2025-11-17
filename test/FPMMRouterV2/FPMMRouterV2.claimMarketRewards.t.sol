@@ -6,7 +6,7 @@ import {RouterSetUp} from "test/FpmmRouterV2/RouterSetUp.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
-contract ClaimRewardsTest is RouterSetUp {
+contract ClaimMarketRewardsTest is RouterSetUp {
 	function test_claimRewards() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 

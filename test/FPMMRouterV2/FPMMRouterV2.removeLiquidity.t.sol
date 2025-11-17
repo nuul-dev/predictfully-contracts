@@ -29,9 +29,8 @@ contract RemoveLiquidity is RouterSetUp {
 
 		uint256 collateralBalanceAfter = IERC20(COLLATERAL_TOKEN).balanceOf(OWNER);
 
-		// Проверяем что получили минимум то что запросили
 		assertGe(collateralBalanceAfter, collateralBalanceBefore + minCollateralToReceive);
-		// Проверяем что получили примерно столько же сколько вложили (95-100%)
+
 		assertGe(collateralBalanceAfter - collateralBalanceBefore, (fundingAmount * 95) / 100);
 		assertLe(collateralBalanceAfter - collateralBalanceBefore, fundingAmount);
 
@@ -175,7 +174,13 @@ contract RemoveLiquidity is RouterSetUp {
 
 		fpmm.approve(address(fpmmRouter), sharesMinted);
 
-		vm.expectRevert();
+		vm.expectRevert(
+			abi.encodeWithSelector(
+				Base.InsufficientAmount.selector,
+				sharesMinted,
+				tooMuchCollateral
+			)
+		);
 		fpmmRouter.removeLiquidity(marketID, tooMuchCollateral);
 
 		vm.stopPrank();

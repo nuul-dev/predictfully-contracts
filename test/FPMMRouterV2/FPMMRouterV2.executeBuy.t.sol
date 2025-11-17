@@ -4,13 +4,13 @@ pragma solidity ^0.8.27;
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 
 import {RouterSetUp} from "test/FPMMRouterV2/RouterSetUp.sol";
-import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
+import {RouterHarnessSetUp} from "test/FPMMRouterV2/RouterHarnessSetUp.sol";
 import {
 	OwnableUpgradeable
 } from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 import {console} from "forge-std/console.sol";
 
-contract ExecuteBuy is HarnessSetUp {
+contract ExecuteBuy is RouterHarnessSetUp {
 	function test_executeBuy() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 

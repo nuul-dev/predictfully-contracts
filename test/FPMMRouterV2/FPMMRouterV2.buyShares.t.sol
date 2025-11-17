@@ -6,7 +6,7 @@ import {RouterSetUp} from "test/FpmmRouterV2/RouterSetUp.sol";
 import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {Base} from "src/Base.sol";
 
-contract BuyOutcomeTokensTest is RouterSetUp {
+contract BuySharesTest is RouterSetUp {
 	function test_buyOutcomeTokens() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 

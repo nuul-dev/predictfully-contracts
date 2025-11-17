@@ -5,13 +5,13 @@ import {IRouterErrors as Errors} from "src/interfaces/Router/IRouterErrors.sol";
 import {IConditionalTokens} from "src/interfaces/external/IConditionalTokens.sol";
 
 import {RouterSetUp} from "test/FPMMRouterV2/RouterSetUp.sol";
-import {HarnessSetUp} from "test/FPMMRouterV2/HarnessSetUp.sol";
+import {RouterHarnessSetUp} from "test/FPMMRouterV2/RouterHarnessSetUp.sol";
 import {
 	OwnableUpgradeable
 } from "@openzeppelin-contracts-upgradeable/access/OwnableUpgradeable.sol";
 import {console} from "forge-std/console.sol";
 
-contract ExecuteSell is HarnessSetUp {
+contract ExecuteSell is RouterHarnessSetUp {
 	function test_executeSell() public {
 		(uint256 marketID, ) = _createMarket(fundingAmount);
 

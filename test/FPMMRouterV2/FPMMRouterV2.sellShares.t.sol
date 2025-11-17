@@ -12,7 +12,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {IFixedProductMarketMaker} from "src/interfaces/external/IFixedProductMarketMaker.sol";
 
-contract SellOutcomeTokensTest is RouterSetUp {
+contract SellSharesTest is RouterSetUp {
 	function test_sellOutcomeTokens_Success() public {
 		(uint256 marketID, IFixedProductMarketMaker fpmm) = _createMarket(fundingAmount);
 
