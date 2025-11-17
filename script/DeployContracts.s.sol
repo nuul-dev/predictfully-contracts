@@ -35,8 +35,8 @@ contract DeployContracts is Script {
 			AddressesProvider.initialize.selector,
 			deployerAddress,
 			DeployConfig.WHITELIST_ADDRESS,
-			address(0), // vault - will be set later
-			address(0), // router - will be set later
+			address(0),
+			address(0),
 			DeployConfig.CONDITIONAL_TOKENS,
 			DeployConfig.FACTORY,
 			DeployConfig.POINTS_ADDRESS,

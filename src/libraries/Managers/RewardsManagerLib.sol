@@ -33,11 +33,7 @@ library RewardsManagerLib {
 		uint256[32] memory userBalance = vault.getUserMarketShares(user, marketID);
 		if (userBalance[optionID] == 0) return;
 
-		vault.transferShares(
-			address(this),
-			market.positionIDs[optionID],
-			userBalance[optionID]
-		);
+		vault.transferShares(address(this), market.positionIDs[optionID], userBalance[optionID]);
 
 		uint256[] memory indexSets = new uint256[](1);
 		indexSets[0] = uint256(1) << optionID;
@@ -66,12 +62,36 @@ library RewardsManagerLib {
 		emit Events.RewardsClaimed(user, marketID, optionID, collateralAmount);
 	}
 
-	// TODO: Implement this function
 	function checkUsersMarketRewards(
+		IAddressesProvider provider,
 		address user,
 		uint256 marketID,
 		uint256 optionID
-	) internal view returns (bool, uint256) {
-		return (true, 0);
+	) internal view returns (bool isWinner, uint256 tokensAmount) {
+		MarketsStorage.Storage storage s = MarketsStorage.getMarketsStorage();
+		Market memory market = s.markets[marketID];
+
+		require(market.marketAddress != address(0), Errors.MarketDoesNotExist());
+		require(market.isClosed, Errors.MarketNotClosed());
+		require(optionID < market.positionIDs.length, Errors.InvalidOptionID());
+
+		IVault vault = IVault(provider.getVault());
+		IConditionalTokens conditionalTokens = IConditionalTokens(provider.getConditionalTokens());
+
+		uint256[32] memory userShares = vault.getUserMarketShares(user, marketID);
+		if (userShares[optionID] == 0) return (false, 0);
+
+		bytes32 conditionID = market.conditionIDs[0];
+		uint256 payoutDenominator = conditionalTokens.payoutDenominator(conditionID);
+
+		if (payoutDenominator == 0) return (false, 0);
+
+		uint256 payoutNumerator = conditionalTokens.payoutNumerators(conditionID, optionID);
+
+		if (payoutNumerator == 0) return (false, 0);
+
+		tokensAmount = (userShares[optionID] * payoutNumerator) / payoutDenominator;
+
+		return (tokensAmount > 0, tokensAmount);
 	}
 }

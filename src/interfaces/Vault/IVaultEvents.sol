@@ -23,7 +23,7 @@ interface IVaultEvents {
 		uint256 optionID
 	);
 
-	event EmergencyWithdrawn(address indexed to, uint256 amount);
+	event EmergencyWithdrawn(address indexed token, uint256 amount);
 
 	event UserBalanceIncreased(address indexed caller, address indexed to, uint256 amount);
 	event UserBalanceDecreased(address indexed caller, address indexed to, uint256 amount);

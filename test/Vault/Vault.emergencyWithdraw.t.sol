@@ -21,11 +21,16 @@ contract EmergencyWithdrawTest is VaultSetUp {
 		uint256 pointsBalanceBefore = IERC20(POINTS_ADDRESS).balanceOf(OWNER);
 		uint256 usdtBalanceBefore = IERC20(USDT_ADDRESS).balanceOf(OWNER);
 
+		address[] memory tokensToWithdraw = new address[](3);
+		tokensToWithdraw[0] = WAVAX_ADDRESS;
+		tokensToWithdraw[1] = POINTS_ADDRESS;
+		tokensToWithdraw[2] = USDT_ADDRESS;
+
 		vm.startPrank(OWNER);
 
 		vault.pause();
 
-		vault.emergencyWithdraw();
+		vault.emergencyWithdraw(tokensToWithdraw);
 
 		vm.stopPrank();
 
@@ -44,7 +49,7 @@ contract EmergencyWithdrawTest is VaultSetUp {
 		vm.startPrank(OWNER);
 
 		vm.expectRevert(PausableUpgradeable.ExpectedPause.selector);
-		vault.emergencyWithdraw();
+		vault.emergencyWithdraw(new address[](0));
 
 		vm.stopPrank();
 	}
@@ -58,7 +63,7 @@ contract EmergencyWithdrawTest is VaultSetUp {
 		vm.expectRevert(
 			abi.encodeWithSelector(OwnableUpgradeable.OwnableUnauthorizedAccount.selector, user1)
 		);
-		vault.emergencyWithdraw();
+		vault.emergencyWithdraw(new address[](0));
 
 		vm.stopPrank();
 	}

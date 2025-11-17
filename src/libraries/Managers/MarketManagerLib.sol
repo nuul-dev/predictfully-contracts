@@ -31,6 +31,7 @@ library MarketManagerLib {
 		bool isMultiBinary,
 		bytes calldata data
 	) internal returns (uint256 marketID, address marketAddress) {
+		require(outcomeSlotCount <= 32, Errors.InvalidOptionsAmount());
 		require(outcomeSlotCount > 1, Errors.InvalidOptionsAmount());
 
 		marketID = MarketsStorage.getMarketsStorage().marketCount++;
@@ -94,10 +95,6 @@ library MarketManagerLib {
 		marketIDs = new uint256[](marketsAmount);
 		address[] memory marketAddresses = new address[](marketsAmount);
 		uint256 singleMarketCollateralAmount = collateralAmount / marketsAmount;
-
-		if (collateralAmount > 0) {
-			IERC20(collateralToken).safeTransferFrom(msg.sender, address(this), collateralAmount);
-		}
 
 		for (uint256 i = 0; i < marketsAmount; i++) {
 			(marketIDs[i], marketAddresses[i]) = createMarket(
