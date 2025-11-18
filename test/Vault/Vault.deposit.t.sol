@@ -4,6 +4,7 @@ pragma solidity ^0.8.27;
 import {VaultSetUp} from "test/Vault/VaultSetUp.t.sol";
 
 import {IVaultErrors} from "src/interfaces/Vault/IVaultErrors.sol";
+import {VaultStorage} from "src/libraries/storages/VaultStorage.sol";
 
 import {
 	PausableUpgradeable
@@ -12,6 +13,8 @@ import {
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {Base} from "src/Base.sol";
+
+import {console} from "forge-std/console.sol";
 
 contract DepositTest is VaultSetUp {
 	function testFuzz_deposit(uint256 amountFuzz) public {
@@ -44,6 +47,11 @@ contract DepositTest is VaultSetUp {
 		assertEq(wAvaxBalanceAfter - amountFuzz, wAvaxBalanceBefore);
 		assertEq(pointsBalanceAfter - amountFuzz, pointsBalanceBefore);
 		assertEq(usdtBalanceAfter - amountFuzz, usdtBalanceBefore);
+	}
+
+	function test_RevertIf_tokenNotWhitelisted() public {
+		vm.expectRevert(IVaultErrors.TokenNotFound.selector);
+		vault.deposit(amount, UNISWAP_TOKEN_ADDRESS);
 	}
 
 	function test_RevertIf_tokenZeroAddress() public {

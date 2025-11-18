@@ -28,7 +28,7 @@ interface IVault is IVaultErrors, IVaultEvents {
 		uint256 optionID
 	) external returns (uint256);
 
-	function emergencyWithdraw() external;
+	function emergencyWithdraw(address[] memory tokensToWithdraw) external;
 
 	function transferShares(address to, uint256 positionID, uint256 sharesAmount) external;
 

@@ -24,7 +24,22 @@ contract Vault is IVault, Base {
 	/* ======== MODIFIERS ======== */
 
 	modifier tokenDoesNotExist(address token) {
-		if (_isTokenExists(token)) revert TokenAlreadyExists();
+		require(!(_isTokenExists(token)), TokenAlreadyExists());
+		_;
+	}
+
+	modifier isTokenWhitelisted(address token) {
+		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
+		address[] memory tokenAddresses = vs.tokenAddresses;
+		bool tokenFound = false;
+
+		for (uint256 i = 0; i < tokenAddresses.length; i++) {
+			if (tokenAddresses[i] == token) {
+				tokenFound = true;
+				break;
+			}
+		}
+		require(tokenFound, TokenNotFound());
 		_;
 	}
 
@@ -61,6 +76,7 @@ contract Vault is IVault, Base {
 		external
 		notZeroAddress(tokenAddress)
 		notZeroAmount(amount)
+		isTokenWhitelisted(tokenAddress)
 		notInsufficientAmount(IERC20(tokenAddress).balanceOf(msg.sender), amount)
 		whenNotPaused
 		nonReentrant
@@ -205,18 +221,15 @@ contract Vault is IVault, Base {
 		return tokensAmount;
 	}
 
-	function emergencyWithdraw() external onlyOwner whenPaused {
-		VaultStorage.VaultData storage vs = VaultStorage.getVaultStorage();
-		address[] storage tokenAddresses = vs.tokenAddresses;
-		uint256 length = tokenAddresses.length;
+	function emergencyWithdraw(address[] memory tokensToWithdraw) external onlyOwner whenPaused {
+		for (uint256 i = 0; i < tokensToWithdraw.length; i++) {
+			IERC20 token = IERC20(tokensToWithdraw[i]);
+			uint256 totalTokenBalance = token.balanceOf(address(this));
 
-		for (uint256 i = 0; i < length; i++) {
-			address token = tokenAddresses[i];
-			uint256 totalTokenBalance = IERC20(token).balanceOf(address(this));
+			if (totalTokenBalance == 0) continue;
+			token.safeTransfer(msg.sender, totalTokenBalance);
 
-			IERC20(token).safeTransfer(msg.sender, totalTokenBalance);
-
-			emit EmergencyWithdrawn(msg.sender, totalTokenBalance);
+			emit EmergencyWithdrawn(tokensToWithdraw[i], totalTokenBalance);
 		}
 	}
 

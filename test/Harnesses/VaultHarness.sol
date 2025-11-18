@@ -2,6 +2,7 @@
 pragma solidity ^0.8.27;
 
 import {Vault} from "src/Vault.sol";
+import {VaultStorage} from "src/libraries/storages/VaultStorage.sol";
 
 contract VaultHarness is Vault {
 	address[] public userArray;
